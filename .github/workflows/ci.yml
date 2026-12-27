@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+defaults:
+  run:
+    working-directory: Backend
+
+jobs:
+  backend:
+    name: Backend (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: Backend/global.json
+      - run: dotnet build LetsShop.slnx -c Release
+      - run: dotnet test LetsShop.slnx -c Release --no-build
+      - name: Format
+        if: runner.os == 'Linux'
+        run: dotnet format LetsShop.slnx --verify-no-changes --exclude submodules/
+
+  published:
+    name: Published application
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: Backend/global.json
+      - run: dotnet publish LetsShop -c Release -o "$RUNNER_TEMP/app"
+      - name: Start it twice from another folder
+        run: |
+          mkdir "$RUNNER_TEMP/elsewhere" && cd "$RUNNER_TEMP/elsewhere"
+          for start in 1 2; do
+            echo "Start $start"
+            dotnet "$RUNNER_TEMP/app/LetsShop.dll" & pid=$!
+            curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-all-errors http://localhost:5200/health/ready
+            kill "$pid" && wait "$pid"
+          done
+          test -f "$RUNNER_TEMP/app/data/letsshop.db"
+          test -z "$(ls -A .)"
+          # A backup means that the shipped settings do not have the form that an update writes.
+          test -z "$(find "$RUNNER_TEMP/app" -name '*.backup.*')"
+
+  servers:
+    name: Databases, cache, file stores and mail
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LETSSHOP_LIVE_TESTS: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: Backend/global.json
+      - name: Start the servers
+        run: docker compose -f LetsShop.Tests/Live/compose.yaml up -d --wait --wait-timeout 180
+      - run: dotnet build LetsShop.slnx -c Release
+      - run: dotnet test LetsShop.slnx -c Release --no-build --filter TestCategory=Live -- RunConfiguration.TreatNoTestsAsError=true
+      - name: Server logs
+        if: failure()
+        run: docker compose -f LetsShop.Tests/Live/compose.yaml logs --tail 50
+
+  dependencies:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: moderate
