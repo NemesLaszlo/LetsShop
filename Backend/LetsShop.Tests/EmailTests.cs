@@ -1,4 +1,6 @@
-using LetsShop.Services.Email;
+using LetsShop.Services.Email.Models;
+using LetsShop.Services.Email.Services;
+using LetsShop.Services.Email.Settings;
 using LetsShop.Tests.Infrastructure;
 using MailKit.Net.Smtp;
 using Microsoft.Extensions.DependencyInjection;

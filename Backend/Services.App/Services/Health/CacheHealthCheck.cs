@@ -1,7 +1,7 @@
 using CommonLibraries;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace LetsShop.Services.App.Health;
+namespace LetsShop.Services.App.Services.Health;
 
 internal sealed class CacheHealthCheck(ICache cache) : IHealthCheck
 {

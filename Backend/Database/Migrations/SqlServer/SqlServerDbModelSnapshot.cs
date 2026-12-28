@@ -22,7 +22,7 @@ namespace LetsShop.Database.Migrations.SqlServer
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("LetsShop.Services.App.Jobs.JobRun", b =>
+            modelBuilder.Entity("LetsShop.Services.App.Models.Jobs.JobRun", b =>
                 {
                     b.Property<string>("Job")
                         .HasMaxLength(100)

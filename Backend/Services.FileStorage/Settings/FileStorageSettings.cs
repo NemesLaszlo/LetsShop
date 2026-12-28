@@ -1,4 +1,4 @@
-namespace LetsShop.Services.FileStorage;
+namespace LetsShop.Services.FileStorage.Settings;
 
 /// <summary>Where files are kept. The first one is the default.</summary>
 public enum FileStoreType

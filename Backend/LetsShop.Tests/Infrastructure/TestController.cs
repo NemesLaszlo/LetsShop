@@ -1,5 +1,5 @@
 using LetsShop.Common.Authorization;
-using LetsShop.Services.FileStorage;
+using LetsShop.Services.FileStorage.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;

@@ -1,18 +1,26 @@
 <Solution>
-  <Project Path="Common/Common.csproj" />
-  <Project Path="Database/Database.csproj" />
-  <Project Path="LetsShop/LetsShop.csproj" />
-  <Project Path="LetsShop.Tests/LetsShop.Tests.csproj" />
-  <Project Path="LetsShop.StripeStandIn/LetsShop.StripeStandIn.csproj" />
-  <Project Path="Services.App/Services.App.csproj" />
-  <Project Path="Services.Baskets/Services.Baskets.csproj" />
-  <Project Path="Services.Catalog/Services.Catalog.csproj" />
-  <Project Path="Services.DemoData/Services.DemoData.csproj" />
-  <Project Path="Services.Email/Services.Email.csproj" />
-  <Project Path="Services.FileStorage/Services.FileStorage.csproj" />
-  <Project Path="Services.Orders/Services.Orders.csproj" />
-  <Project Path="Services.Payments/Services.Payments.csproj" />
-  <Folder Name="/submodules/">
+  <Folder Name="/Common/">
+    <Project Path="Common/Common.csproj" />
+    <Project Path="Database/Database.csproj" />
+  </Folder>
+  <Folder Name="/Services/">
+    <Project Path="Services.App/Services.App.csproj" />
+    <Project Path="Services.Baskets/Services.Baskets.csproj" />
+    <Project Path="Services.Catalog/Services.Catalog.csproj" />
+    <Project Path="Services.DemoData/Services.DemoData.csproj" />
+    <Project Path="Services.Email/Services.Email.csproj" />
+    <Project Path="Services.FileStorage/Services.FileStorage.csproj" />
+    <Project Path="Services.Orders/Services.Orders.csproj" />
+    <Project Path="Services.Payments/Services.Payments.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="CLAUDE.md" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+  </Folder>
+  <Folder Name="/submodules/" />
+  <Folder Name="/submodules/Cloud.File.Storage.Manager/">
     <Project Path="submodules/Cloud.File.Storage.Manager/Cloud.File.Storage.Manager.AmazonS3/Cloud.File.Storage.Manager.AmazonS3.csproj" />
     <Project Path="submodules/Cloud.File.Storage.Manager/Cloud.File.Storage.Manager.AzureBlob/Cloud.File.Storage.Manager.AzureBlob.csproj" />
     <Project Path="submodules/Cloud.File.Storage.Manager/Cloud.File.Storage.Manager.Box/Cloud.File.Storage.Manager.Box.csproj" />
@@ -21,8 +29,15 @@
     <Project Path="submodules/Cloud.File.Storage.Manager/Cloud.File.Storage.Manager.Minio/Cloud.File.Storage.Manager.Minio.csproj" />
     <Project Path="submodules/Cloud.File.Storage.Manager/Cloud.File.Storage.Manager.Physical/Cloud.File.Storage.Manager.Physical.csproj" />
     <Project Path="submodules/Cloud.File.Storage.Manager/Cloud.File.Storage.Manager.SharePoint/Cloud.File.Storage.Manager.SharePoint.csproj" />
+  </Folder>
+  <Folder Name="/submodules/CommonLibraries/">
     <Project Path="submodules/CommonLibraries/CommonLibraries.AspNetCore/CommonLibraries.AspNetCore.csproj" />
     <Project Path="submodules/CommonLibraries/CommonLibraries.Caching/CommonLibraries.Caching.csproj" />
     <Project Path="submodules/CommonLibraries/CommonLibraries.Core/CommonLibraries.Core.csproj" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="LetsShop.Tests/LetsShop.Tests.csproj" />
+  </Folder>
+  <Project Path="LetsShop/LetsShop.csproj" />
+  <Project Path="LetsShop.StripeStandIn/LetsShop.StripeStandIn.csproj" />
 </Solution>

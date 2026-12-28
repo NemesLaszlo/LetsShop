@@ -1,6 +1,6 @@
 using LetsShop.Common;
 using LetsShop.Database;
-using LetsShop.Services.App.Jobs;
+using LetsShop.Services.App.Models.Jobs;
 using LetsShop.Tests.Infrastructure;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;

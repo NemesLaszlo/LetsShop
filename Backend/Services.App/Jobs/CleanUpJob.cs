@@ -1,5 +1,6 @@
 using CommonLibraries.AspNetCore.HostedJobs;
 using LetsShop.Common.Services.Maintenance;
+using LetsShop.Services.App.Services.Jobs;
 using LetsShop.Services.App.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;

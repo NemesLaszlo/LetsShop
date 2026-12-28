@@ -1,4 +1,4 @@
-using LetsShop.Services.App.Health;
+using LetsShop.Services.App.Services.Health;
 using LetsShop.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;

@@ -1,6 +1,6 @@
 using CommonLibraries.AspNetCore.HostedJobs;
 using LetsShop.Database;
-using LetsShop.Services.App.Jobs;
+using LetsShop.Services.App.Settings;
 using LetsShop.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

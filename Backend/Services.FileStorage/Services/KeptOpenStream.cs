@@ -1,4 +1,4 @@
-namespace LetsShop.Services.FileStorage;
+namespace LetsShop.Services.FileStorage.Services;
 
 /// <summary>Reads the stream of a caller and leaves it open. Some of the stores close what they get.</summary>
 internal sealed class KeptOpenStream(Stream content) : Stream

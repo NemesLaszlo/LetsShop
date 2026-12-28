@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using CommonLibraries;
-using LetsShop.Services.App.Jobs;
+using LetsShop.Services.App;
+using LetsShop.Services.App.Models.Jobs;
 using LetsShop.Services.Baskets;
 using LetsShop.Services.Baskets.Models;
 using LetsShop.Services.Catalog;

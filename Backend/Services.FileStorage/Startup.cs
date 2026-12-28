@@ -1,5 +1,7 @@
 using LetsShop.Common;
-using LetsShop.Services.App.Health;
+using LetsShop.Services.App.Services.Health;
+using LetsShop.Services.FileStorage.Services;
+using LetsShop.Services.FileStorage.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;

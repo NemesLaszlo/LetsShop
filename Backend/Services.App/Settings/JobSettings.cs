@@ -2,7 +2,7 @@ using CommonLibraries.AspNetCore.HostedJobs;
 using LetsShop.Common;
 using Microsoft.Extensions.Configuration;
 
-namespace LetsShop.Services.App.Jobs;
+namespace LetsShop.Services.App.Settings;
 
 public static class JobSettings
 {

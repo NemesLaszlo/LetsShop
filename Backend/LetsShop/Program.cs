@@ -5,7 +5,7 @@ using LetsShop;
 using LetsShop.Common;
 using LetsShop.Database;
 using LetsShop.Services.App;
-using LetsShop.Services.App.Health;
+using LetsShop.Services.App.Services.Health;
 using LetsShop.Services.Baskets;
 using LetsShop.Services.Catalog;
 using LetsShop.Services.DemoData;

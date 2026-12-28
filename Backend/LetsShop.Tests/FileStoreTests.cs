@@ -2,7 +2,7 @@ using System.Net;
 using System.Reflection;
 using System.Text;
 using Cloud.File.Storage.Manager.Common;
-using LetsShop.Services.FileStorage;
+using LetsShop.Services.FileStorage.Services;
 using LetsShop.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;

@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace LetsShop.Services.FileStorage;
+namespace LetsShop.Services.FileStorage.Services;
 
 internal sealed class FileStoreHealthCheck(IFileStore files) : IHealthCheck
 {

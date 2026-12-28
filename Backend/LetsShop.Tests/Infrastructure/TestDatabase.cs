@@ -1,5 +1,6 @@
 using LetsShop.Database;
-using LetsShop.Services.App.Jobs;
+using LetsShop.Services.App;
+using LetsShop.Services.App.Services.Jobs;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 

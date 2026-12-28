@@ -6,8 +6,9 @@ using Cloud.File.Storage.Manager.GoogleCloudStorage;
 using Cloud.File.Storage.Manager.Minio;
 using Cloud.File.Storage.Manager.Physical;
 using Cloud.File.Storage.Manager.SharePoint;
+using LetsShop.Services.FileStorage.Settings;
 
-namespace LetsShop.Services.FileStorage;
+namespace LetsShop.Services.FileStorage.Services;
 
 /// <summary>Turns the settings into those of Cloud.File.Storage.Manager.</summary>
 internal static class FileStoreFactory

@@ -3,7 +3,7 @@ using LetsShop.Common.Services.Amounts;
 using LetsShop.Common.Services.Mail;
 using LetsShop.Common.Services.Payments;
 using LetsShop.Common.Settings;
-using LetsShop.Services.App.DTOs;
+using LetsShop.Services.App.Models.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;

@@ -1,6 +1,8 @@
 using LetsShop.Common;
+using LetsShop.Services.Email.Services;
 using LetsShop.Services.Email.Services.Outbox;
 using LetsShop.Services.Email.Services.Shop;
+using LetsShop.Services.Email.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MimeKit;

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
 
-namespace LetsShop.Services.FileStorage;
+namespace LetsShop.Services.FileStorage.Services;
 
 public static class FileResults
 {

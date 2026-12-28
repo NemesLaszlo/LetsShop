@@ -1,10 +1,12 @@
+using LetsShop.Services.Email.Models;
+using LetsShop.Services.Email.Settings;
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Logging;
 using MimeKit;
 
-namespace LetsShop.Services.Email;
+namespace LetsShop.Services.Email.Services;
 
 internal sealed class EmailSender(EmailSettings settings, ILogger<EmailSender> log) : IEmailSender
 {
