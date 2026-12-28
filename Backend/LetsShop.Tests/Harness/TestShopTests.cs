@@ -42,16 +42,34 @@ public sealed class TestShopTests(DbType type)
     {
         await using var shop = new TestShop(type);
         var (dying, other) = (shop.StartServer(), shop.StartServer());
-        shop.CrashPoints.DieAt("test: before the commit");
-        var request = changeAsync(dying);
-        await shop.CrashPoints.Reached.WaitAsync(TimeSpan.FromSeconds(30));
+        await shop.CrashPoints.DieAtAsync("test: before the commit", () => changeAsync(dying));
 
         await changeAsync(other).WaitAsync(TimeSpan.FromSeconds(30)); // the same rows, so it would wait for a lock
         await using (var db = shop.Database.Open())
             Assert.That(await db.Counters.Where(c => c.Name == CounterNames.OrderNumber).Select(c => c.Value).SingleAsync(), Is.EqualTo(7));
-        Assert.That(request.IsCompleted, Is.False, "a dead server does not go on");
+        Assert.That(shop.CrashPoints.Dead.IsCompleted, Is.False, "a dead server does not go on");
         shop.CrashPoints.Dispose();
-        Assert.That(() => request, Throws.InstanceOf<OperationCanceledException>());
+        Assert.That(() => shop.CrashPoints.Dead, Throws.InstanceOf<OperationCanceledException>());
+    }
+
+    [Test]
+    public async Task What_a_dead_request_asserts_does_not_fail_the_test()
+    {
+        await using var shop = new TestShop(type);
+        var server = shop.StartServer();
+        await shop.CrashPoints.DieAtAsync("test: before the commit", async () =>
+        {
+            try
+            {
+                await changeAsync(server);
+            }
+            catch (OperationCanceledException)
+            {
+                Assert.Fail("The request had to succeed.");
+            }
+        });
+        shop.CrashPoints.Dispose();
+        Assert.That(() => shop.CrashPoints.Dead, Throws.InstanceOf<AssertionException>());
     }
 
     private static async Task changeAsync(TestApp server)

@@ -14,11 +14,26 @@ public sealed class TestCrashPoints : IDisposable
     private string? _next;
     private Func<Task>? _action;
 
-    /// <summary>Ends when a request is dead.</summary>
-    public Task Reached => _reached.Task;
+    /// <summary>The request that died. It hangs until <see cref="Dispose"/>, and fails then.</summary>
+    public Task Dead { get; private set; } = Task.CompletedTask;
 
-    /// <summary>The next request that comes to this point goes no further. Those after it pass.</summary>
-    public void DieAt(string point) => (_action, _next) = (null, point);
+    /// <summary>
+    /// Sends a request whose server dies at this point, and returns when it is dead. Other requests that come to the point later pass.
+    /// </summary>
+    /// <param name="point">Where it dies.</param>
+    /// <param name="send">Sends the request. It may assert that it succeeds, as the calls of the harness do.</param>
+    public async Task DieAtAsync(string point, Func<Task> send)
+    {
+        (_action, _next) = (null, point);
+        // Outside the test, as far as NUnit can tell. The request fails when this object is disposed, which can be before the test is over,
+        // and NUnit notes a failed assertion in the test that the code was called from, also when somebody catches the exception.
+        using (ExecutionContext.SuppressFlow())
+            Dead = Task.Run(send);
+        if (await Task.WhenAny(_reached.Task, Dead).WaitAsync(TimeSpan.FromSeconds(30)) != Dead)
+            return;
+        await Dead;
+        Assert.Fail($"The request was over without coming to \"{point}\".");
+    }
 
     /// <summary>The next request that comes to this point does something first, while its transaction is open.</summary>
     public void DoAt(string point, Func<Task> action) => (_action, _next) = (action, point);

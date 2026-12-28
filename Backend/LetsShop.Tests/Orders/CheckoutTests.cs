@@ -266,9 +266,7 @@ public sealed class CheckoutTests(DbType type)
         var (gloves, delivery) = (await shop.AddProductAsync(), await shop.AddDeliveryMethodAsync());
         var buyer = await shop.AddBuyerAsync((gloves, 4));
         var input = TestBuyer.Input(delivery, 4896);
-        shop.Shop.CrashPoints.DieAt(OrderPlacementService.StockTaken);
-        _ = buyer.OrderAsync(input).ContinueWith(dead => dead.Exception, TaskScheduler.Default);
-        await shop.Shop.CrashPoints.Reached.WaitAsync(TimeSpan.FromSeconds(30));
+        await shop.Shop.CrashPoints.DieAtAsync(OrderPlacementService.StockTaken, () => buyer.OrderAsync(input));
         Assert.That((await shop.StockOfAsync(gloves), await buyer.CountOrdersAsync()), Is.EqualTo((10, 0)));
         Assert.That(await buyer.BasketAsync(), Has.Length.EqualTo(1));
         Assert.That((await buyer.OrderAsync(input, onTwo: true)).Number, Is.EqualTo(100_001), "the number was not used either");

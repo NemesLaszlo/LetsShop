@@ -199,7 +199,8 @@ Without the variable, the same test fails when the file is old.
 - `Orders/OrderShop` is a shop with two servers and stand-ins for payments, names and the clock, and `Orders/TestBuyer` a customer with a basket.
   `OrderShop.WhileAsync` lets requests run into a change that is not committed yet.
 - `Harness/TestRows` has valid rows, and `Harness/StandIns/` a stand-in for each contract in `Common/`.
-- `shop.CrashPoints.DieAt(point)` lets a server die where the code calls `ICrashPointService.ReachedAsync(point)`. Another server then goes on.
+- `await shop.CrashPoints.DieAtAsync(point, () => client.CallAsync(...))` lets a server die where the code calls `ICrashPointService.ReachedAsync(point)`.
+  Another server then goes on. The dead request fails in the end, and this is the only way to send one that does not count against the test.
   `DoAt(point, action)` lets something happen there instead, while the transaction is open.
 - A key in a test is an obvious fake, such as `sk_test_fake`. Never a real one, not even for test mode.
 

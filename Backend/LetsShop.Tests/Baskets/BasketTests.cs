@@ -277,9 +277,7 @@ public sealed class BasketTests
         var visitor = new TestBrowser(_one);
         await visitor.AddAsync(gloves, 2);
         await visitor.AddAsync(hat, 3);
-        _shop.CrashPoints.DieAt(BasketMergeService.ItemsMoved);
-        _ = TestBrowser.SignedIn(_one, account, visitor.Key).GetAsync().ContinueWith(dead => dead.Exception, TaskScheduler.Default);
-        await _shop.CrashPoints.Reached.WaitAsync(TimeSpan.FromSeconds(30));
+        await _shop.CrashPoints.DieAtAsync(BasketMergeService.ItemsMoved, () => TestBrowser.SignedIn(_one, account, visitor.Key).GetAsync());
         Assert.That(linesOf(await visitor.GetAsync()), Is.EqualTo(new[] { (gloves, 2), (hat, 3) }));
         Assert.That(linesOf(await TestBrowser.SignedIn(_two, account, visitor.Key).GetAsync()), Is.EqualTo(new[] { (gloves, 3), (hat, 3) }));
     }

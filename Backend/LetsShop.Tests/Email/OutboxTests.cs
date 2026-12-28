@@ -105,9 +105,7 @@ public sealed class OutboxTests : IAsyncDisposable
     {
         var (dying, other) = (_shop.StartServer(), _shop.StartServer());
         await TestMails.WriteAsync(other, service => service.AddOrderPaidAsync(TestMails.Order(), default));
-        _shop.CrashPoints.DieAt(died);
-        var dead = TestMails.SendAsync(dying);
-        await _shop.CrashPoints.Reached.WaitAsync(TimeSpan.FromSeconds(30));
+        await _shop.CrashPoints.DieAtAsync(died, () => TestMails.SendAsync(dying));
         _clock.Now += TimeSpan.FromSeconds(299);
         await TestMails.SendAsync(other);
         Assert.That(_smtp.Mails, Has.Count.EqualTo(mails - 1), "it may still be alive");
@@ -115,7 +113,7 @@ public sealed class OutboxTests : IAsyncDisposable
         await TestMails.SendAsync(other);
         Assert.That(_smtp.Mails, Has.Count.EqualTo(mails));
         _shop.CrashPoints.Dispose();
-        Assert.That(() => dead, Throws.InstanceOf<OperationCanceledException>());
+        Assert.That(() => _shop.CrashPoints.Dead, Throws.InstanceOf<OperationCanceledException>());
     }
 
     [Test]
