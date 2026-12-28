@@ -30,4 +30,21 @@ public static class ProductStock
         }
         return null;
     }
+    /// <summary>
+    /// Puts products back into stock that an order had taken. Call it in the transaction of the change that ends the order, so that they come
+    /// back once. A product that was switched off meanwhile gets its goods too. None can be missing: an order keeps its products from being
+    /// deleted.
+    /// </summary>
+    public static async Task GiveStockBackAsync(this ICatalogDbContext db, IEnumerable<(Guid Id, int Quantity)> products, DateTime now,
+        CancellationToken cancelToken)
+    {
+        foreach (var (id, quantity) in products.OrderBy(p => p.Id))
+        {
+            // Somebody may have typed the largest number for something that never runs out. A number above it is an error of the database, and
+            // then the order could never be canceled.
+            var most = int.MaxValue - quantity;
+            await db.Products.Where(p => p.Id == id).ExecuteUpdateAsync(s => s
+                .SetProperty(p => p.Stock, p => p.Stock <= most ? p.Stock + quantity : int.MaxValue).SetProperty(p => p.UpdatedAt, now), cancelToken);
+        }
+    }
 }

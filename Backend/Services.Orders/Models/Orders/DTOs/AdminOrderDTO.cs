@@ -20,7 +20,7 @@ public class AdminOrderDTO : OrderDetailsDTO
     /// <summary>Whether it is paid with real money. Null for a simulated payment, and before there is one.</summary>
     public bool? IsLive { get; init; }
 
-    /// <summary>How much can still be paid back.</summary>
+    /// <summary>How much can be paid back now. Nothing while a dispute is open that forbids it.</summary>
     public required long Refundable { get; init; }
 
     /// <summary>What somebody has to look at, newest first.</summary>

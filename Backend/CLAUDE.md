@@ -95,6 +95,16 @@ name of a class or a library that its project uses: inside the namespace, `Strip
   order that exists, the products by their ids, the counter of the order numbers, then the rows that it adds. A new order is one of those, because
   nobody else can have it yet. Whoever needs only one of them, such as the stock step of an administrator, fits in anyway. Several products only
   through `ProductStock`, which sorts them.
+- **Transactions:** `await using var transaction = await db.BeginAsync(cancelToken)`. It is the same on every engine: a request that has waited for a row
+  goes on with what is there then.
+- **Changing an order that exists:** put the old state into the condition of the update. When a rule needs more than that, begin with
+  `db.LockOrderAsync(orderId, ...)`, which makes all others wait who change this order, and look after it.
+- **The state of an order** is changed by `IOrderStateService` and nobody else. Each change has the old state in its condition, and only the request that
+  has changed the row writes the history, the mails and the audit and gives the goods back. So they come back once, whoever cancels at the same moment.
+- **Canceling an order:** call `IOrderPaymentService.CloseUnpaidAsync`, never `IOrderStateService.CancelAsync`. The payment is asked first, because the
+  customer may just have paid. `ExpiredOrderService` does it when the time to pay is over, and tries again after an hour when it could not.
+- **What a person has to look at:** `IOrderAttentionService.SetAsync(orderId, text, ...)`. The text stays on the order until an administrator clears it with a
+  note, and the seller gets a mail. The same text is written once while it is open. No customer sees it, so it can say what is wrong.
 - **Changing a basket:** a transaction begins with `db.UseAsync(basketId, ...)`, which makes all other changes of this basket wait. It comes before the
   rows of products and orders, see above. False means that the basket is gone: look for it again. The saved addresses of an account use the same row,
   because an account has no other one here.
@@ -204,7 +214,9 @@ Without the variable, the same test fails when the file is old.
 - `Harness/TestRows` has valid rows, and `Harness/StandIns/` a stand-in for each contract in `Common/`.
 - `await shop.CrashPoints.DieAtAsync(point, () => client.CallAsync(...))` lets a server die where the code calls `ICrashPointService.ReachedAsync(point)`.
   Another server then goes on. The dead request fails in the end, and this is the only way to send one that does not count against the test.
-  `DoAt(point, action)` lets something happen there instead, while the transaction is open.
+  `DoAt(point, action)` lets something happen there instead, while the transaction is open. `TestCrashPoints.BeforeTransaction` and `BeforeCommit` are
+  in every transaction, without a call in the code.
+- `Orders/AdminOrderSpeedTests` measures the lists of the administrators with 100,000 orders. It runs only with `LETSSHOP_SPEED_TESTS=1`.
 - A key in a test is an obvious fake, such as `sk_test_fake`. Never a real one, not even for test mode.
 
 ## Public endpoints

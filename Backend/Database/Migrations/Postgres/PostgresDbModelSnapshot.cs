@@ -544,6 +544,12 @@ namespace LetsShop.Database.Migrations.Postgres
                     b.Property<DateTime?>("ReservedUntil")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("SearchEmail")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .UseCollation("C");
+
                     b.Property<string>("ShipCity")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -616,9 +622,11 @@ namespace LetsShop.Database.Migrations.Postgres
 
                     b.HasIndex("AccountId", "CreatedAt");
 
-                    b.HasIndex("Status", "CreatedAt");
+                    b.HasIndex("Status", "Number");
 
                     b.HasIndex("Status", "ReservedUntil");
+
+                    b.HasIndex("Number", "SearchEmail", "Status");
 
                     b.ToTable("Orders", t =>
                         {

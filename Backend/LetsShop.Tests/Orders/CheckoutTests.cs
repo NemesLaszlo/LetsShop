@@ -29,7 +29,7 @@ public sealed class CheckoutTests(DbType type)
     [SetUp]
     public void Reset()
     {
-        _shop.Payments.Answer = CloseResult.Closed;
+        _shop.Payments.Answer = _ => null;
         _shop.Payments.Closed.Clear();
         (_shop.Mode.Mode, _shop.Mode.IsLive) = (PaymentMode.Demo, false);
     }
@@ -130,7 +130,7 @@ public sealed class CheckoutTests(DbType type)
         var buyer = await _shop.AddBuyerAsync((gloves, 1));
         var first = await buyer.OrderAsync(TestBuyer.Input(_delivery, 1599));
         await buyer.FillBasketAsync((gloves, 1));
-        _shop.Payments.Answer = answer;
+        _shop.Payments.Answer = _ => answer;
         var second = await buyer.OrderAsync(TestBuyer.Input(_delivery, 1599));
         Assert.That(_shop.Payments.Closed, Has.Count.EqualTo(1));
         Assert.That((await buyer.GetAsync(first.Id)).Status, Is.EqualTo(OrderStatus.PendingPayment));
@@ -153,7 +153,7 @@ public sealed class CheckoutTests(DbType type)
         var buyer = await _shop.AddBuyerAsync((gloves, 1));
         await buyer.OrderAsync(TestBuyer.Input(_delivery, 1599));
         await buyer.FillBasketAsync((gloves, 1));
-        _shop.Payments.Answer = CloseResult.NotUnpaid; // and it is unpaid all the same
+        _shop.Payments.Answer = _ => CloseResult.NotUnpaid; // and it is unpaid all the same
         Assert.That(await buyer.TryOrderAsync(TestBuyer.Input(_delivery, 1599)), Is.EqualTo("409 CheckoutBusy"));
         Assert.That(_shop.Payments.Closed, Has.Count.EqualTo(3));
         Assert.That((await buyer.CountOrdersAsync(), await _shop.StockOfAsync(gloves)), Is.EqualTo((1, 9)));

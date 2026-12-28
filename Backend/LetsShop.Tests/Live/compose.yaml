@@ -12,6 +12,9 @@ services:
   postgres:
     image: postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     container_name: letsshop-test-postgres
+    # Each test class makes and deletes a database. While the disk is busy, waiting for it takes longer than the 30 seconds that a statement has.
+    # Nobody needs this data after a crash of the server, so it does not wait. The same for MySQL.
+    command: postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off
     environment:
       POSTGRES_PASSWORD: LetsShop_1
     ports: ["127.0.0.1:32432:5432"]
@@ -22,6 +25,7 @@ services:
   mysql:
     image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea # the oldest version the application supports
     container_name: letsshop-test-mysql
+    command: --skip-log-bin --innodb-flush-log-at-trx-commit=0
     environment:
       MYSQL_ROOT_PASSWORD: LetsShop_1
     ports: ["127.0.0.1:32306:3306"]

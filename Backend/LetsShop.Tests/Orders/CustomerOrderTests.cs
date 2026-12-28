@@ -29,8 +29,8 @@ public sealed class CustomerOrderTests(DbType type)
         var buyer = await _shop.AddBuyerAsync();
         var numbers = new List<long>();
         for (var i = 0; i < 5; i++)
-            numbers.Insert(0, (await addOrderAsync(TestRows.Order(product, buyer.AccountId))).Number);
-        await addOrderAsync(TestRows.Order(product, Guid.NewGuid()));
+            numbers.Insert(0, (await _shop.AddOrderAsync(TestRows.Order(product, buyer.AccountId))).Number);
+        await _shop.AddOrderAsync(TestRows.Order(product, Guid.NewGuid()));
 
         var found = new List<long>();
         for (var offset = 0; offset < 6; offset += 2)
@@ -46,7 +46,7 @@ public sealed class CustomerOrderTests(DbType type)
     [Test]
     public async Task Only_the_buyer_sees_an_order_and_nobody_after_the_account_is_gone()
     {
-        var order = await addOrderAsync(TestRows.Order(await _shop.AddProductAsync(), Guid.NewGuid()));
+        var order = await _shop.AddOrderAsync(TestRows.Order(await _shop.AddProductAsync(), Guid.NewGuid()));
         var (buyer, stranger) = (new TestBuyer(_shop, order.AccountId!.Value), new TestBuyer(_shop, Guid.NewGuid()));
         Assert.That((await buyer.GetAsync(order.Id)).Number, Is.EqualTo(order.Number));
         Assert.That(await tryGetAsync(stranger), Is.EqualTo("404 OrderNotFound"));
@@ -89,7 +89,7 @@ public sealed class CustomerOrderTests(DbType type)
             {
                 var order = TestRows.Order(product, account);
                 change(order);
-                await addOrderAsync(order);
+                await _shop.AddOrderAsync(order);
                 (_shop.Mode.Mode, _shop.Mode.IsLive, _shop.Clock.Now) = (mode, isLive, at);
                 var seen = await new TestBuyer(_shop, account).GetAsync(order.Id);
                 Assert.That((seen.CanPay, seen.CanCancel, seen.ReservedUntil != null), Is.EqualTo((canPay, canCancel, isReserved)), name);
@@ -109,7 +109,7 @@ public sealed class CustomerOrderTests(DbType type)
     public async Task An_order_belongs_to_the_keys_with_which_its_payment_was_made(bool? isLive, bool shopIsLive, bool canPay, bool canCancel)
     {
         var placed = TestRows.Order(await _shop.AddProductAsync(), Guid.NewGuid());
-        await addOrderAsync(placed);
+        await _shop.AddOrderAsync(placed);
         await using (var db = _shop.Open())
             await db.Orders.Where(o => o.Id == placed.Id)
                 .ExecuteUpdateAsync(s => s.SetProperty(o => o.PaymentKind, PaymentKind.Stripe).SetProperty(o => o.IsLive, isLive));
@@ -130,7 +130,7 @@ public sealed class CustomerOrderTests(DbType type)
     {
         var order = TestRows.Order(await _shop.AddProductAsync(), Guid.NewGuid());
         order.RefundedAmount = 100;
-        await addOrderAsync(order);
+        await _shop.AddOrderAsync(order);
         await using (var db = _shop.Open())
         {
             db.Refunds.Add(TestRows.Refund(order));
@@ -140,13 +140,5 @@ public sealed class CustomerOrderTests(DbType type)
         var seen = await client.GetAsync<OrderDTO>($"/api/orders/{order.Id}");
         Assert.That(seen.Refunds.Select(r => (r.Amount, r.Status)), Is.EqualTo(new[] { (100L, RefundStatus.Pending) }));
         Assert.That(await client.GetStringAsync(new Uri($"/api/orders/{order.Id}", UriKind.Relative)), Does.Not.Contain("One glove was missing"));
-    }
-
-    private async Task<Order> addOrderAsync(Order order)
-    {
-        await using var db = _shop.Open();
-        db.Orders.Add(order);
-        await db.SaveChangesAsync();
-        return order;
     }
 }

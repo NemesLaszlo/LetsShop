@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using LetsShop.Common.Models.DTOs;
+using LetsShop.Common.Validation;
 
 namespace LetsShop.Services.Orders.Models.Orders.DTOs;
 
@@ -11,7 +12,7 @@ public class QueryAdminOrderDTO : QueryPageDTO
     /// <summary>True: only those that somebody has to look at.</summary>
     public bool? Attention { get; set; }
 
-    /// <summary>The number of an order, or the email of its buyer.</summary>
-    [StringLength(Order.EmailLength)]
+    /// <summary>The number of an order, or a part of the email of its buyer.</summary>
+    [StringLength(Order.EmailLength), PlainText]
     public string? Search { get; set; }
 }

@@ -87,7 +87,7 @@ export type AdminOrderDto = {
      */
     isLive?: null | boolean;
     /**
-     * How much can still be paid back.
+     * How much can be paid back now. Nothing while a dispute is open that forbids it.
      */
     refundable: number;
     /**
@@ -1861,7 +1861,7 @@ export type AdminOrdersSearchData = {
          */
         Attention?: boolean;
         /**
-         * The number of an order, or the email of its buyer.
+         * The number of an order, or a part of the email of its buyer.
          */
         Search?: string;
         Count?: number;

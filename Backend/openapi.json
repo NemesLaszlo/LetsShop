@@ -1641,7 +1641,7 @@
           {
             "name": "Search",
             "in": "query",
-            "description": "The number of an order, or the email of its buyer.",
+            "description": "The number of an order, or a part of the email of its buyer.",
             "schema": {
               "maxLength": 255,
               "minLength": 0,
@@ -2921,7 +2921,7 @@
           },
           "refundable": {
             "type": "integer",
-            "description": "How much can still be paid back.",
+            "description": "How much can be paid back now. Nothing while a dispute is open that forbids it.",
             "format": "int64"
           },
           "openAttention": {
