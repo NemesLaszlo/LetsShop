@@ -166,11 +166,11 @@ placed, the address is not saved, and there is no error.
 |---|---|
 | 409 `BasketEmpty` | nothing to order; perhaps another tab was faster |
 | 409 `ProductUnavailable` | a product was switched off; the answer names it |
-| 409 `NotEnoughStock` | the answer names the products and what is left in `available` |
+| 409 `NotEnoughStock` | the answer names the first product of which there are too few in `productId`, and what is left in `available` |
 | 409 `TotalChanged` | a price or the delivery price has changed; the answer has the new total |
 | 409 `CountryNotServed` | the shop does not ship to this country now |
 | 409 `CheckoutUsed` | the order of this `checkoutId` is no longer unpaid, or has another total |
-| 409 `CheckoutBusy` | the older unpaid order could not be closed in three rounds |
+| 409 `CheckoutBusy` | the older unpaid order could not be closed in three rounds, or goods came back into the stock at this very moment. The next try works |
 | 409 `PaymentsNotConfigured` | the shop has no Stripe keys |
 | 404 `DeliveryMethodNotFound`, `AddressNotFound` | the choice does not exist, or not for this customer |
 | 503 `PaymentUnavailable` | an older unpaid order could not be closed because Stripe does not answer |
