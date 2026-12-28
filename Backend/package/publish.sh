@@ -9,8 +9,8 @@
 # The result is in publish/<system> next to this script. The server needs the ASP.NET Core Runtime 10 and no other tool. With
 # --self-contained it does not even need that, but then fixes for .NET only arrive when you build and install again.
 #
-# For an update, run "git pull" and "git submodule update --init" first, then this again. Without the second command, the build takes the
-# libraries of the old version.
+# For an update, run "git pull" and "git submodule update --init" first, then this again. Without the second command, the build takes
+# CommonLibraries of the old version.
 #
 # This computer needs the .NET SDK 10 and Node.js 24.15 or newer. publish.ps1 does the same for PowerShell.
 set -euo pipefail
@@ -51,10 +51,8 @@ result="package/publish/$system"
 # 2. Is everything there?
 dotnet --version >/dev/null 2>&1 || fail "The .NET SDK 10 is missing. See https://dotnet.microsoft.com/download/dotnet/10.0"
 npm --version >/dev/null 2>&1 || fail "Node.js is missing. See https://nodejs.org/en/download"
-for library in CommonLibraries Cloud.File.Storage.Manager; do
-  [ -n "$(ls "submodules/$library" 2>/dev/null)" ] ||
-    fail "Backend/submodules/$library is empty. Run this in the folder of LetsShop, then start again:" "  git submodule update --init"
-done
+[ -n "$(ls submodules/CommonLibraries 2>/dev/null)" ] ||
+  fail "Backend/submodules/CommonLibraries is empty. Run this in the folder of LetsShop, then start again:" "  git submodule update --init"
 
 # 3. The pages, with the packages exactly as the lock file names them.
 echo "Building the pages ..."

@@ -20,7 +20,7 @@ The tests with the category `Live` need real servers; `LetsShop.Tests/Live/compo
 | `Common/` | What every feature uses: error codes, permissions, the settings of the shop, currencies, the data folder, reading of settings, and contracts between features. No project of ours below it |
 | `Database/` | `AppDb` with all tables, a class and a folder of migrations for each engine |
 | `Services.App/` | Health checks, `/api/app`, claims of scheduled jobs, the job that cleans up, the audit |
-| `Services.FileStorage/` | `IFileStore`: files in a folder or in one of six other stores |
+| `Services.FileStorage/` | `IFileStore`: files in a folder or in one of six other stores, with the packages of [Cloud.File.Storage.Manager](https://github.com/NemesLaszlo/Cloud.File.Storage.Manager) |
 | `Services.Email/` | `IEmailSender`: mail over SMTP. The mails that wait, the job that sends them, and the texts of those about orders |
 | `Services.Catalog/` | Products, their stock and pictures, brands and types |
 | `Services.Baskets/` | The baskets of accounts and visitors |
@@ -28,7 +28,7 @@ The tests with the category `Live` need real servers; `LetsShop.Tests/Live/compo
 | `Services.Payments/` | Whether and how the shop takes payments, Stripe, the simulated payment, refunds, disputes, the overview |
 | `Services.DemoData/` | Invented products, a customer and orders |
 | `LetsShop.StripeStandIn/` | A program for tests that behaves like Stripe. It is never published |
-| `submodules/` | CommonLibraries and Cloud.File.Storage.Manager. Never edit them here. The empty files next to them keep our build settings out |
+| `submodules/` | CommonLibraries. Never edit it here |
 
 Catalog, Baskets, Orders, Payments and DemoData stand on each other in this order. A feature uses those before it and never one behind it: what
 Orders need from Payments is an interface in `Common/Services/Payments/`, which Payments implements.

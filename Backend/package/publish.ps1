@@ -11,8 +11,8 @@ that folder then installs it as a service, which starts together with the comput
 The result is in publish/<system> next to this script. The server needs the ASP.NET Core Runtime 10 and no other tool. With -SelfContained it
 does not even need that, but then fixes for .NET only arrive when you build and install again.
 
-For an update, run "git pull" and "git submodule update --init" first, then this again. Without the second command, the build takes the
-libraries of the old version.
+For an update, run "git pull" and "git submodule update --init" first, then this again. Without the second command, the build takes
+CommonLibraries of the old version.
 
 This computer needs the .NET SDK 10 and Node.js 24.15 or newer. publish.sh does the same for Bash.
 
@@ -43,10 +43,8 @@ if (-not (Get-Command dotnet -ErrorAction Ignore)) {
     Stop-WithMessage 'The .NET SDK 10 is missing. See https://dotnet.microsoft.com/download/dotnet/10.0'
 }
 if (-not (Get-Command npm -ErrorAction Ignore)) { Stop-WithMessage 'Node.js is missing. See https://nodejs.org/en/download' }
-foreach ($library in 'CommonLibraries', 'Cloud.File.Storage.Manager') {
-    if (-not (Get-ChildItem -LiteralPath "$backend/submodules/$library" -ErrorAction Ignore)) {
-        Stop-WithMessage "Backend/submodules/$library is empty. Run this in the folder of LetsShop, then start again:", '  git submodule update --init'
-    }
+if (-not (Get-ChildItem -LiteralPath "$backend/submodules/CommonLibraries" -ErrorAction Ignore)) {
+    Stop-WithMessage 'Backend/submodules/CommonLibraries is empty. Run this in the folder of LetsShop, then start again:', '  git submodule update --init'
 }
 
 Push-Location -LiteralPath $frontend

@@ -75,8 +75,8 @@ You are a senior backend architect with extensive experience designing scalable,
 
 - ASP.NET Core on .NET 10 with EF Core 10. A feature is a project `Services.<Name>` with a `Startup.cs` that registers it, a context interface for the
   tables it needs, its DTOs and its controller. The host `LetsShop/` only puts them together.
-- Errors, paging, jobs, caching, headers and accounts come from `submodules/CommonLibraries`, files from
-  `submodules/Cloud.File.Storage.Manager`. Look there before you write a helper. A change to them is made in their own repository.
+- Errors, paging, jobs, caching, headers and accounts come from the submodule `submodules/CommonLibraries`, the file stores from the packages
+  `Cloud.File.Storage.Manager.*`. Look there before you write a helper. A change to either is made in its own repository.
 - A change to a table needs a migration for SQLite, PostgreSQL, SQL Server and MySQL.
 - Only Stripe says whether an order is paid. Prices, shipping and totals are calculated on the server. Money is a whole number in the smallest unit.
 - Stock, the state of an order and "this event was handled" change with a conditional update or a unique key, never with read, check and write.
