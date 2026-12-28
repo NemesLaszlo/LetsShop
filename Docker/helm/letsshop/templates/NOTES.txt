@@ -1,0 +1,47 @@
+{{- $namespace := printf "--namespace %s" .Release.Namespace -}}
+LetsShop is installed{{ if .Release.IsUpgrade }} again, with the new values{{ end }}. This waits until it has started:
+
+  kubectl rollout status deployment/{{ .Release.Name }} {{ $namespace }}
+
+If it does not start, these say why:
+
+  kubectl describe pods --selector app.kubernetes.io/instance={{ .Release.Name }} {{ $namespace }}
+  kubectl logs deployment/{{ .Release.Name }} {{ $namespace }}
+{{- if .Release.IsInstall }}
+
+CREATE THE ADMINISTRATOR
+{{- if or .Values.ingress.enabled (ne .Values.service.type "ClusterIP") }}
+Do it now: the first visitor can do that, whoever it is, and with these values others can reach the application already.
+{{- else }}
+Create the administrator right after the installation, before the application is reachable for others: the first visitor can do that,
+whoever it is.
+{{- end }}
+This opens a way from your computer only. Keep it running, and open http://localhost:8080 in Chrome, Edge or Firefox:
+
+  kubectl port-forward service/{{ .Release.Name }} 8080:{{ .Values.service.port }} {{ $namespace }}
+{{- if not .Values.ingress.enabled }}
+
+To let others in afterwards, set publicUrl, trustedProxies and ingress.enabled in your values, and run "helm upgrade".
+{{- end }}
+{{- end }}
+{{- if .Values.ingress.enabled }}
+
+THE ADDRESS
+{{ .Values.publicUrl }}
+{{- end }}
+{{- $address := .Values.publicUrl | default "https://<your address>" | trimSuffix "/" }}
+
+PAYMENTS
+{{- $env := false }}
+{{- range .Values.env }}
+{{- if eq (lower .name) "stripesettings__secretkey" }}{{ $env = true }}{{ end }}
+{{- end }}
+{{- if or .Values.stripe.secretName $env }}
+Stripe tells the shop about payments at this address. It has to be the one of the webhook in the Stripe Dashboard:
+
+  {{ $address }}/api/webhooks/stripe
+{{- else }}
+They are not set up yet, and the checkout says so. values.yaml has the steps under "stripe". The address for the webhook of Stripe will be:
+
+  {{ $address }}/api/webhooks/stripe
+{{- end }}

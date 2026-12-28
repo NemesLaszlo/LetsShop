@@ -1,0 +1,57 @@
+h2 {
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  border-radius: 8px;
+  color: var(--mat-sys-on-surface);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    background: var(--mat-sys-surface-variant);
+  }
+  &[aria-current] {
+    background: var(--mat-sys-surface-variant);
+    font-weight: 600;
+  }
+}
+:host(:not(.pills)) {
+  // The words begin where the heading begins.
+  ul {
+    margin: 0 -0.75rem;
+  }
+  a[aria-current]::before {
+    content: '';
+    position: absolute;
+    inset: 0.625rem auto 0.625rem 0;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--app-brand);
+  }
+}
+:host(.pills) {
+  h2 {
+    margin-bottom: 0.5rem;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  a {
+    justify-content: center;
+    border: 1px solid var(--mat-sys-outline-variant);
+
+    &[aria-current] {
+      border-color: var(--mat-sys-on-surface);
+    }
+  }
+}

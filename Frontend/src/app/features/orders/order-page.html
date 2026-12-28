@@ -1,0 +1,101 @@
+<div class="page-head">
+  <h1>{{ title() }}</h1>
+  @if (order.hasValue()) {
+    <app-order-status [status]="order.value().status" />
+  }
+</div>
+
+<app-page-status [of]="order" />
+@if (order.hasValue()) {
+  @let shown = order.value();
+  <div class="columns">
+    <div class="state">
+      @if (shown.status === 'PendingPayment') {
+        <app-payment-form
+          [order]="shown"
+          [lastTry]="lastTry()"
+          [(busy)]="isPaying"
+          (changed)="order.set($event)"
+        />
+      } @else {
+        <p>{{ isPaidTooLate(shown) ? paidTooLate : texts[shown.status] }}</p>
+      }
+      @if (shown.isDemo && shown.status !== 'PendingPayment' && shown.status !== 'Canceled') {
+        <p class="muted small">The payment was simulated. No money moved.</p>
+      }
+      @if (shown.status === 'Canceled') {
+        <button
+          matButton="filled"
+          type="button"
+          [disabled]="isWorking()"
+          disabledInteractive
+          (click)="orderAgain(shown)"
+        >
+          Order again
+        </button>
+      }
+    </div>
+
+    <section class="panel summary" aria-label="Summary">
+      <app-order-summary
+        linked
+        [items]="shown.items"
+        [subtotal]="shown.subtotal"
+        [delivery]="shown.deliveryPrice"
+        [total]="shown.total"
+        [refunded]="shown.refundedAmount"
+      />
+    </section>
+
+    <div class="details">
+      <dl class="panel">
+        <div>
+          <dt class="small muted">Date</dt>
+          <dd>{{ shown.createdAt | date: 'MMMM d, y, h:mm a' }}</dd>
+        </div>
+        <div>
+          <dt class="small muted">Delivery</dt>
+          <dd>{{ shown.deliveryMethod }}, {{ shown.deliveryTime }}</dd>
+        </div>
+        @if (shown.trackingNumber) {
+          <div>
+            <dt class="small muted">Tracking number</dt>
+            <dd>{{ shown.trackingNumber }}</dd>
+          </div>
+        }
+        <div>
+          <dt class="small muted">Address</dt>
+          <dd><app-address [address]="shown.address" /></dd>
+        </div>
+        <div>
+          <dt class="small muted">Email</dt>
+          <dd>{{ shown.email }}</dd>
+        </div>
+        @for (refund of shown.refunds; track refund.id) {
+          <div>
+            <dt class="small muted">Refund of {{ refund.createdAt | date: 'MMMM d, y' }}</dt>
+            <dd>{{ refund.amount | money }} · {{ refundTexts[refund.status] }}</dd>
+          </div>
+        }
+      </dl>
+      @if (contact) {
+        <p class="small muted">
+          Something is not right with this order? <a [href]="contact">Write to the shop</a> and name
+          the number {{ shown.number }}.
+        </p>
+      }
+      @if (shown.canCancel) {
+        <button
+          class="danger"
+          matButton="outlined"
+          type="button"
+          [disabled]="isWorking() || isPaying()"
+          disabledInteractive
+          (click)="cancel(shown)"
+        >
+          Cancel order
+        </button>
+      }
+    </div>
+  </div>
+}

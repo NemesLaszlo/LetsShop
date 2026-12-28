@@ -1,0 +1,18 @@
+// The radio buttons of a step, as rows of one list.
+:host {
+  display: block;
+}
+mat-radio-button + mat-radio-button {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+.problem {
+  color: var(--mat-sys-error);
+}
+.actions {
+  margin-top: 0.5rem;
+}
+@media (max-width: 719.98px) {
+  .actions {
+    display: grid;
+  }
+}

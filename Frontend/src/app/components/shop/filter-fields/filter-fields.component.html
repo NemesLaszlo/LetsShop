@@ -1,0 +1,26 @@
+@if (!onlySort()) {
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Brand</mat-label>
+    <mat-select [value]="query().brand" (selectionChange)="changed.emit({ brand: $event.value })">
+      @for (choice of choices().brands; track choice.value) {
+        <mat-option [value]="choice.value">{{ choice.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Type</mat-label>
+    <mat-select [value]="query().type" (selectionChange)="changed.emit({ type: $event.value })">
+      @for (choice of choices().types; track choice.value) {
+        <mat-option [value]="choice.value">{{ choice.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+}
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-label>Sort by</mat-label>
+  <mat-select [value]="query().sort" (selectionChange)="changed.emit({ sort: $event.value })">
+    @for (choice of sorts; track choice.value) {
+      <mat-option [value]="choice.value">{{ choice.label }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>

@@ -1,0 +1,29 @@
+# The demo: LetsShop with invented goods and payments, to look around. By hand, in this folder:
+#   docker compose --file compose.demo.yaml up --build --detach
+#   docker compose --file compose.demo.yaml down --volumes    removes it with everything in it
+#
+# Has a name, a port and a volume of its own. So it can run next to the installation of compose.yaml and never writes into its data.
+name: letsshop-demo
+
+services:
+  app:
+    # Everything from compose.yaml, except for what follows.
+    extends:
+      file: compose.yaml
+      service: app
+    # http://localhost:5201. Another port: LETSSHOP_DEMO_PORT=8001 in a file .env here.
+    ports: !override
+      - "127.0.0.1:${LETSSHOP_DEMO_PORT:-5201}:8080"
+    # Not the file settings.env: it could name the database of the real installation.
+    env_file: !reset []
+    environment:
+      # Both of the following are only possible in the environment Demo, so nobody gets them into a real shop by mistake.
+      ASPNETCORE_ENVIRONMENT: Demo
+      # Invented products, a customer and orders.
+      DemoData__Enabled: "true"
+      # A click pays an order. No money moves, and nothing goes to Stripe.
+      ShopSettings__DemoPayment: "true"
+
+volumes:
+  # Docker keeps it as "letsshop-demo_data". Not the volume of compose.yaml, although it is called data there too.
+  data:

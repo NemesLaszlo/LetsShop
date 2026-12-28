@@ -1,0 +1,70 @@
+<div class="page-head"><h1>Basket</h1></div>
+
+<app-page-status [of]="loaded" [hasOld]="!!basket.content()" />
+@if (basket.content(); as content) {
+  @if (content.items.length === 0) {
+    <app-empty-state icon="basket" heading="Your basket is empty">
+      <a matButton="outlined" [routerLink]="links.shop">Go to the shop</a>
+    </app-empty-state>
+  } @else {
+    <div class="columns">
+      <ul role="list">
+        @for (item of content.items; track item.productId) {
+          <li [class.panel]="screen.isPhone()">
+            <app-product-picture sizes="112px" [pictureId]="item.pictureId" />
+            <div class="name">
+              <a [routerLink]="links.product(item.productId)">{{ item.name }}</a>
+              <p class="muted small">{{ item.unitPrice | money }} each</p>
+              @if (problemOf(item); as problem) {
+                <p class="problem small">{{ problem }}</p>
+              }
+            </div>
+            <p class="sum">{{ item.lineTotal | money }}</p>
+            <div class="change">
+              @if (canBeBought(item)) {
+                <app-quantity
+                  [name]="item.name"
+                  [max]="item.available"
+                  [value]="item.quantity"
+                  (changed)="setQuantity(item.productId, $event)"
+                />
+              }
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="'Remove ' + item.name"
+                (click)="remove(item.productId)"
+              >
+                <mat-icon svgIcon="remove" />
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+      <section aria-label="Summary" [class]="screen.isPhone() ? 'bottom-bar' : 'panel summary'">
+        @if (screen.isPhone()) {
+          <p>
+            <span class="muted small">Without delivery</span>
+            <strong>{{ content.subtotal | money }}</strong>
+          </p>
+        } @else {
+          <app-order-totals [subtotal]="content.subtotal" [delivery]="null" />
+        }
+        @if (hasProblem()) {
+          <p id="problem" class="problem small">Change or remove the marked products to go on.</p>
+          <button
+            matButton="filled"
+            type="button"
+            disabled
+            disabledInteractive
+            aria-describedby="problem"
+          >
+            Checkout
+          </button>
+        } @else {
+          <a matButton="filled" [routerLink]="links.checkout">Checkout</a>
+        }
+      </section>
+    </div>
+  }
+}

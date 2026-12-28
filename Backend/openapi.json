@@ -1,0 +1,4848 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "LetsShop | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/app": {
+      "get": {
+        "tags": [
+          "App"
+        ],
+        "summary": "The name, the version and what the pages need to know about the shop. A page that was loaded from an older version can then ask\nfor a reload.",
+        "operationId": "App_GetInfo",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppInfoDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/basket": {
+      "get": {
+        "tags": [
+          "Basket"
+        ],
+        "summary": "What is in the basket, with the prices and the stock of now.",
+        "operationId": "Basket_Get",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasketDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Basket"
+        ],
+        "summary": "Empties the basket.",
+        "operationId": "Basket_Clear",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasketDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/basket/items": {
+      "post": {
+        "tags": [
+          "Basket"
+        ],
+        "summary": "Puts a product into the basket, or adds to what is there.",
+        "operationId": "Basket_AddItem",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddBasketItemDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddBasketItemDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/AddBasketItemDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasketDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/basket/items/{productId}": {
+      "put": {
+        "tags": [
+          "Basket"
+        ],
+        "summary": "Sets how many of a product are in the basket.",
+        "operationId": "Basket_ChangeItem",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeBasketItemDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeBasketItemDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeBasketItemDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasketDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Basket"
+        ],
+        "summary": "Takes a product out of the basket.",
+        "operationId": "Basket_RemoveItem",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasketDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/brands": {
+      "get": {
+        "tags": [
+          "AdminBrands"
+        ],
+        "summary": "All brands by name.",
+        "operationId": "AdminBrands_List",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogNameDTO"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdminBrands"
+        ],
+        "summary": "Adds a brand.",
+        "operationId": "AdminBrands_Create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCatalogNameDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCatalogNameDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCatalogNameDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogNameDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/brands/{id}": {
+      "put": {
+        "tags": [
+          "AdminBrands"
+        ],
+        "summary": "Gives a brand another name.",
+        "operationId": "AdminBrands_Rename",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCatalogNameDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCatalogNameDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCatalogNameDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogNameDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminBrands"
+        ],
+        "summary": "Deletes a brand that no product uses.",
+        "operationId": "AdminBrands_Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/pictures/{id}": {
+      "delete": {
+        "tags": [
+          "AdminPictures"
+        ],
+        "summary": "Deletes a picture and answers with its product.",
+        "operationId": "AdminPictures_Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/products": {
+      "get": {
+        "tags": [
+          "AdminProducts"
+        ],
+        "summary": "One page of the products, also of those that are switched off.",
+        "operationId": "AdminProducts_Search",
+        "parameters": [
+          {
+            "name": "IsActive",
+            "in": "query",
+            "description": "Only those that customers see, or only the others.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "LowStock",
+            "in": "query",
+            "description": "True: only those with 5 or fewer in stock.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "BrandId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "TypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "maxLength": 50,
+              "minLength": 2,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Count",
+            "in": "query",
+            "schema": {
+              "maximum": 48,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Offset",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "OrderBy",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ProductOrder"
+            }
+          },
+          {
+            "name": "OrderByAsc",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginationDTOOfAdminProductDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdminProducts"
+        ],
+        "summary": "Adds a product.",
+        "operationId": "AdminProducts_Create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/products/{id}": {
+      "get": {
+        "tags": [
+          "AdminProducts"
+        ],
+        "summary": "One product.",
+        "operationId": "AdminProducts_Get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "AdminProducts"
+        ],
+        "summary": "Changes a product. Orders that exist keep the name and the price they have.",
+        "operationId": "AdminProducts_Change",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeProductDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeProductDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeProductDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/products/{id}/stock": {
+      "post": {
+        "tags": [
+          "AdminProducts"
+        ],
+        "summary": "Adds goods to the stock, or takes some away.",
+        "operationId": "AdminProducts_ChangeStock",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeStockDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeStockDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeStockDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/products/{id}/pictures": {
+      "post": {
+        "tags": [
+          "AdminProducts"
+        ],
+        "summary": "Adds a picture: JPEG, PNG or WebP.",
+        "operationId": "AdminProducts_AddPicture",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "picture": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/products/{id}/pictures/order": {
+      "put": {
+        "tags": [
+          "AdminProducts"
+        ],
+        "summary": "Puts the pictures into another order.",
+        "operationId": "AdminProducts_OrderPictures",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderPicturesDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderPicturesDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderPicturesDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/product-types": {
+      "get": {
+        "tags": [
+          "AdminProductTypes"
+        ],
+        "summary": "All types by name.",
+        "operationId": "AdminProductTypes_List",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogNameDTO"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdminProductTypes"
+        ],
+        "summary": "Adds a type.",
+        "operationId": "AdminProductTypes_Create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCatalogNameDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCatalogNameDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCatalogNameDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogNameDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/product-types/{id}": {
+      "put": {
+        "tags": [
+          "AdminProductTypes"
+        ],
+        "summary": "Gives a type another name.",
+        "operationId": "AdminProductTypes_Rename",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCatalogNameDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCatalogNameDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCatalogNameDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogNameDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminProductTypes"
+        ],
+        "summary": "Deletes a type that no product uses.",
+        "operationId": "AdminProductTypes_Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/brands": {
+      "get": {
+        "tags": [
+          "Brands"
+        ],
+        "summary": "All brands by name.",
+        "operationId": "Brands_List",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogNameDTO"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products": {
+      "get": {
+        "tags": [
+          "Products"
+        ],
+        "summary": "One page of the products that are for sale.",
+        "operationId": "Products_Search",
+        "parameters": [
+          {
+            "name": "BrandId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "TypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "description": "A part of the name, 2 to 50 characters.",
+            "schema": {
+              "maxLength": 50,
+              "minLength": 2,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Count",
+            "in": "query",
+            "description": "The size of a page, from 1 to 48. Default: 12.",
+            "schema": {
+              "maximum": 48,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Offset",
+            "in": "query",
+            "description": "How many products to skip. Default: 0.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "OrderBy",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ProductOrder"
+            }
+          },
+          {
+            "name": "OrderByAsc",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginationDTOOfProductListItemDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/{id}": {
+      "get": {
+        "tags": [
+          "Products"
+        ],
+        "summary": "One product. Not found also when it is switched off.",
+        "operationId": "Products_Get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/product-types": {
+      "get": {
+        "tags": [
+          "ProductTypes"
+        ],
+        "summary": "All types by name.",
+        "operationId": "ProductTypes_List",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogNameDTO"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/addresses": {
+      "get": {
+        "tags": [
+          "Addresses"
+        ],
+        "summary": "All of them, the default one first.",
+        "operationId": "Addresses_List",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AddressDTO"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Addresses"
+        ],
+        "summary": "Saves a new address.",
+        "operationId": "Addresses_Create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAddressDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAddressDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAddressDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddressDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/addresses/{id}": {
+      "put": {
+        "tags": [
+          "Addresses"
+        ],
+        "summary": "Changes an address. Orders that exist keep theirs.",
+        "operationId": "Addresses_Change",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAddressDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAddressDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAddressDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddressDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Addresses"
+        ],
+        "summary": "Deletes an address.",
+        "operationId": "Addresses_Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/delivery-methods": {
+      "get": {
+        "tags": [
+          "AdminDeliveryMethods"
+        ],
+        "summary": "All of them, also those that are switched off.",
+        "operationId": "AdminDeliveryMethods_List",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminDeliveryMethodDTO"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdminDeliveryMethods"
+        ],
+        "summary": "Adds one.",
+        "operationId": "AdminDeliveryMethods_Create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDeliveryMethodDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDeliveryMethodDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDeliveryMethodDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDeliveryMethodDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/delivery-methods/{id}": {
+      "put": {
+        "tags": [
+          "AdminDeliveryMethods"
+        ],
+        "summary": "Changes one. Orders that exist keep the name and the price they have.",
+        "operationId": "AdminDeliveryMethods_Change",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDeliveryMethodDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDeliveryMethodDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDeliveryMethodDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDeliveryMethodDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orders": {
+      "get": {
+        "tags": [
+          "AdminOrders"
+        ],
+        "summary": "One page of the orders, newest first.",
+        "operationId": "AdminOrders_Search",
+        "parameters": [
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/OrderStatus"
+            }
+          },
+          {
+            "name": "Attention",
+            "in": "query",
+            "description": "True: only those that somebody has to look at.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "description": "The number of an order, or a part of the email of its buyer.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Count",
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Offset",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginationDTOOfAdminOrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orders/{id}": {
+      "get": {
+        "tags": [
+          "AdminOrders"
+        ],
+        "summary": "One order.",
+        "operationId": "AdminOrders_Get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orders/{id}/ship": {
+      "post": {
+        "tags": [
+          "AdminOrders"
+        ],
+        "summary": "Marks a paid order as shipped, and tells the buyer.",
+        "operationId": "AdminOrders_Ship",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShipOrderDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShipOrderDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ShipOrderDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orders/{id}/tracking": {
+      "put": {
+        "tags": [
+          "AdminOrders"
+        ],
+        "summary": "Corrects the tracking number of a shipped order, and tells the buyer.",
+        "operationId": "AdminOrders_CorrectTracking",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShipOrderDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShipOrderDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ShipOrderDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orders/{id}/deliver": {
+      "post": {
+        "tags": [
+          "AdminOrders"
+        ],
+        "summary": "Marks a shipped order as delivered.",
+        "operationId": "AdminOrders_Deliver",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orders/{id}/cancel": {
+      "post": {
+        "tags": [
+          "AdminOrders"
+        ],
+        "summary": "Cancels an order that is not paid yet. A paid one is paid back instead.",
+        "operationId": "AdminOrders_Cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orders/{id}/notes": {
+      "post": {
+        "tags": [
+          "AdminOrders"
+        ],
+        "summary": "Writes a note, and clears what needed attention if asked to.",
+        "operationId": "AdminOrders_AddNote",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddNoteDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddNoteDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/AddNoteDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/delivery-methods": {
+      "get": {
+        "tags": [
+          "DeliveryMethods"
+        ],
+        "summary": "Those that the checkout offers, in its order.",
+        "operationId": "DeliveryMethods_List",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeliveryMethodDTO"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "One page of the own orders, newest first.",
+        "operationId": "Orders_List",
+        "parameters": [
+          {
+            "name": "Count",
+            "in": "query",
+            "description": "The size of a page, from 1 to 100. Default: 20.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Offset",
+            "in": "query",
+            "description": "How many items to skip. Default: 0.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginationDTOOfOrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Orders what is in the basket. The order holds its goods and waits for the payment.",
+        "operationId": "Orders_Create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "One order.",
+        "operationId": "Orders_Get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Cancels an order that is not paid yet.",
+        "operationId": "Orders_Cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/to-basket": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Puts the items into the basket again, as far as they are in stock.",
+        "operationId": "Orders_ToBasket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasketDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customers/me/export": {
+      "get": {
+        "tags": [
+          "OwnData"
+        ],
+        "summary": "A ZIP file with the profile, the addresses, the basket and the orders.",
+        "operationId": "OwnData_Export",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/disputes": {
+      "get": {
+        "tags": [
+          "AdminDisputes"
+        ],
+        "summary": "One page of them, newest first.",
+        "operationId": "AdminDisputes_Search",
+        "parameters": [
+          {
+            "name": "Status",
+            "in": "query",
+            "description": "The word of Stripe, such as \u0060needs_response\u0060.",
+            "schema": {
+              "maxLength": 40,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Count",
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Offset",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginationDTOOfDisputeDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/overview": {
+      "get": {
+        "tags": [
+          "AdminOverview"
+        ],
+        "summary": "How many orders wait for what, and what a new shop still needs before it can sell.",
+        "operationId": "AdminOverview_Get",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopOverviewDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orders/{id}/sync": {
+      "post": {
+        "tags": [
+          "AdminPayments"
+        ],
+        "summary": "Reads the payment, the refunds and the disputes of an order from Stripe, and takes over what changed.",
+        "operationId": "AdminPayments_Sync",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/refunds": {
+      "get": {
+        "tags": [
+          "AdminRefunds"
+        ],
+        "summary": "One page of all refunds, newest first.",
+        "operationId": "AdminRefunds_Search",
+        "parameters": [
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RefundStatus"
+            }
+          },
+          {
+            "name": "Count",
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Offset",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginationDTOOfAdminRefundListItemDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orders/{id}/refunds": {
+      "post": {
+        "tags": [
+          "AdminRefunds"
+        ],
+        "summary": "Pays back an order or a part of it.",
+        "operationId": "AdminRefunds_Create",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRefundDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRefundDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRefundDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/payment": {
+      "post": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Starts the payment, or goes on with the one that was started.",
+        "operationId": "Payments_Start",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/payment/refresh": {
+      "post": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Asks Stripe how the payment is. Whatever the form in the browser says, only this answer tells whether the order is paid.",
+        "operationId": "Payments_Refresh",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/demo-payment": {
+      "post": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Simulates a payment. Not found unless the shop simulates payments.",
+        "operationId": "Payments_PayDemo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayDemoDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayDemoDTO"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/PayDemoDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDTO"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AddBasketItemDTO": {
+        "required": [
+          "productId",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "maximum": 99,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Puts a product into the basket, or adds to what is there."
+      },
+      "AddNoteDTO": {
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "clearAttentionUpTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The newest entry of \u0060openAttention\u0060 that the page showed. It and the older ones are cleared; one that came meanwhile stays\nopen. Null clears nothing.",
+            "format": "uuid"
+          }
+        },
+        "description": "A note of an administrator, which can also clear what needed attention."
+      },
+      "AddressDTO": {
+        "required": [
+          "id",
+          "isDefault",
+          "firstName",
+          "lastName",
+          "line1",
+          "city",
+          "postalCode",
+          "country"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "The one that the checkout offers first. Another one that was it is then not any more."
+          },
+          "firstName": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "lastName": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "line1": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "line2": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "city": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "postalCode": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": "string"
+          },
+          "country": {
+            "maxLength": 2,
+            "minLength": 2,
+            "type": "string",
+            "description": "A code of two capital letters, such as \u0060US\u0060. One that the shop ships to."
+          }
+        },
+        "description": "A saved address."
+      },
+      "AdminDeliveryMethodDTO": {
+        "required": [
+          "isActive",
+          "position",
+          "id",
+          "name",
+          "deliveryTime",
+          "description",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "isActive": {
+            "type": "boolean",
+            "description": "False: the checkout does not offer it."
+          },
+          "position": {
+            "type": "integer",
+            "description": "Its place in the list of the checkout.",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "deliveryTime": {
+            "type": "string",
+            "description": "A text for people, such as \u00601 to 2 days\u0060."
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "A way to ship an order, as administrators see it."
+      },
+      "AdminOrderDTO": {
+        "required": [
+          "buyer",
+          "refunds",
+          "disputes",
+          "history",
+          "refundable",
+          "openAttention",
+          "id",
+          "number",
+          "createdAt",
+          "status",
+          "items",
+          "subtotal",
+          "deliveryPrice",
+          "total",
+          "refundedAmount",
+          "email",
+          "address",
+          "deliveryMethod",
+          "deliveryTime",
+          "canPay",
+          "canCancel",
+          "isDemo"
+        ],
+        "type": "object",
+        "properties": {
+          "buyer": {
+            "type": "string",
+            "description": "What the account was called when the order was placed."
+          },
+          "refunds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRefundDTO"
+            }
+          },
+          "disputes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DisputeDTO"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderEventDTO"
+            },
+            "description": "What happened to it, oldest first."
+          },
+          "isLive": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Whether it is paid with real money. Null for a simulated payment, and before there is one."
+          },
+          "refundable": {
+            "type": "integer",
+            "description": "How much can be paid back now. Nothing while a dispute is open that forbids it.",
+            "format": "int64"
+          },
+          "openAttention": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttentionDTO"
+            },
+            "description": "What somebody has to look at, newest first."
+          },
+          "paymentUrl": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The payment in the Dashboard of Stripe. Null when there is none."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "description": "What people call the order.",
+            "format": "int64"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemDTO"
+            }
+          },
+          "subtotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "deliveryPrice": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "refundedAmount": {
+            "type": "integer",
+            "description": "What was paid back or is on its way.",
+            "format": "int64"
+          },
+          "email": {
+            "type": "string",
+            "description": "Where the mails about this order go."
+          },
+          "address": {
+            "$ref": "#/components/schemas/PostalAddressDTO"
+          },
+          "deliveryMethod": {
+            "type": "string",
+            "description": "The name of the delivery method."
+          },
+          "deliveryTime": {
+            "type": "string"
+          },
+          "trackingNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reservedUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Until then an unpaid order holds its goods. Null for all others, and while a bank works on the payment.",
+            "format": "date-time"
+          },
+          "canPay": {
+            "type": "boolean",
+            "description": "The payment form can be opened now."
+          },
+          "canCancel": {
+            "type": "boolean"
+          },
+          "paymentError": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why the last try to pay failed."
+          },
+          "isDemo": {
+            "type": "boolean",
+            "description": "The payment is simulated. No money moves."
+          }
+        },
+        "description": "An order as administrators see it."
+      },
+      "AdminProductDTO": {
+        "required": [
+          "id",
+          "name",
+          "description",
+          "price",
+          "stock",
+          "isActive",
+          "brand",
+          "type",
+          "pictureIds"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "stock": {
+            "type": "integer",
+            "description": "How many can still be ordered.",
+            "format": "int32"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "False: customers do not see it."
+          },
+          "brand": {
+            "$ref": "#/components/schemas/CatalogNameDTO"
+          },
+          "type": {
+            "$ref": "#/components/schemas/CatalogNameDTO"
+          },
+          "pictureIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "In the order in which the page of the product shows them."
+          }
+        },
+        "description": "A product as administrators see it."
+      },
+      "AdminRefundDTO": {
+        "required": [
+          "source",
+          "reason",
+          "id",
+          "amount",
+          "status",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/RefundSource"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "administrator": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Who made it. Null when nobody made it here, and when the account was deleted."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RefundStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A refund as administrators see it."
+      },
+      "AdminRefundListItemDTO": {
+        "required": [
+          "orderId",
+          "orderNumber",
+          "source",
+          "reason",
+          "id",
+          "amount",
+          "status",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RefundSource"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "administrator": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Who made it. Null when nobody made it here, and when the account was deleted."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RefundStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A refund on the list of all refunds."
+      },
+      "AppInfoDTO": {
+        "required": [
+          "name",
+          "version",
+          "demo",
+          "shop",
+          "payments",
+          "pictures",
+          "mail"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "What the application is called."
+          },
+          "logo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The address of the logo. Null: the one that the frontend brings."
+          },
+          "version": {
+            "type": "string",
+            "description": "Such as \u00602.0.0\u0060."
+          },
+          "demo": {
+            "type": "boolean",
+            "description": "The shop was filled with invented products, and the login page tells the name of a customer to look around with."
+          },
+          "shop": {
+            "$ref": "#/components/schemas/ShopInfoDTO"
+          },
+          "payments": {
+            "$ref": "#/components/schemas/PaymentInfoDTO"
+          },
+          "pictures": {
+            "$ref": "#/components/schemas/PictureInfoDTO"
+          },
+          "mail": {
+            "type": "boolean",
+            "description": "The shop can send mail. Without it, nobody hears about an order by mail."
+          }
+        }
+      },
+      "AttentionDTO": {
+        "required": [
+          "id",
+          "text",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The entry in the history.",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "Something about an order that a person has to look at. Several can be open at once."
+      },
+      "Availability": {
+        "enum": [
+          "InStock",
+          "LowStock",
+          "SoldOut"
+        ],
+        "description": "What customers learn about the stock."
+      },
+      "BasketDTO": {
+        "required": [
+          "items",
+          "subtotal"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BasketItemDTO"
+            }
+          },
+          "subtotal": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "The basket of the session or of the visitor."
+      },
+      "BasketItemDTO": {
+        "required": [
+          "productId",
+          "name",
+          "unitPrice",
+          "quantity",
+          "lineTotal",
+          "available"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pictureId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The first picture of the product. Null when there is none.",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lineTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "available": {
+            "type": "integer",
+            "description": "How many are in stock.",
+            "format": "int32"
+          },
+          "problem": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Null when it can be ordered.",
+                "$ref": "#/components/schemas/BasketProblem"
+              }
+            ]
+          }
+        },
+        "description": "A line of a basket, with the name, the price and the stock of now."
+      },
+      "BasketProblem": {
+        "enum": [
+          "LessInStock",
+          "Unavailable",
+          null
+        ]
+      },
+      "CatalogNameDTO": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "description": "A brand or a type of product."
+      },
+      "ChangeBasketItemDTO": {
+        "required": [
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "maximum": 99,
+            "minimum": 0,
+            "type": "integer",
+            "description": "0 takes the product out.",
+            "format": "int32"
+          }
+        },
+        "description": "Sets how many of a product are in the basket."
+      },
+      "ChangeProductDTO": {
+        "required": [
+          "name",
+          "description",
+          "price",
+          "brandId",
+          "typeId",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 0,
+            "type": "string"
+          },
+          "price": {
+            "maximum": 99999999,
+            "minimum": 1,
+            "type": "integer",
+            "description": "In the smallest unit of the currency.",
+            "format": "int64"
+          },
+          "brandId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "typeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "description": "Everything about a product except its stock and its pictures, which have requests of their own."
+      },
+      "ChangeStockDTO": {
+        "required": [
+          "change"
+        ],
+        "type": "object",
+        "properties": {
+          "change": {
+            "maximum": 1000000,
+            "minimum": -1000000,
+            "type": "integer",
+            "description": "How many more, or fewer when it is below 0.",
+            "format": "int32"
+          },
+          "note": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why, for the audit."
+          }
+        },
+        "description": "Adds goods or takes some away. The new number is never sent, because somebody may buy at the same moment."
+      },
+      "CreateOrderDTO": {
+        "required": [
+          "checkoutId",
+          "email",
+          "deliveryMethodId",
+          "expectedTotal"
+        ],
+        "type": "object",
+        "properties": {
+          "checkoutId": {
+            "type": "string",
+            "description": "Chosen by the browser for this checkout. The same one never gives a second order, so the request can be sent again.",
+            "format": "uuid"
+          },
+          "email": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Where the mails about this order go."
+          },
+          "addressId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A saved address. Null when a new one is in PostalAddressDTO? CreateOrderDTO.Address.",
+            "format": "uuid"
+          },
+          "address": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PostalAddressDTO"
+              }
+            ]
+          },
+          "saveAddress": {
+            "type": "boolean",
+            "description": "Keeps the new address for the next order. Without effect when the account has as many as it can have."
+          },
+          "deliveryMethodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedTotal": {
+            "type": "integer",
+            "description": "What the page showed. The server calculates the total itself, and refuses when it is another one.",
+            "format": "int64"
+          }
+        },
+        "description": "Orders what is in the basket. Prices are not in it: the server knows them."
+      },
+      "CreateProductDTO": {
+        "required": [
+          "stock",
+          "name",
+          "description",
+          "price",
+          "brandId",
+          "typeId",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "stock": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer",
+            "description": "How many there are at the beginning.",
+            "format": "int32"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 0,
+            "type": "string"
+          },
+          "price": {
+            "maximum": 99999999,
+            "minimum": 1,
+            "type": "integer",
+            "description": "In the smallest unit of the currency.",
+            "format": "int64"
+          },
+          "brandId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "typeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "description": "A new product."
+      },
+      "CreateRefundDTO": {
+        "required": [
+          "refundId",
+          "amount",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "refundId": {
+            "type": "string",
+            "description": "Chosen by the browser. The same one never pays back twice, so the request can be sent again.",
+            "format": "uuid"
+          },
+          "amount": {
+            "maximum": 99999999,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int64"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string",
+            "description": "For administrators. Customers do not see it."
+          }
+        },
+        "description": "Pays back an order or a part of it."
+      },
+      "DeliveryMethodDTO": {
+        "required": [
+          "id",
+          "name",
+          "deliveryTime",
+          "description",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "deliveryTime": {
+            "type": "string",
+            "description": "A text for people, such as \u00601 to 2 days\u0060."
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "A way to ship an order, as the checkout offers it."
+      },
+      "DemoOutcome": {
+        "enum": [
+          "Succeed",
+          "Decline"
+        ],
+        "description": "How a simulated payment ends."
+      },
+      "DisputeDTO": {
+        "required": [
+          "id",
+          "orderId",
+          "orderNumber",
+          "status",
+          "reason",
+          "amount",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "description": "The word of Stripe, such as \u0060needs_response\u0060."
+          },
+          "reason": {
+            "type": "string",
+            "description": "The word of Stripe, such as \u0060product_not_received\u0060."
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "dueBy": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The last moment for an answer.",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A dispute as administrators see it. The answer to it is written in the Dashboard of Stripe."
+      },
+      "ErrorResponseDTO": {
+        "required": [
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Identifies the request in the logs."
+          },
+          "error": {
+            "enum": [
+              "Unexpected",
+              "InvalidInput",
+              "LoginRequired",
+              "Forbidden",
+              "NotFound",
+              "TooManyRequests",
+              "FileStoreUnavailable",
+              "ProductNotFound",
+              "BrandNotFound",
+              "ProductTypeNotFound",
+              "NameTaken",
+              "BrandInUse",
+              "ProductTypeInUse",
+              "StockWouldBeNegative",
+              "PictureNotFound",
+              "PictureTooLarge",
+              "PictureNotAPicture",
+              "PictureTooManyPixels",
+              "PictureLimitReached",
+              "PictureBusy",
+              "NotEnoughStock",
+              "BasketFull",
+              "BasketEmpty",
+              "ProductUnavailable",
+              "AddressNotFound",
+              "AddressLimitReached",
+              "CountryNotServed",
+              "DeliveryMethodNotFound",
+              "TotalChanged",
+              "CheckoutUsed",
+              "CheckoutBusy",
+              "OrderNotFound",
+              "OrderWrongStatus",
+              "OrderOfOtherMode",
+              "PaymentsNotConfigured",
+              "PaymentInProgress",
+              "PaymentUnavailable",
+              "AmountTooSmall",
+              "RefundTooHigh",
+              "RefundDisputed"
+            ],
+            "description": "The errors that a caller can tell apart. The frontend chooses its text by them, so names are only added. Errors has\na method for each one, with its text and its status."
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The text for the caller."
+          },
+          "details": {
+            "description": "Anything else the caller needs, such as the fields that were invalid."
+          }
+        },
+        "description": "The body of every failed response."
+      },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
+      },
+      "OrderActor": {
+        "enum": [
+          "Customer",
+          "Administrator",
+          "Shop",
+          "Stripe"
+        ],
+        "description": "Who did something to an order. Stored by name, at most 20 characters."
+      },
+      "OrderDTO": {
+        "required": [
+          "refunds",
+          "id",
+          "number",
+          "createdAt",
+          "status",
+          "items",
+          "subtotal",
+          "deliveryPrice",
+          "total",
+          "refundedAmount",
+          "email",
+          "address",
+          "deliveryMethod",
+          "deliveryTime",
+          "canPay",
+          "canCancel",
+          "isDemo"
+        ],
+        "type": "object",
+        "properties": {
+          "refunds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RefundDTO"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "description": "What people call the order.",
+            "format": "int64"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemDTO"
+            }
+          },
+          "subtotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "deliveryPrice": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "refundedAmount": {
+            "type": "integer",
+            "description": "What was paid back or is on its way.",
+            "format": "int64"
+          },
+          "email": {
+            "type": "string",
+            "description": "Where the mails about this order go."
+          },
+          "address": {
+            "$ref": "#/components/schemas/PostalAddressDTO"
+          },
+          "deliveryMethod": {
+            "type": "string",
+            "description": "The name of the delivery method."
+          },
+          "deliveryTime": {
+            "type": "string"
+          },
+          "trackingNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reservedUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Until then an unpaid order holds its goods. Null for all others, and while a bank works on the payment.",
+            "format": "date-time"
+          },
+          "canPay": {
+            "type": "boolean",
+            "description": "The payment form can be opened now."
+          },
+          "canCancel": {
+            "type": "boolean"
+          },
+          "paymentError": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why the last try to pay failed."
+          },
+          "isDemo": {
+            "type": "boolean",
+            "description": "The payment is simulated. No money moves."
+          }
+        },
+        "description": "An order as its buyer sees it."
+      },
+      "OrderEventDTO": {
+        "required": [
+          "id",
+          "type",
+          "actor",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/OrderEventType"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OrderActor"
+          },
+          "administrator": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the administrator. Null for the other actors, and when the account was deleted."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "An entry in the history of an order."
+      },
+      "OrderEventType": {
+        "enum": [
+          "Created",
+          "Paid",
+          "Canceled",
+          "Shipped",
+          "TrackingCorrected",
+          "Delivered",
+          "Refunded",
+          "RefundedUndone",
+          "DisputeChanged",
+          "AttentionSet",
+          "AttentionCleared",
+          "Note"
+        ],
+        "description": "What happened to an order. Stored by name, at most 40 characters."
+      },
+      "OrderItemDTO": {
+        "required": [
+          "productId",
+          "name",
+          "brand",
+          "unitPrice",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pictureId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The picture that the product has now. Null when there is none.",
+            "format": "uuid"
+          }
+        },
+        "description": "A line of an order, with name, brand and price as they were when it was placed."
+      },
+      "OrderPicturesDTO": {
+        "required": [
+          "pictureIds"
+        ],
+        "type": "object",
+        "properties": {
+          "pictureIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "All pictures of the product, the first one for the list at the beginning."
+          }
+        },
+        "description": "The order in which a page shows the pictures of a product."
+      },
+      "OrderStatus": {
+        "enum": [
+          "PendingPayment",
+          "Paid",
+          "Shipped",
+          "Delivered",
+          "Canceled",
+          "Refunded"
+        ],
+        "description": "Where an order is. Stored by name, at most 20 characters."
+      },
+      "PaginationDTOOfAdminOrderDTO": {
+        "required": [
+          "offset",
+          "totalItemCount",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "How many items were skipped.",
+            "format": "int32"
+          },
+          "count": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The page size that was asked for; null when there was none.",
+            "format": "int32"
+          },
+          "totalItemCount": {
+            "type": "integer",
+            "description": "How many items there are on all pages.",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOrderDTO"
+            },
+            "description": "The items of this page."
+          }
+        },
+        "description": "One page of a list."
+      },
+      "PaginationDTOOfAdminProductDTO": {
+        "required": [
+          "offset",
+          "totalItemCount",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "How many items were skipped.",
+            "format": "int32"
+          },
+          "count": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The page size that was asked for; null when there was none.",
+            "format": "int32"
+          },
+          "totalItemCount": {
+            "type": "integer",
+            "description": "How many items there are on all pages.",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminProductDTO"
+            },
+            "description": "The items of this page."
+          }
+        },
+        "description": "One page of a list."
+      },
+      "PaginationDTOOfAdminRefundListItemDTO": {
+        "required": [
+          "offset",
+          "totalItemCount",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "How many items were skipped.",
+            "format": "int32"
+          },
+          "count": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The page size that was asked for; null when there was none.",
+            "format": "int32"
+          },
+          "totalItemCount": {
+            "type": "integer",
+            "description": "How many items there are on all pages.",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRefundListItemDTO"
+            },
+            "description": "The items of this page."
+          }
+        },
+        "description": "One page of a list."
+      },
+      "PaginationDTOOfDisputeDTO": {
+        "required": [
+          "offset",
+          "totalItemCount",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "How many items were skipped.",
+            "format": "int32"
+          },
+          "count": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The page size that was asked for; null when there was none.",
+            "format": "int32"
+          },
+          "totalItemCount": {
+            "type": "integer",
+            "description": "How many items there are on all pages.",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DisputeDTO"
+            },
+            "description": "The items of this page."
+          }
+        },
+        "description": "One page of a list."
+      },
+      "PaginationDTOOfOrderDTO": {
+        "required": [
+          "offset",
+          "totalItemCount",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "How many items were skipped.",
+            "format": "int32"
+          },
+          "count": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The page size that was asked for; null when there was none.",
+            "format": "int32"
+          },
+          "totalItemCount": {
+            "type": "integer",
+            "description": "How many items there are on all pages.",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderDTO"
+            },
+            "description": "The items of this page."
+          }
+        },
+        "description": "One page of a list."
+      },
+      "PaginationDTOOfProductListItemDTO": {
+        "required": [
+          "offset",
+          "totalItemCount",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "How many items were skipped.",
+            "format": "int32"
+          },
+          "count": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The page size that was asked for; null when there was none.",
+            "format": "int32"
+          },
+          "totalItemCount": {
+            "type": "integer",
+            "description": "How many items there are on all pages.",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductListItemDTO"
+            },
+            "description": "The items of this page."
+          }
+        },
+        "description": "One page of a list."
+      },
+      "PayDemoDTO": {
+        "required": [
+          "outcome"
+        ],
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/DemoOutcome"
+          }
+        },
+        "description": "Simulates a payment."
+      },
+      "PaymentDTO": {
+        "required": [
+          "clientSecret"
+        ],
+        "type": "object",
+        "properties": {
+          "clientSecret": {
+            "type": "string",
+            "description": "With it, the browser of the buyer pays this order at Stripe. Never store or log it."
+          }
+        },
+        "description": "What the payment form needs."
+      },
+      "PaymentInfoDTO": {
+        "required": [
+          "mode"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/PaymentMode"
+          },
+          "publishableKey": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The key for the payment form. Only with the mode \u0060Stripe\u0060."
+          },
+          "isTest": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Whether the keys are test keys, with which no money moves. Only with the mode \u0060Stripe\u0060."
+          }
+        }
+      },
+      "PaymentMode": {
+        "enum": [
+          "NotConfigured",
+          "Demo",
+          "Stripe"
+        ],
+        "description": "How the shop takes payments."
+      },
+      "PictureInfoDTO": {
+        "required": [
+          "maxUploadBytes",
+          "maxPictures"
+        ],
+        "type": "object",
+        "properties": {
+          "maxUploadBytes": {
+            "type": "integer",
+            "description": "The size of one file.",
+            "format": "int32"
+          },
+          "maxPictures": {
+            "type": "integer",
+            "description": "For one product.",
+            "format": "int32"
+          }
+        },
+        "description": "What the page of a product takes as pictures, so that it can refuse one before the upload."
+      },
+      "PostalAddressDTO": {
+        "required": [
+          "firstName",
+          "lastName",
+          "line1",
+          "city",
+          "postalCode",
+          "country"
+        ],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "lastName": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "line1": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "line2": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "city": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "postalCode": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": "string"
+          },
+          "country": {
+            "maxLength": 2,
+            "minLength": 2,
+            "type": "string",
+            "description": "A code of two capital letters, such as \u0060US\u0060. One that the shop ships to."
+          }
+        },
+        "description": "Where an order goes."
+      },
+      "ProductDTO": {
+        "required": [
+          "description",
+          "pictureIds",
+          "id",
+          "name",
+          "price",
+          "brand",
+          "type",
+          "availability"
+        ],
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "pictureIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "In the order in which the page shows them."
+          },
+          "stock": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "How many are left. Only when there are 5 or fewer: the rest is nobody\u0027s business.",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "integer",
+            "description": "In the smallest unit of the currency, like every amount.",
+            "format": "int64"
+          },
+          "brand": {
+            "type": "string",
+            "description": "The name of the brand."
+          },
+          "type": {
+            "type": "string",
+            "description": "The name of the type."
+          },
+          "pictureId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The first picture. Null when there is none.",
+            "format": "uuid"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/Availability"
+          }
+        },
+        "description": "A product on its own page."
+      },
+      "ProductListItemDTO": {
+        "required": [
+          "id",
+          "name",
+          "price",
+          "brand",
+          "type",
+          "availability"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "integer",
+            "description": "In the smallest unit of the currency, like every amount.",
+            "format": "int64"
+          },
+          "brand": {
+            "type": "string",
+            "description": "The name of the brand."
+          },
+          "type": {
+            "type": "string",
+            "description": "The name of the type."
+          },
+          "pictureId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The first picture. Null when there is none.",
+            "format": "uuid"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/Availability"
+          }
+        },
+        "description": "A product on the list."
+      },
+      "ProductOrder": {
+        "enum": [
+          "Name",
+          "Price"
+        ],
+        "description": "By what the list of products can be ordered."
+      },
+      "RefundDTO": {
+        "required": [
+          "id",
+          "amount",
+          "status",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RefundStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A refund as the buyer sees it."
+      },
+      "RefundSource": {
+        "enum": [
+          "Admin",
+          "LatePayment",
+          "Dashboard"
+        ],
+        "description": "Where a refund comes from. Stored by name, at most 20 characters."
+      },
+      "RefundStatus": {
+        "enum": [
+          "Pending",
+          "Succeeded",
+          "Failed"
+        ],
+        "description": "How far a refund is. Stored by name, at most 20 characters."
+      },
+      "SaveAddressDTO": {
+        "required": [
+          "isDefault",
+          "firstName",
+          "lastName",
+          "line1",
+          "city",
+          "postalCode",
+          "country"
+        ],
+        "type": "object",
+        "properties": {
+          "isDefault": {
+            "type": "boolean",
+            "description": "The one that the checkout offers first. Another one that was it is then not any more."
+          },
+          "firstName": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "lastName": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "line1": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "line2": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "city": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "postalCode": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": "string"
+          },
+          "country": {
+            "maxLength": 2,
+            "minLength": 2,
+            "type": "string",
+            "description": "A code of two capital letters, such as \u0060US\u0060. One that the shop ships to."
+          }
+        },
+        "description": "A new address, or a change of one."
+      },
+      "SaveCatalogNameDTO": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "description": "The name of a brand or a type of product."
+      },
+      "SaveDeliveryMethodDTO": {
+        "required": [
+          "name",
+          "deliveryTime",
+          "description",
+          "price",
+          "isActive",
+          "position"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
+          },
+          "deliveryTime": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "price": {
+            "maximum": 99999999,
+            "minimum": 0,
+            "type": "integer",
+            "description": "0 is free.",
+            "format": "int64"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "position": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Its place in the list of the checkout, the lowest first.",
+            "format": "int32"
+          }
+        },
+        "description": "A new way to ship an order, or a change of one. Orders that exist keep what they have."
+      },
+      "SellingRequirementDTO": {
+        "required": [
+          "step",
+          "done",
+          "required"
+        ],
+        "type": "object",
+        "properties": {
+          "step": {
+            "$ref": "#/components/schemas/SellingStep"
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Without it nobody can order. The others are recommended."
+          }
+        },
+        "description": "A line of \u0022Before you can sell\u0022."
+      },
+      "SellingStep": {
+        "enum": [
+          "Payments",
+          "Products",
+          "DeliveryMethods",
+          "Mail",
+          "Links"
+        ],
+        "description": "What a shop needs before it can sell."
+      },
+      "ShipOrderDTO": {
+        "type": "object",
+        "properties": {
+          "trackingNumber": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Null when the carrier gives none."
+          }
+        },
+        "description": "Marks an order as shipped, or corrects its tracking number."
+      },
+      "ShopInfoDTO": {
+        "required": [
+          "currency",
+          "currencyDigits",
+          "countries",
+          "reservationMinutes",
+          "links"
+        ],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "The currency of every price, such as \u0060usd\u0060."
+          },
+          "currencyDigits": {
+            "type": "integer",
+            "description": "How many digits of a price stand behind the decimal point. Prices are whole numbers in the smallest unit.",
+            "format": "int32"
+          },
+          "countries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Where the shop ships to: codes such as \u0060US\u0060."
+          },
+          "reservationMinutes": {
+            "type": "integer",
+            "description": "How long an unpaid order holds its goods.",
+            "format": "int32"
+          },
+          "links": {
+            "$ref": "#/components/schemas/ShopLinksDTO"
+          }
+        }
+      },
+      "ShopLinksDTO": {
+        "type": "object",
+        "properties": {
+          "contact": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "terms": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "privacy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "returns": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Null where the shop has no such page."
+      },
+      "ShopOverviewDTO": {
+        "required": [
+          "toShip",
+          "waitingForPayment",
+          "lowStock",
+          "needAttention",
+          "openDisputes",
+          "beforeSelling"
+        ],
+        "type": "object",
+        "properties": {
+          "toShip": {
+            "type": "integer",
+            "description": "Orders that are paid and not shipped.",
+            "format": "int32"
+          },
+          "waitingForPayment": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lowStock": {
+            "type": "integer",
+            "description": "Active products with 5 or fewer in stock.",
+            "format": "int32"
+          },
+          "needAttention": {
+            "type": "integer",
+            "description": "Orders that somebody has to look at.",
+            "format": "int32"
+          },
+          "openDisputes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "beforeSelling": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SellingRequirementDTO"
+            },
+            "description": "\u0022Before you can sell\u0022: what a new shop still needs."
+          }
+        },
+        "description": "What an administrator sees first."
+      },
+      "Stream": {
+        "type": "string",
+        "format": "binary"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "App"
+    },
+    {
+      "name": "Basket"
+    },
+    {
+      "name": "AdminBrands"
+    },
+    {
+      "name": "AdminPictures"
+    },
+    {
+      "name": "AdminProducts"
+    },
+    {
+      "name": "AdminProductTypes"
+    },
+    {
+      "name": "Brands"
+    },
+    {
+      "name": "Products"
+    },
+    {
+      "name": "ProductTypes"
+    },
+    {
+      "name": "Addresses"
+    },
+    {
+      "name": "AdminDeliveryMethods"
+    },
+    {
+      "name": "AdminOrders"
+    },
+    {
+      "name": "DeliveryMethods"
+    },
+    {
+      "name": "Orders"
+    },
+    {
+      "name": "OwnData"
+    },
+    {
+      "name": "AdminDisputes"
+    },
+    {
+      "name": "AdminOverview"
+    },
+    {
+      "name": "AdminPayments"
+    },
+    {
+      "name": "AdminRefunds"
+    },
+    {
+      "name": "Payments"
+    }
+  ]
+}

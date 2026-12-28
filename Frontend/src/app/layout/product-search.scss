@@ -1,0 +1,80 @@
+:host {
+  position: relative;
+  display: block;
+}
+form {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-variant);
+
+  &:focus-within {
+    background: var(--mat-sys-surface);
+    // Not a border, which would take two pixels from what a finger can press.
+    box-shadow: inset 0 0 0 1px var(--mat-sys-on-surface);
+  }
+}
+input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mat-sys-on-surface);
+  // Smaller, and a phone zooms into the field.
+  font: 400 1rem/1.5 var(--mat-sys-body-large-font);
+  appearance: none;
+  outline: none;
+
+  &::placeholder {
+    color: var(--mat-sys-on-surface-variant);
+    opacity: 1;
+  }
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--mat-sys-on-surface-variant);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--mat-sys-on-surface);
+  }
+  &:focus-visible {
+    outline-offset: -4px;
+  }
+}
+mat-icon {
+  width: 20px;
+  height: 20px;
+}
+p:empty {
+  display: none;
+}
+p {
+  color: var(--mat-sys-error);
+}
+// In the bar, there is no room for it below the field.
+@media (min-width: 720px) {
+  p {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    left: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    background: var(--mat-sys-surface);
+    box-shadow: var(--app-popup-shadow);
+  }
+}

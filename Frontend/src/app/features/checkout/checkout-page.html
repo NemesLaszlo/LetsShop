@@ -1,0 +1,77 @@
+@if (!checkout.obstacle() && shown(); as step) {
+  <app-checkout-steps [current]="step" [open]="checkout.open()" />
+}
+<div class="page-head">
+  <h1>{{ heading() }}</h1>
+</div>
+
+<app-page-status [of]="checkout.data" />
+@if (checkout.data.hasValue()) {
+  @switch (checkout.obstacle()) {
+    @case ('noPayments') {
+      <app-empty-state
+        icon="error"
+        heading="Payments are not set up yet"
+        text="The shop cannot take orders at the moment. Your basket stays as it is."
+      >
+        <a matButton="outlined" [routerLink]="links.basket">Back to the basket</a>
+      </app-empty-state>
+    }
+    @case ('emptyBasket') {
+      <app-empty-state
+        icon="basket"
+        heading="Your basket is empty"
+        text='If you have just ordered, you find your order under "Orders". You can also pay it there.'
+      >
+        <a matButton="outlined" [routerLink]="links.orders">Your orders</a>
+        <a matButton="outlined" [routerLink]="links.shop">Go to the shop</a>
+      </app-empty-state>
+    }
+    @case ('basketProblem') {
+      <app-empty-state
+        icon="basket"
+        heading="Your basket needs a look"
+        text="The shop does not have all of the products any more. The basket shows which ones."
+      >
+        <a matButton="outlined" [routerLink]="links.basket">Go to the basket</a>
+      </app-empty-state>
+    }
+    @default {
+      @if (checkout.content(); as content) {
+        @let delivery = checkout.method()?.price ?? null;
+        @let isReview = shown() === 'review';
+        @if (screen.isPhone() && !isReview) {
+          <app-order-summary
+            class="panel folded"
+            folded
+            [items]="content.items"
+            [subtotal]="content.subtotal"
+            [delivery]="delivery"
+          />
+        }
+        <div class="columns">
+          @switch (shown()) {
+            @case ('address') {
+              <app-address-step />
+            }
+            @case ('delivery') {
+              <app-delivery-step />
+            }
+            @case ('review') {
+              <app-review-step />
+            }
+          }
+          @if (screen.isWide() || (!screen.isPhone() && !isReview)) {
+            <section class="panel summary" aria-label="Summary">
+              <app-order-summary
+                [items]="content.items"
+                [subtotal]="content.subtotal"
+                [delivery]="delivery"
+              />
+            </section>
+          }
+        </div>
+      }
+    }
+  }
+}

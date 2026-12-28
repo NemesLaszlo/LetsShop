@@ -1,0 +1,41 @@
+@if (count() > 1) {
+  <nav aria-label="Pages">
+    <button
+      matIconButton
+      type="button"
+      aria-label="Previous page"
+      disabledInteractive
+      [disabled]="page() <= 1"
+      (click)="go(page() - 1)"
+    >
+      <mat-icon svgIcon="previous" />
+    </button>
+    @for (number of pages(); track $index) {
+      @if (number === null) {
+        <span class="gap" aria-hidden="true">…</span>
+      } @else {
+        <button
+          matButton
+          type="button"
+          class="number"
+          [class.current]="number === page()"
+          [attr.aria-label]="'Page ' + number"
+          [attr.aria-current]="number === page() ? 'page' : null"
+          (click)="go(number)"
+        >
+          {{ number }}
+        </button>
+      }
+    }
+    <button
+      matIconButton
+      type="button"
+      aria-label="Next page"
+      disabledInteractive
+      [disabled]="page() >= count()"
+      (click)="go(page() + 1)"
+    >
+      <mat-icon svgIcon="next" />
+    </button>
+  </nav>
+}

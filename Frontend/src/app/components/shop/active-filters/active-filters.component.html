@@ -1,0 +1,12 @@
+@for (filter of filters(); track filter.part) {
+  <button
+    class="chip"
+    type="button"
+    [attr.aria-label]="'Remove ' + filter.label"
+    (click)="remove(filter)"
+  >
+    <span>{{ filter.label }}</span>
+    <mat-icon svgIcon="close" />
+  </button>
+}
+<button matButton type="button" (click)="removed.emit(noFilters)">Reset</button>
