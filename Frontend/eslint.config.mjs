@@ -7,13 +7,23 @@ import tseslint from 'typescript-eslint';
 const betweenFeatures =
   'A feature does not import from another one. What two of them need goes to shared/.';
 
+const fromFeature = {
+  regex: '/features/',
+  message: 'Nothing depends on a feature, except the routes in app.routes.ts.',
+};
+const fromServer = {
+  regex: 'api/(generated|server)',
+  message:
+    'Use the abstract class of the area, which also has demo data and converts dates and pages.',
+};
+
 /** @returns {import('eslint').Linter.RulesRecord} */
-function noImport(regex, message) {
-  return { 'no-restricted-imports': ['error', { patterns: [{ regex, message }] }] };
+function noImport(...patterns) {
+  return { 'no-restricted-imports': ['error', { patterns }] };
 }
 
 export default defineConfig([
-  globalIgnores(['dist', '.angular', 'test-results', 'playwright-report']),
+  globalIgnores(['dist', '.angular', 'test-results', 'playwright-report', 'src/app/api/generated']),
   {
     files: ['**/*.ts'],
     extends: [
@@ -41,14 +51,18 @@ export default defineConfig([
   // Features do not know each other, so that each can be built, changed or removed alone.
   {
     files: ['src/app/features/**/*.ts'],
-    rules: noImport('^(\\.\\./)+(?!\\.\\./|api/|core/|layout/|shared/)', betweenFeatures),
+    rules: noImport(
+      { regex: '^(\\.\\./)+(?!\\.\\./|api/|core/|layout/|shared/)', message: betweenFeatures },
+      fromServer,
+    ),
   },
   {
-    files: ['src/app/{api,core,layout,shared}/**/*.ts'],
-    rules: noImport(
-      '/features/',
-      'Nothing depends on a feature, except the routes in app.routes.ts.',
-    ),
+    files: ['src/app/api/**/*.ts'],
+    rules: noImport(fromFeature),
+  },
+  {
+    files: ['src/app/{core,layout,shared}/**/*.ts'],
+    rules: noImport(fromFeature, fromServer),
   },
   {
     files: ['**/*.html'],

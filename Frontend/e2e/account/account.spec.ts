@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { collectErrors, customer, useScenario, visitor } from '../support/app';
 import { expectReachableWithKeyboard } from '../support/checks';
@@ -105,6 +106,22 @@ test('the first administrator is created before anybody can register', async ({ 
   await expect(page).toHaveURL('/');
   await page.goto('/admin');
   await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+});
+
+test('downloads what the shop knows about the customer', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useScenario(page, customer);
+  await page.goto('/account');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download my data' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('my-data.json');
+  expect(await download.failure()).toBeNull();
+  const data = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(data.profile.userName).toBe('anna');
+  expect(data.orders.length).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
 });
 
 test('deletes the own account after the password', async ({ page }) => {

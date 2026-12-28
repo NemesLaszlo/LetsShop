@@ -7,15 +7,18 @@ The Angular application of LetsShop: Angular 22, Angular Material, TypeScript 6 
 
 Node `^24.15` or `>=26`. Run them in this folder.
 
-| Command                                | What                                                                                                                                            |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm ci`                               | installs the packages of the lock file                                                                                                          |
-| `npm start`                            | development server on http://localhost:4220; `/api` goes to http://localhost:5200 (`proxy.conf.json`). Another port: `npm start -- --port 4230` |
-| `npm run build`                        | production build in `dist/`; it must not print a warning                                                                                        |
-| `npm test`                             | unit tests (Vitest, `src/**/*.spec.ts`)                                                                                                         |
-| `npm run lint`, `npm run format:check` | ESLint without a single warning, Prettier (`npm run format` writes)                                                                             |
-| `npm run e2e`                          | Playwright against `dist/`, so **build first**. It uses port 4221; the variable `PORT` changes it for a second run at the same time             |
-| `npm run screenshots`                  | every page in light and dark; the folder is in `SCREENSHOTS`, default `test-results/screenshots`                                                |
+| Command                                | What                                                                                                                                                      |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm ci`                               | installs the packages of the lock file                                                                                                                    |
+| `npm start`                            | development server on http://localhost:4220; `/api` goes to http://localhost:5200 (`proxy.conf.json`). Another port: `npm start -- --port 4230`           |
+| `npm run start:server`                 | the same with the data of the server on http://localhost:5200 instead of the demo data. For a build: `npm run build -- --configuration production,server` |
+| `npm run build`                        | production build in `dist/`; it must not print a warning                                                                                                  |
+| `npm run api`                          | writes the client in `src/app/api/generated/` from `../Backend/openapi.json`                                                                              |
+| `npm run api:check`                    | the same, and fails when that changed anything                                                                                                            |
+| `npm test`                             | unit tests (Vitest, `src/**/*.spec.ts`)                                                                                                                   |
+| `npm run lint`, `npm run format:check` | ESLint without a single warning, Prettier (`npm run format` writes)                                                                                       |
+| `npm run e2e`                          | Playwright against `dist/`, so **build first**. It uses port 4221; the variable `PORT` changes it for a second run at the same time                       |
+| `npm run screenshots`                  | every page in light and dark; the folder is in `SCREENSHOTS`, default `test-results/screenshots`                                                          |
 
 Playwright needs its browser once: `npx playwright install chromium`.
 
@@ -24,7 +27,9 @@ Playwright needs its browser once: `npx playwright install chromium`.
 | Folder in `src/app/` | What                                                                                                                                                                                                   |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `api/`               | the data: for each area one file with its abstract class and its types, and `providers.ts`, which says who implements it. `api/admin/` is the same for the administration and is loaded with its pages |
-| `api/demo/`          | demo data in the memory of the page, one file for each area, until the server has the endpoints                                                                                                        |
+| `api/demo/`          | demo data in the memory of the page, one file for each area                                                                                                                                            |
+| `api/server/`        | the same areas from the server: each class sends requests of the generated client and turns the answer into the types of the pages                                                                     |
+| `api/generated/`     | the client that `npm run api` writes. Nobody edits it by hand, and only `api/` uses it                                                                                                                 |
 | `core/`              | one of each: name of the application, session, permissions, guards, errors, money, basket, Stripe's script, theme, title, focus, size of the screen                                                    |
 | `layout/`            | the frame with bar, drawer and footer, the frame of the administration, the frame of the pages without a login                                                                                         |
 | `shared/`            | parts that more than one feature uses                                                                                                                                                                  |
@@ -42,7 +47,7 @@ folders of `features/admin/` are features of their own in this sense:
 | `basket/`                                    | basket                                         | `basket.ts`                   | `basket/`                                                  |
 | `checkout/`                                  | checkout, payment                              | `checkout.ts`                 | `checkout/`                                                |
 | `orders/`                                    | own orders, one order                          | `orders.ts`                   | `orders/`                                                  |
-| `account/`                                   | login, registration, account                   | `account.ts`                  | `account/account.spec.ts`                                  |
+| `account/`                                   | login, registration, account                   | `account.ts`, `own-data.ts`   | `account/account.spec.ts`                                  |
 | `account/addresses/`                         | the addresses on the account page              | `addresses.ts`                | `account/addresses.spec.ts`                                |
 | `admin/overview/`                            | overview                                       | `admin/overview.ts`           | `admin/overview.spec.ts`                                   |
 | `admin/orders/`, `admin/money/`              | orders; refunds and disputes                   | `admin/orders.ts`             | `admin/orders.spec.ts`, `admin/money.spec.ts`              |
@@ -128,8 +133,26 @@ add it to `tree` in `api/demo/people.ts` and give it to somebody there.
 
 1. Write `api/<name>-api.ts`: the types, and an abstract class whose methods return an `Observable`.
 2. Write `api/demo/<name>.ts` with a class that extends it and answers with `answerData(…)`, so that a test can let it fail.
-3. Name both in `api/providers.ts`, or in `api/admin/providers.ts` when only the administration needs it.
-4. Inject the abstract class in the page. When the server has the endpoints, only step 3 changes.
+3. Write `api/server/<name>.ts` with a class that sends requests: `server.send(ordersGetRequest({ path: { id } }))`. The functions are in
+   `api/generated/@angular/common.gen.ts`. Do not write an address or a type of the server by hand.
+4. Name both in `api/providers.ts`, or in `api/admin/providers.ts` when only the administration needs it.
+5. Inject the abstract class in the page.
+
+What the classes in `api/server/` convert, so that no page has to:
+
+- **Pages.** The server skips a number of items, the pages count from 1: `part(query)` and `toPage(…)` in `convert.ts`.
+- **Dates.** They arrive as text and leave as `Date`. The compiler refuses a text where the page expects a date.
+- **What is missing.** The description of the API says "may be missing" for every value that can be null. The pages only know null.
+- **Errors.** Nothing to do: the interceptor makes the `AppError`.
+- **A file to upload** needs `...formDataBodySerializer`, as in `addPicture`. Without it, the generated function sends JSON.
+
+### When the API changes
+
+`npm run api` after a change of `Backend/openapi.json`. The compiler then shows what no longer fits: a field that is gone, a new state of
+an order, a new error without a text. `npm run api:check` fails when somebody forgot it.
+
+The `overrides` in `package.json` are for the generator, which asks for versions of three packages with known vulnerabilities. Remove them
+when a newer generator does not need them any more.
 
 ## Shared parts
 
@@ -176,7 +199,11 @@ The breadcrumbs, the title of the window and the focus after a change of the pag
 
 ## Demo data
 
-All of `api/` answers from `api/demo/` at the moment, **also in the production build**. Any password works for signing in, except `wrong`.
+`DEMO_DATA` in `angular.json` chooses between `api/demo/` and `api/server/`, and the build leaves the other one out. That works only while
+`package.json` says `"sideEffects": false`. The demo data is the default at the moment, **also in the production build**. The accounts and the
+page Users come from the demo data in both cases, because the server does not have them yet.
+
+Any password works for signing in, except `wrong`.
 `sessionStorage['letsshop.demo']` changes the behavior (`Scenario` in `api/demo/scenario.ts`), for example `{"user":"anna","fail":"server"}`,
 `{"payments":"Stripe"}` or `{"options":{"setupNeeded":true}}`. The browser tests use it through `useScenario` in `e2e/support/app.ts`.
 
@@ -194,10 +221,7 @@ There is one person for each kind of work, and the user name is the name in lowe
 
 The products, brands and pictures are invented. The pictures are drawn in `api/demo/drawings.ts`.
 
-To replace an area, extend its abstract class with one that calls the generated client, and name it in `providers.ts`. The pages do
-not change. When the last one is replaced, delete `api/demo/` and give the browser tests answers with `page.route`.
-
-Rules the real implementation has to keep:
+Rules that the server has to keep:
 
 - `options().setupNeeded`: the sign-in page shows the form for the first administrator instead of the login, and registration is closed.
 - The permissions of the signed-in user hold the included ones. Those of an account on the page Users are only what was given.

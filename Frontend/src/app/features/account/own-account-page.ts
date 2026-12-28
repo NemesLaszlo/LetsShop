@@ -6,11 +6,12 @@ import { formDialog } from '../../shared/dialog/form-dialog';
 import { Toasts } from '../../shared/toasts';
 import { AddressesSection } from './addresses/addresses-section';
 import { DeleteAccountDialog } from './delete-account-dialog';
+import { OwnDataSection } from './own-data-section';
 
 /** The account of the signed-in user: what they sign in with, and the addresses for their orders. */
 @Component({
   selector: 'app-own-account-page',
-  imports: [AddressesSection, MatButton],
+  imports: [AddressesSection, MatButton, OwnDataSection],
   template: `
     <div class="page-head"><h1>Your account</h1></div>
     @if (session.user(); as user) {
@@ -25,6 +26,7 @@ import { DeleteAccountDialog } from './delete-account-dialog';
         </div>
       </dl>
       <app-addresses-section />
+      <app-own-data-section />
       <section>
         <h2>Delete your account</h2>
         <p class="muted">
@@ -47,7 +49,8 @@ import { DeleteAccountDialog } from './delete-account-dialog';
     dd {
       overflow-wrap: anywhere;
     }
-    app-addresses-section {
+    app-addresses-section,
+    app-own-data-section {
       margin-top: 2rem;
     }
     section {
