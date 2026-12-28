@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
-using LetsShop.Database;
+using LetsShop.Common.Settings;
 using LetsShop.Tests.Harness;
 using LetsShop.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -151,7 +151,7 @@ public sealed class GuestKeyTests : IAsyncDisposable
 
     private (TestShop Shop, TestApp Server) start(params (string, string)[] settings)
     {
-        var shop = new TestShop(DbType.Sqlite, settings) { AddServices = services => services.AddSingleton<TimeProvider>(_clock) };
+        var shop = new TestShop(InternalDbType.Sqlite, settings) { AddServices = services => services.AddSingleton<TimeProvider>(_clock) };
         _shops.Add(shop);
         return (shop, shop.StartServer());
     }

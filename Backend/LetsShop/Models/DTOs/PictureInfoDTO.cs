@@ -1,4 +1,4 @@
-namespace LetsShop.Services.App.Models.DTOs;
+namespace LetsShop.Models.DTOs;
 
 /// <summary>What the page of a product takes as pictures, so that it can refuse one before the upload.</summary>
 public class PictureInfoDTO

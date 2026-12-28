@@ -1,10 +1,10 @@
 using CommonLibraries;
 using CommonLibraries.AspNetCore.SecurityHeaders;
 using LetsShop.Common.Settings;
-using LetsShop.Database;
 using LetsShop.Services.Email.Settings;
 using LetsShop.Services.FileStorage.Settings;
 using LetsShop.Services.Payments.Settings;
+using LetsShop.Startup;
 using LetsShop.Tests.Infrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
@@ -24,26 +24,32 @@ public class SettingsCheckTests
         Assert.That(SettingsCheck.FindProblems(app.Services.GetRequiredService<IConfiguration>(), app.Environment), Is.Empty);
     }
 
-    [TestCase("DatabaseSettings:Type=Oracle", "DatabaseSettings:Type is \"Oracle\", but it has to be one of Sqlite, Postgres, SqlServer, MySql.")]
-    [TestCase("DatabaseSettings:Type=1", "DatabaseSettings:Type is \"1\", but it has to be one of Sqlite, Postgres, SqlServer, MySql.")]
-    [TestCase("DatabaseSettings:Type=mysql", "DatabaseSettings:Type is \"MySql\", but DatabaseSettings:ConnectionString is empty.")]
-    [TestCase("DatabaseSettings:Schema=app", "DatabaseSettings:Type is \"Sqlite\", which has no schemas, but DatabaseSettings:Schema is set.")]
+    [TestCase("ConnectionStrings:InternalDbType=Oracle", "ConnectionStrings:InternalDbType is \"Oracle\", but it has to be one of Sqlite, MsSql, Postgres, MySql.")]
+    [TestCase("ConnectionStrings:InternalDbType=1", "ConnectionStrings:InternalDbType is \"1\", but it has to be one of Sqlite, MsSql, Postgres, MySql.")]
+    [TestCase("ConnectionStrings:InternalDbType=mysql", "ConnectionStrings:InternalDbType is \"MySql\", but ConnectionStrings:InternalDb is empty.")]
+    [TestCase("ConnectionStrings:InternalDbType=MsSql;ConnectionStrings:InternalDb=Data Source=database.db",
+        "ConnectionStrings:InternalDbType is \"MsSql\", but ConnectionStrings:InternalDb still names a file of SQLite.")]
+    [TestCase("ConnectionStrings:MySqlServerVersion=eight", "ConnectionStrings:MySqlServerVersion has to be a version, such as 8.4.0.")]
+    [TestCase("FileStorage:Physical:RootPath=", "FileStorage:Type is \"Physical\", but FileStorage:Physical:RootPath is empty.")]
+    [TestCase("Swagger:Enabled=yes", "Swagger:Enabled has to be true or false.")]
+    [TestCase("UseDetailedExceptions=yes", "UseDetailedExceptions has to be true or false.")]
+    [TestCase("ConnectionStrings:Schema=app", "ConnectionStrings:InternalDbType is \"Sqlite\", which has no schemas, but ConnectionStrings:Schema is set.")]
     [TestCase("CacheSettings:Type=MySql", "CacheSettings:Type is \"MySql\", but it has to be one of InMemory, Redis.")]
     [TestCase("CacheSettings:Type=None", "CacheSettings:Type is \"None\", but it has to be one of InMemory, Redis.")]
     [TestCase("CacheSettings:Type=Redis", "CacheSettings:Type is \"Redis\", but CacheSettings:RedisCacheSettings:Configuration is empty.")]
     [TestCase("FileStorage:Type=Ftp",
-        "FileStorage:Type is \"Ftp\", but it has to be one of Physical, S3, AzureBlob, Minio, GoogleCloudStorage, Box, SharePoint.")]
-    [TestCase("FileStorage:Type=GoogleCloudStorage", "FileStorage:Type is \"GoogleCloudStorage\", but FileStorage:GoogleCloudStorage:Bucket is empty.")]
-    [TestCase("FileStorage:Type=GoogleCloudStorage;FileStorage:GoogleCloudStorage:Bucket=b;FileStorage:GoogleCloudStorage:ClientEmail=a@b.c",
+        "FileStorage:Type is \"Ftp\", but it has to be one of Physical, AzureBlob, AmazonS3, Minio, Box, SharePoint, GoogleCloudStorage.")]
+    [TestCase("FileStorage:Type=GoogleCloudStorage", "FileStorage:Type is \"GoogleCloudStorage\", but FileStorage:GoogleCloudStorage:BucketName is empty.")]
+    [TestCase("FileStorage:Type=GoogleCloudStorage;FileStorage:GoogleCloudStorage:BucketName=b;FileStorage:GoogleCloudStorage:ClientEmail=a@b.c",
         "FileStorage:GoogleCloudStorage needs both ClientEmail and PrivateKey, or none of them.")]
     [TestCase("FileStorage:Type=AzureBlob;FileStorage:AzureBlob:AccountName=a;FileStorage:AzureBlob:AccountKey=c2VjcmV0",
-        "FileStorage:Type is \"AzureBlob\", but FileStorage:AzureBlob:Container is empty.")]
-    [TestCase("EmailSettings:Host=mail;HttpSettings:PublicUrl=https://shop.example.com", "EmailSettings:Host is set, but EmailSettings:SenderAddress is empty.")]
-    [TestCase("EmailSettings:Host=mail;HttpSettings:PublicUrl=https://shop.example.com;EmailSettings:SenderAddress=nobody", "EmailSettings:SenderAddress is \"nobody\", which is not an email address.")]
-    [TestCase("EmailSettings:Host=mail;HttpSettings:PublicUrl=https://shop.example.com;EmailSettings:SenderAddress=a@example.com;EmailSettings:User=u", "EmailSettings:User is set, but EmailSettings:Password is empty.")]
-    [TestCase("EmailSettings:Host=mail;HttpSettings:PublicUrl=https://shop.example.com;EmailSettings:SenderAddress=a@example.com;EmailSettings:Password=p", "EmailSettings:Password is set, but EmailSettings:User is empty.")]
-    [TestCase("EmailSettings:Host=mail;HttpSettings:PublicUrl=https://shop.example.com;EmailSettings:SenderAddress=a@example.com;EmailSettings:Port=0", "EmailSettings:Port is 0, but a port is a number from 1 to 65535.")]
-    [TestCase("EmailSettings:Host=mail;EmailSettings:SenderAddress=a@example.com", "EmailSettings:Host is set, but HttpSettings:PublicUrl is empty.")]
+        "FileStorage:Type is \"AzureBlob\", but FileStorage:AzureBlob:ContainerName is empty.")]
+    [TestCase("EmailSettings:SmtpHost=mail;HttpSettings:PublicUrl=https://shop.example.com", "EmailSettings:SmtpHost is set, but EmailSettings:FromEmail is empty.")]
+    [TestCase("EmailSettings:SmtpHost=mail;HttpSettings:PublicUrl=https://shop.example.com;EmailSettings:FromEmail=nobody", "EmailSettings:FromEmail is \"nobody\", which is not an email address.")]
+    [TestCase("EmailSettings:SmtpHost=mail;HttpSettings:PublicUrl=https://shop.example.com;EmailSettings:FromEmail=a@example.com;EmailSettings:SmtpUser=u", "EmailSettings:SmtpUser is set, but EmailSettings:SmtpPassword is empty.")]
+    [TestCase("EmailSettings:SmtpHost=mail;HttpSettings:PublicUrl=https://shop.example.com;EmailSettings:FromEmail=a@example.com;EmailSettings:SmtpPassword=p", "EmailSettings:SmtpPassword is set, but EmailSettings:SmtpUser is empty.")]
+    [TestCase("EmailSettings:SmtpHost=mail;HttpSettings:PublicUrl=https://shop.example.com;EmailSettings:FromEmail=a@example.com;EmailSettings:SmtpPort=0", "EmailSettings:SmtpPort is 0, but a port is a number from 1 to 65535.")]
+    [TestCase("EmailSettings:SmtpHost=mail;EmailSettings:FromEmail=a@example.com", "EmailSettings:SmtpHost is set, but HttpSettings:PublicUrl is empty.")]
     [TestCase("HttpSettings:PublicUrl=shop.example.com",
         "HttpSettings:PublicUrl is \"shop.example.com\", but it has to be an address such as https://letsshop.example.com.")]
     [TestCase("HttpSettings:PublicUrl=https://example.com/?shop=1",
@@ -62,9 +68,9 @@ public class SettingsCheckTests
     [TestCase("SecurityHeaders:StrictTransportSecurity:MaxAge=abc",
         "SecurityHeaders:StrictTransportSecurity:MaxAge has to be a length of time, such as 12:00:00 or 365.00:00:00.")]
     [TestCase("HttpSettings:Urls:0=http://localhost:1;HttpSettings:Cors:AllowCredentials=", "HttpSettings:Cors:AllowCredentials has to be true or false.")]
-    [TestCase("FileStorage:Minio:UseSsl=abc", "FileStorage:Minio:UseSsl has to be true or false.")]
-    [TestCase("EmailSettings:Port=abc", "EmailSettings:Port has to be a whole number.")]
-    [TestCase("EmailSettings:Port=", "EmailSettings:Port has to be a whole number.")]
+    [TestCase("FileStorage:Minio:UseSSL=abc", "FileStorage:Minio:UseSSL has to be true or false.")]
+    [TestCase("EmailSettings:SmtpPort=abc", "EmailSettings:SmtpPort has to be a whole number.")]
+    [TestCase("EmailSettings:SmtpPort=", "EmailSettings:SmtpPort has to be a whole number.")]
     [TestCase("ShopSettings:Currency=xyz",
         "ShopSettings:Currency is \"xyz\", but it has to be one of usd, eur, gbp, chf, cad, aud, nzd, sek, nok, dkk, pln, czk, huf, ron, jpy.")]
     [TestCase("ShopSettings:Currency=USD",
@@ -144,7 +150,7 @@ public class SettingsCheckTests
         Assert.That(find("ShopSettings:Currency=xyz", "ShopSettings:Countries=", "ShopSettings:ReservationMinutes=4", "ShopSettings:SellerEmail=x",
             "ShopSettings:ReturnsUrl=x"), Has.Count.EqualTo(5));
 
-    [TestCase("S3", 4)]
+    [TestCase("AmazonS3", 4)]
     [TestCase("AzureBlob", 3)]
     [TestCase("Minio", 4)]
     [TestCase("Box", 6)]
@@ -159,17 +165,17 @@ public class SettingsCheckTests
     [Test]
     public void A_wrong_form_is_reported_without_the_value()
     {
-        var database = find("DatabaseSettings:Type=SqlServer", "DatabaseSettings:ConnectionString=Host=x;Password=hidden");
+        var database = find("ConnectionStrings:InternalDbType=MsSql", "ConnectionStrings:InternalDb=Host=x;Password=hidden");
         Assert.That(database, Has.Count.EqualTo(1));
-        Assert.That(database[0], Does.StartWith("DatabaseSettings:Type is \"SqlServer\", but DatabaseSettings:ConnectionString cannot be read: ")
+        Assert.That(database[0], Does.StartWith("ConnectionStrings:InternalDbType is \"MsSql\", but ConnectionStrings:InternalDb cannot be read: ")
             .And.Not.Contain("hidden"));
-        var files = find("FileStorage:Type=AzureBlob", "FileStorage:AzureBlob:AccountName=a", "FileStorage:AzureBlob:Container=c",
+        var files = find("FileStorage:Type=AzureBlob", "FileStorage:AzureBlob:AccountName=a", "FileStorage:AzureBlob:ContainerName=c",
             "FileStorage:AzureBlob:AccountKey=hidden!");
         Assert.That(files, Has.Count.EqualTo(1));
         Assert.That(files[0], Does.StartWith("FileStorage:Type is \"AzureBlob\", but its settings cannot be used: ").And.Not.Contain("hidden"));
     }
 
-    [TestCase("EmailSettings:Host")]
+    [TestCase("EmailSettings:SmtpHost")]
     [TestCase("ShopSettings:ReservationMinutes")]
     [TestCase("StripeSettings:SecretKey")]
     public void A_null_in_the_file_is_named(string setting)
@@ -181,7 +187,7 @@ public class SettingsCheckTests
 
     [Test]
     public void Every_wrong_form_is_reported_at_once() =>
-        Assert.That(find("SecurityHeaders:Frame:Enabled=abc", "SecurityHeaders:ContentType:Enabled=abc", "EmailSettings:Port=abc"), Has.Count.EqualTo(3));
+        Assert.That(find("SecurityHeaders:Frame:Enabled=abc", "SecurityHeaders:ContentType:Enabled=abc", "EmailSettings:SmtpPort=abc"), Has.Count.EqualTo(3));
 
     [Test]
     public void The_shipped_file_has_the_form_that_an_update_writes()
@@ -216,13 +222,14 @@ public class SettingsCheckTests
     [Test]
     public void No_secret_is_in_the_file()
     {
-        string[] words = ["Secret", "Password", "Passphrase", "Key", "KeyId", "ConnectionString"];
+        string[] words = ["Secret", "Password", "Passphrase", "Key", "KeyId"];
         var secrets = shippedSettings().AsEnumerable().Where(s => s.Value != null && words.Any(w => s.Key.EndsWith(w, StringComparison.Ordinal))).ToArray();
         Assert.That(secrets, Has.Length.GreaterThan(10));
         Assert.That(secrets.Where(s => s.Value!.Length > 0).Select(s => s.Key), Is.Empty);
+        Assert.That(shippedSettings()["ConnectionStrings:InternalDb"], Is.EqualTo("Data Source=database.db"), "a file has no login");
     }
 
-    [TestCase("DatabaseSettings", "Type", typeof(DbType))]
+    [TestCase("ConnectionStrings", "InternalDbType", typeof(InternalDbType))]
     [TestCase("FileStorage", "Type", typeof(FileStoreType))]
     [TestCase("EmailSettings", "Encryption", typeof(EmailEncryption))]
     [TestCase("Frame", "Value", typeof(FrameOptions))]
@@ -258,21 +265,21 @@ public class SettingsCheckTests
         [.. File.ReadAllLines(Path.Combine(TestFolders.Backend, "LetsShop/appsettings.json")).Select(line => line.Trim())];
 
     [TestCase("Postgres", "Host=x;Database=d")]
-    [TestCase("SqlServer", "Server=x;Database=d")]
+    [TestCase("MsSql", "Server=x;Database=d")]
     [TestCase("MySql", "Server=x;Database=d")]
     [TestCase("Sqlite", "Data Source=x.db")]
     public void A_connection_string_of_the_right_engine_is_fine(string type, string connection) =>
-        Assert.That(find($"DatabaseSettings:Type={type}", $"DatabaseSettings:ConnectionString={connection}"), Is.Empty);
+        Assert.That(find($"ConnectionStrings:InternalDbType={type}", $"ConnectionStrings:InternalDb={connection}"), Is.Empty);
 
     [Test]
     public void A_password_without_encryption_has_to_be_written_out() =>
-        Assert.That(find("EmailSettings:Host=mail", "EmailSettings:SenderAddress=a@example.com", "EmailSettings:User=u", "EmailSettings:Password=p",
+        Assert.That(find("EmailSettings:SmtpHost=mail", "EmailSettings:FromEmail=a@example.com", "EmailSettings:SmtpUser=u", "EmailSettings:SmtpPassword=p",
             "EmailSettings:Encryption=None", "HttpSettings:PublicUrl=https://shop.example.com"), Is.Empty);
 
     [TestCase("Development", 0)]
     [TestCase("Demo", 1)]
     public void Only_a_developer_sends_mails_without_a_public_address(string environment, int problems) =>
-        Assert.That(findIn(environment, "EmailSettings:Host=mail", "EmailSettings:SenderAddress=a@example.com"), Has.Count.EqualTo(problems));
+        Assert.That(findIn(environment, "EmailSettings:SmtpHost=mail", "EmailSettings:FromEmail=a@example.com"), Has.Count.EqualTo(problems));
 
     [Test]
     public void Addresses_for_containers_are_fine() =>

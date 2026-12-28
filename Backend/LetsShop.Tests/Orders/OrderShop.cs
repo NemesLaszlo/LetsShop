@@ -1,6 +1,7 @@
 using LetsShop.Common.Services.Accounts;
 using LetsShop.Common.Services.Audit;
 using LetsShop.Common.Services.Payments;
+using LetsShop.Common.Settings;
 using LetsShop.Database;
 using LetsShop.Services.Catalog.Models.Products;
 using LetsShop.Services.Orders.Models.DeliveryMethods;
@@ -19,7 +20,7 @@ namespace LetsShop.Tests.Orders;
 /// </summary>
 internal sealed class OrderShop : IAsyncDisposable
 {
-    public OrderShop(DbType type)
+    public OrderShop(InternalDbType type)
     {
         Shop = new(type)
         {

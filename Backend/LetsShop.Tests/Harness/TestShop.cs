@@ -1,15 +1,15 @@
 using LetsShop.Common.Authorization;
-using LetsShop.Database;
+using LetsShop.Common.Settings;
 using LetsShop.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LetsShop.Tests.Harness;
 
 /// <summary>
-/// A whole shop on one engine: a database, a data folder, and as many servers as a test starts. The servers are real ones with addresses of
+/// A whole shop on one engine: a database, a folder for files, and as many servers as a test starts. The servers are real ones with addresses of
 /// their own, so two of them do what two computers do.
 /// </summary>
-public sealed class TestShop(DbType type, params (string Name, string Value)[] settings) : IAsyncDisposable
+public sealed class TestShop(InternalDbType type, params (string Name, string Value)[] settings) : IAsyncDisposable
 {
     private readonly TempFolder _data = new();
     private readonly List<TestApp> _servers = [];
@@ -24,7 +24,7 @@ public sealed class TestShop(DbType type, params (string Name, string Value)[] s
     /// <summary>The place for stand-ins: <c>services => services.AddSingleton&lt;IShopAuditService>(audit)</c>.</summary>
     public Action<IServiceCollection> AddServices { get; init; } = _ => { };
 
-    /// <summary>Starts a server. The next one shares its database and its data folder.</summary>
+    /// <summary>Starts a server. The next one shares its database and its folder.</summary>
     public TestApp StartServer()
     {
         var server = new TestApp(_data.Path, [.. Database.Settings, ("HttpSettings:Urls:0", "http://127.0.0.1:0"), .. settings])

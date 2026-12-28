@@ -13,4 +13,7 @@ internal static class StripeKeys
 
     /// <summary>Whether real money moves with this key.</summary>
     public static bool IsLive(string key) => key.Length > 3 && key.AsSpan(3).StartsWith("live_", StringComparison.Ordinal);
+
+    /// <summary>What Stripe calls the mode.</summary>
+    public static string ModeOf(bool isLive) => isLive ? "live" : "test";
 }

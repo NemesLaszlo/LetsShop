@@ -59,12 +59,14 @@ Every table is listed [below](#tables).
 
 | What | Where | Without a setting |
 |---|---|---|
-| Products, baskets, orders, payments, refunds, accounts, sessions, mails to send | database | SQLite, one file in the data folder |
-| Pictures of products and the logo | file store | a folder in the data folder |
+| Products, baskets, orders, payments, refunds, accounts, sessions, mails to send | database | SQLite, the file `database.db` |
+| Pictures of products and the logo | file store | the folder `FileStorage` |
 | Copies of the catalog, for speed | cache | the memory of the server |
-| Log files | log folder | a folder in the data folder |
+| Log files | log folder | the folder `Logs` |
 | Settings | `appsettings.json` and environment variables; some can be changed on the settings page and are then in the database | the values in the file |
 | Card data | only at Stripe | |
+
+In a container, the file and the two folders are in the volume `/app/data`.
 
 Files are never in the database. It has only their names in the store. Every file goes through the application, so nobody reads the store directly.
 
@@ -89,9 +91,10 @@ others do not know. For this they have to share:
 | Database: PostgreSQL, SQL Server or MySQL | It holds everything that counts. SQLite is a file for one server. |
 | Redis | A changed price then shows on every server at once. With a cache in the memory of each server, the others would show the old one for up to a minute. |
 | File store: a shared folder, S3, Azure and others | A picture that one server took has to be there for all. |
-| Log folder, recommended | The page "Log files" then shows the files of every server. Without it, each server shows its own. |
+| Log folder, recommended | The page "Log files" then shows the files of every server, and each one needs a file name of its own. Without it, each server shows its own. |
 
-How to set this up is on [Several servers](Several-Servers.md).
+The log names at the start what does not work with a second server: as a note, and on Kubernetes as a warning. How to set this up is on
+[Several servers](Several-Servers.md).
 
 ### Why nothing happens twice
 

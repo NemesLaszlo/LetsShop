@@ -57,7 +57,7 @@ has "the file system is read-only" "$out" "readOnlyRootFilesystem: true"
 has "not root" "$out" "runAsNonRoot: true"
 has "a folder for temporary files" "$out" "mountPath: /tmp/letsshop"
 has "which is empty at the start" "$out" "emptyDir:"
-has "a volume for the data" "$out" "mountPath: /data"
+has "a volume for the data" "$out" "mountPath: /app/data"
 has "that Helm never deletes" "$out" "helm.sh/resource-policy: keep"
 has "the old server stops first, because of SQLite" "$out" "type: Recreate"
 has "a wait before the stop" "$out" "preStop:"
@@ -70,7 +70,7 @@ has "no image of a stranger from Docker Hub" "$out" "imagePullPolicy: Never"
 has "the currency" "$out" "ShopSettings__Currency: usd"
 has "the countries" "$out" 'ShopSettings__Countries: "US"'
 hasNot "no key of Stripe" "$out" "name: StripeSettings__SecretKey"
-hasNot "no volume for the log files" "$out" "mountPath: /data/logs"
+hasNot "no volume for the log files" "$out" "mountPath: /app/data/Logs"
 
 echo "Payments"
 out=$(render "--set stripe.secretName=letsshop-stripe")
@@ -85,14 +85,14 @@ stripe="--set $(name 0 SecretKey) --set $(name 1 PublishableKey) --set $(name 2 
 has "they can also come from a Secret with other keys" "$(render "$stripe")" "key: WebhookSecret"
 
 echo "Several servers with everything"
-several="--set replicas=2,database.type=Postgres,cache.type=Redis,files.type=S3"
+several="--set replicas=2,database.type=Postgres,cache.type=Redis,files.type=AmazonS3"
 web="--set publicUrl=https://letsshop.example.com,trustedProxies[0]=10.244.0.0/16"
 out=$(render "$several $web --set ingress.enabled=true,ingress.tlsSecretName=letsshop-tls,mail.host=smtp.example.com \
     --set secrets[0]=letsshop-secrets,secretFiles[0]=letsshop-key \
     --set image.repository=registry.example.com/letsshop,settings.Example.LargeNumber=10000000 \
-    --set env[0].name=DatabaseSettings__ConnectionString,env[0].valueFrom.secretKeyRef.name=database,env[0].valueFrom.secretKeyRef.key=url")
+    --set env[0].name=ConnectionStrings__InternalDb,env[0].valueFrom.secretKeyRef.name=database,env[0].valueFrom.secretKeyRef.key=url")
 keep several "$out"
-has "a data folder for what does not have to last" "$out" "mountPath: /data"
+has "a data folder for what does not have to last" "$out" "mountPath: /app/data"
 has "two servers" "$out" "replicas: 2"
 has "the new server starts first" "$out" "type: RollingUpdate"
 hasNot "no volume that has to be kept" "$out" "kind: PersistentVolumeClaim"
@@ -110,9 +110,11 @@ shared="--set replicas=2,database.type=Postgres,cache.type=Redis,data.accessMode
 out=$(render "$shared")
 keep shared "$out"
 has "the log files of all servers can have a volume of their own" "$(render "$several --set logs.existingClaim=my-logs")" "claimName: my-logs"
-has "in the folder of the log files" "$(render "$several --set logs.existingClaim=my-logs")" "mountPath: /data/logs"
+has "in the folder of the log files" "$(render "$several --set logs.existingClaim=my-logs")" "mountPath: /app/data/Logs"
+has "where each one has a file with the name of its pod" "$(render "$several --set logs.existingClaim=my-logs")" "Serilog__WriteTo__1__Args__path: /app/data/Logs/log-%SERVER_NAME%-.txt"
 has "the new server starts first" "$out" "type: RollingUpdate"
 has "the volume can be shared" "$out" "ReadWriteMany"
+has "each server has a log file of its own, outside of it" "$out" "Serilog__WriteTo__1__Args__path: /tmp/letsshop/Logs/log-.txt"
 has "a disk for one node makes the old server stop first" "$(render "--set database.type=Postgres")" "type: Recreate"
 hasNot "a volume that exists is not made again" "$(render "--set data.existingClaim=my-disk")" "kind: PersistentVolumeClaim"
 
@@ -130,14 +132,14 @@ refuses "ingress.enabled is true, but trustedProxies is empty" \
 refuses "mail.host is set, but publicUrl is empty" \
     "--set mail.host=smtp.example.com" "--set mail.host=smtp.example.com,publicUrl=https://letsshop.example.com"
 refuses "Set database.type instead" \
-    "--set settings.DatabaseSettings.Type=Postgres" "--set settings.DatabaseSettings.Schema=letsshop"
+    "--set settings.ConnectionStrings.InternalDbType=Postgres" "--set settings.ConnectionStrings.Schema=letsshop"
 refuses "Set cache.type instead" \
     "--set env[0].name=cachesettings__type,env[0].value=Redis" "--set env[0].name=Serilog__MinimumLevel__Default,env[0].value=Debug"
-refuses "FileStorage__S3__SecretKey is a secret" \
-    "--set files.type=S3,settings.FileStorage.S3.SecretKey=x" "--set files.type=S3,settings.FileStorage.S3.Bucket=x"
-refuses "DatabaseSettings__ConnectionString is a secret" \
-    "--set env[0].name=DatabaseSettings__ConnectionString,env[0].value=x" \
-    "--set env[0].name=DatabaseSettings__ConnectionString,env[0].valueFrom.secretKeyRef.name=x,env[0].valueFrom.secretKeyRef.key=x"
+refuses "FileStorage__AmazonS3__SecretKey is a secret" \
+    "--set files.type=AmazonS3,settings.FileStorage.AmazonS3.SecretKey=x" "--set files.type=AmazonS3,settings.FileStorage.AmazonS3.BucketName=x"
+refuses "ConnectionStrings__InternalDb is a secret" \
+    "--set env[0].name=ConnectionStrings__InternalDb,env[0].value=x" \
+    "--set env[0].name=ConnectionStrings__InternalDb,env[0].valueFrom.secretKeyRef.name=x,env[0].valueFrom.secretKeyRef.key=x"
 refuses "Set shop.currency instead" "--set settings.ShopSettings.Currency=eur" "--set shop.currency=eur"
 refuses "Put it into a Secret, and the name of that into stripe.secretName" "$stripe --set env[0].value=sk_test_x,env[0].valueFrom=null" "$stripe"
 refuses "the values have StripeSettings__SecretKey, but not StripeSettings__PublishableKey and StripeSettings__WebhookSecret" \

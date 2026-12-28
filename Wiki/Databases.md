@@ -16,7 +16,7 @@ works with PostgreSQL, SQL Server and MySQL.
 
 | | Take it when |
 |---|---|
-| **SQLite** (default) | LetsShop runs on one server. The database is one file, `letsshop.db` in the data folder, and nothing has to be installed |
+| **SQLite** (default) | LetsShop runs on one server. The database is one file, `database.db`, and nothing has to be installed |
 | **PostgreSQL** | you want several servers, or have no database server yet and want one. It is free |
 | **SQL Server** or Azure SQL | you have it already |
 | **MySQL** | you have it already, version 8.0.16 or newer |
@@ -30,25 +30,25 @@ Keep the SQLite file on a disk of the computer. On a network share it breaks soo
 
 | Setting | Type | Default | Description |
 |---|---|---|---|
-| `DatabaseSettings:Type` | choice | `Sqlite` | `Sqlite`, `Postgres`, `SqlServer` or `MySql` |
-| `DatabaseSettings:ConnectionString` | text | empty | Where the database is, and the login. Required for all but SQLite. A secret, because the password is in it |
-| `DatabaseSettings:Schema` | text | empty | Only PostgreSQL and SQL Server: the schema, a kind of folder for tables. Empty: the usual one, `public` or `dbo` |
-| `DataFolder` | path | `data` | The folder for the SQLite file and the pictures. A relative path starts at the folder of LetsShop |
+| `ConnectionStrings:InternalDbType` | choice | `Sqlite` | `Sqlite`, `MsSql`, `Postgres` or `MySql` |
+| `ConnectionStrings:InternalDb` | text | `Data Source=database.db` | Where the database is, and the login. A secret, because the password is in it |
+| `ConnectionStrings:Schema` | text | empty | Only PostgreSQL and SQL Server: the schema, a kind of folder for tables. Empty: the usual one, `public` or `dbo` |
+| `ConnectionStrings:MySqlServerVersion` | text | `8.4.0` | Only MySQL: the version of the server |
 
 The connection string looks different for each type:
 
 | Type | Connection string |
 |---|---|
-| `Sqlite` | empty, or `Data Source=D:\letsshop\letsshop.db`. A relative path starts at the data folder |
+| `Sqlite` | `Data Source=database.db`. A relative path starts at the folder of LetsShop. In a container, the default is `data/database.db`, in the volume `/app/data` |
 | `Postgres` | `Host=localhost;Port=5432;Database=letsshop;Username=...;Password=...` |
-| `SqlServer` | `Server=localhost,1433;Database=letsshop;User Id=...;Password=...` |
+| `MsSql` | `Server=localhost,1433;Database=letsshop;User Id=...;Password=...` |
 | `MySql` | `Server=localhost;Port=3306;Database=letsshop;User ID=...;Password=...` |
 
 As environment variables:
 
 ```
-DatabaseSettings__Type=Postgres
-DatabaseSettings__ConnectionString=Host=db.example.com;Port=5432;Database=letsshop;Username=letsshop;Password=...
+ConnectionStrings__InternalDbType=Postgres
+ConnectionStrings__InternalDb=Host=db.example.com;Port=5432;Database=letsshop;Username=letsshop;Password=...
 ```
 
 They apply after a restart. The data does not move by itself when you change them.
@@ -80,10 +80,11 @@ LetsShop checks the settings before it starts. Its sentences begin with the name
 
 | What you see | Why, and what to do |
 |---|---|
-| `which has no schemas, but DatabaseSettings:Schema is set` | SQLite and MySQL have none. Leave `Schema` empty |
-| `but DatabaseSettings:ConnectionString cannot be read` | It has the form of another database. Compare it with the examples above |
-| `The application cannot start (database):` | The database does not answer or refuses the login. The rest of the line is what the database says |
-| The shop is empty after an update of the container | The data folder was no volume, so it was deleted with the old container |
+| `which has no schemas, but ConnectionStrings:Schema is set` | SQLite and MySQL have none. Leave `Schema` empty |
+| `but ConnectionStrings:InternalDb cannot be read` | It has the form of another database. Compare it with the examples above |
+| `but ConnectionStrings:InternalDb still names a file of SQLite` | The type is set, and the connection string is still the one that LetsShop ships with |
+| `The application cannot start:` and a sentence about a connection or a login | The database does not answer or refuses the login. The sentence is what the database says |
+| The shop is empty after an update of the container | `/app/data` was no volume, so it was deleted with the old container |
 | The shop is empty after you have changed the settings | It is another database. The old one still has the data |
 
 ## What to save
@@ -92,7 +93,7 @@ A backup is a copy that you can go back to. For the database it is the most impo
 
 | | How |
 |---|---|
-| SQLite | stop LetsShop and copy `letsshop.db`, with the files next to it that begin with the same name |
+| SQLite | stop LetsShop and copy `database.db`, with the files next to it that begin with the same name |
 | A database server | with its own tool, such as `pg_dump` for PostgreSQL |
 
 Make it at the same time as that of the [pictures](Files-and-Mail.md#what-to-save). Keep the copy on another computer, and try once whether you can go

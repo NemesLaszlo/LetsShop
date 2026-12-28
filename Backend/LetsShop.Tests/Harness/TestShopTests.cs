@@ -1,6 +1,7 @@
 using System.Net;
 using LetsShop.Common.Authorization;
 using LetsShop.Common.Services.Maintenance;
+using LetsShop.Common.Settings;
 using LetsShop.Database;
 using LetsShop.Services.Orders.Models.Counters;
 using LetsShop.Tests.Infrastructure;
@@ -12,7 +13,7 @@ namespace LetsShop.Tests.Harness;
 /// <summary>The harness itself: a test on it is worth nothing if a dead server is not dead.</summary>
 [TestFixtureSource(typeof(TestEngines), nameof(TestEngines.All))]
 [Parallelizable(ParallelScope.Self)]
-public sealed class TestShopTests(DbType type)
+public sealed class TestShopTests(InternalDbType type)
 {
     [Test]
     public async Task Two_servers_are_one_shop()

@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using LetsShop.Common.Services.Audit;
+using LetsShop.Common.Settings;
 using LetsShop.Database;
 using LetsShop.Services.Catalog.Models.Products;
 using LetsShop.Services.Catalog.Models.Products.DTOs;
@@ -27,7 +28,7 @@ public class PictureTests
     [Test]
     public async Task What_somebody_sends_is_checked()
     {
-        await using var shop = new TestShop(DbType.Sqlite); // a real server, because only that one counts the bytes
+        await using var shop = new TestShop(InternalDbType.Sqlite); // a real server, because only that one counts the bytes
         var catalog = new TestCatalog(shop.StartServer());
         var product = await catalog.AddProductAsync();
         var path = $"/api/admin/products/{product.Id}/pictures";
@@ -52,7 +53,7 @@ public class PictureTests
     [Test]
     public async Task A_product_that_is_full_refuses_before_the_file_arrives()
     {
-        await using var shop = new TestShop(DbType.Sqlite);
+        await using var shop = new TestShop(InternalDbType.Sqlite);
         var server = shop.StartServer();
         var catalog = new TestCatalog(server);
         var product = await catalog.AddProductAsync();
@@ -96,18 +97,18 @@ public class PictureTests
         var catalog = new TestCatalog(app);
         var product = await catalog.AddProductAsync();
         var picture = (await catalog.AddPictureAsync(product.Id, TestPictures.Png(4, 4))).PictureIds.Single();
-        Directory.Move(data.PathOf("files"), data.PathOf("away"));
+        Directory.Move(data.PathOf("FileStorage"), data.PathOf("away"));
 
         for (var i = 0; i < 5; i++)
             Assert.That(await catalog.Visitor.TryAsync(HttpMethod.Get, $"/api/pictures/{picture}/320"), Is.EqualTo("503 FileStoreUnavailable"));
         var error = await catalog.Visitor.GetAsync($"/api/pictures/{picture}/320");
         Assert.That(error.Headers.CacheControl?.Public, Is.Not.True, "nobody keeps the error for a year");
         Assert.That(await catalog.TryPictureAsync(product.Id, TestPictures.Png(4, 4)), Is.EqualTo("503 FileStoreUnavailable"));
-        Assert.That(Directory.Exists(data.PathOf("files")), Is.False, "nothing was written where the store belongs");
+        Assert.That(Directory.Exists(data.PathOf("FileStorage")), Is.False, "nothing was written where the store belongs");
         Assert.That(log.Count(m => m.StartsWith("The file store does not answer", StringComparison.Ordinal)), Is.EqualTo(1));
         Assert.That((await catalog.Visitor.GetAsync<ProductDTO>($"/api/products/{product.Id}")).PictureIds, Is.EqualTo(new[] { picture }));
 
-        Directory.Move(data.PathOf("away"), data.PathOf("files"));
+        Directory.Move(data.PathOf("away"), data.PathOf("FileStorage"));
         Assert.That(await catalog.Visitor.TryAsync(HttpMethod.Get, $"/api/pictures/{picture}/320"), Is.EqualTo("200"));
     }
 
@@ -127,16 +128,16 @@ public class PictureTests
         var catalog = new TestCatalog(app);
         var product = await catalog.AddProductAsync();
         var (gone, kept) = (await addAsync(), await addAsync());
-        Directory.Move(data.PathOf("files"), data.PathOf("away"));
+        Directory.Move(data.PathOf("FileStorage"), data.PathOf("away"));
         Assert.That(await catalog.Admin.TryAsync(HttpMethod.Delete, $"/api/admin/pictures/{gone}"), Is.EqualTo("200"), "for everybody it is gone");
         Assert.That(await catalog.TryPictureAsync(product.Id, TestPictures.Png(4, 4)), Is.EqualTo("503 FileStoreUnavailable"));
         clock.Now += TimeSpan.FromHours(2);
         Assert.That(await cleanUpAsync(app), Is.Zero, "the rows stay until the files are gone");
 
-        Directory.Move(data.PathOf("away"), data.PathOf("files"));
-        Assert.That(Directory.GetDirectories(data.PathOf("files/pictures")), Has.Length.EqualTo(2));
+        Directory.Move(data.PathOf("away"), data.PathOf("FileStorage"));
+        Assert.That(Directory.GetDirectories(data.PathOf("FileStorage/pictures")), Has.Length.EqualTo(2));
         Assert.That(await cleanUpAsync(app), Is.EqualTo(2), "the picture and the upload");
-        Assert.That(Directory.GetDirectories(data.PathOf("files/pictures")).Select(Path.GetFileName), Is.EqualTo(new[] { $"{kept:N}" }));
+        Assert.That(Directory.GetDirectories(data.PathOf("FileStorage/pictures")).Select(Path.GetFileName), Is.EqualTo(new[] { $"{kept:N}" }));
         Assert.That(await cleanUpAsync(app), Is.Zero);
 
         async Task<Guid> addAsync() => (await catalog.AddPictureAsync(product.Id, TestPictures.Png(4, 4))).PictureIds[^1];
@@ -167,10 +168,10 @@ public class PictureTests
         Assert.That(await catalog.TryPictureAsync(product.Id, TestPictures.Png(4, 4)), Is.EqualTo("500 Unexpected"));
         clock.Now += PictureCleanUp.KeptFor - TimeSpan.FromSeconds(1);
         Assert.That(await cleanUpAsync(app), Is.Zero, "the upload could still be running");
-        Assert.That(Directory.GetFiles(data.PathOf("files"), "*", SearchOption.AllDirectories), Has.Length.EqualTo(3));
+        Assert.That(Directory.GetFiles(data.PathOf("FileStorage"), "*", SearchOption.AllDirectories), Has.Length.EqualTo(3));
         clock.Now += TimeSpan.FromSeconds(1);
         Assert.That(await cleanUpAsync(app), Is.EqualTo(1));
-        Assert.That(Directory.GetFiles(data.PathOf("files"), "*", SearchOption.AllDirectories), Is.Empty);
+        Assert.That(Directory.GetFiles(data.PathOf("FileStorage"), "*", SearchOption.AllDirectories), Is.Empty);
         await using var after = app.Services.CreateAsyncScope();
         Assert.That(await after.ServiceProvider.GetRequiredService<AppDb>().ProductPictures.CountAsync(), Is.Zero);
     }

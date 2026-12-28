@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
-using LetsShop.Database;
+using LetsShop.Common.Settings;
 using LetsShop.Services.FileStorage.Services;
 using LetsShop.Tests.Catalog;
 using LetsShop.Tests.Harness;
@@ -22,12 +22,12 @@ public class LiveTests
     [OneTimeSetUp]
     public static void NeedServers() => LiveServers.Need();
 
-    [TestCase(DbType.Postgres, null)]
-    [TestCase(DbType.Postgres, "app")]
-    [TestCase(DbType.SqlServer, null)]
-    [TestCase(DbType.SqlServer, "app")]
-    [TestCase(DbType.MySql, null)]
-    public async Task Servers_that_start_together_share_a_database(DbType type, string? schema)
+    [TestCase(InternalDbType.Postgres, null)]
+    [TestCase(InternalDbType.Postgres, "app")]
+    [TestCase(InternalDbType.MsSql, null)]
+    [TestCase(InternalDbType.MsSql, "app")]
+    [TestCase(InternalDbType.MySql, null)]
+    public async Task Servers_that_start_together_share_a_database(InternalDbType type, string? schema)
     {
         await using var database = new TestEngineDatabase(type, schema);
         await using var one = new TestApp(database.Settings);
@@ -60,8 +60,8 @@ public class LiveTests
         // The account and the key are the public ones of the emulator.
         await using var app = new TestApp(("FileStorage:Type", "AzureBlob"), ("FileStorage:AzureBlob:AccountName", "devstoreaccount1"),
             ("FileStorage:AzureBlob:AccountKey", "Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=="),
-            ("FileStorage:AzureBlob:Endpoint", "http://127.0.0.1:32100/devstoreaccount1"),
-            ("FileStorage:AzureBlob:Container", _name.Replace('_', '-')), ("FileStorage:AzureBlob:Folder", folder));
+            ("FileStorage:AzureBlob:Url", "http://127.0.0.1:32100/devstoreaccount1"),
+            ("FileStorage:AzureBlob:ContainerName", _name.Replace('_', '-')), ("FileStorage:AzureBlob:RootPath", folder));
         await checkStoreAsync(app);
     }
 
@@ -75,7 +75,7 @@ public class LiveTests
     [Test]
     public async Task With_Redis_a_change_shows_on_all_servers_at_once()
     {
-        await using var shop = new TestShop(DbType.Sqlite, [.. LiveServers.Redis, ("CacheSettings:RedisCacheSettings:InstanceName", $"{_name}:")]);
+        await using var shop = new TestShop(InternalDbType.Sqlite, [.. LiveServers.Redis, ("CacheSettings:RedisCacheSettings:InstanceName", $"{_name}:")]);
         var (one, two) = (new TestCatalog(shop.StartServer()), new TestCatalog(shop.StartServer()));
         await one.AddBrandAsync("First");
         Assert.That(await two.Visitor.GetStringAsync("/api/brands"), Does.Contain("First").And.Not.Contain("Second"));
@@ -97,8 +97,8 @@ public class LiveTests
     [Test]
     public async Task A_mail_arrives()
     {
-        await using var app = new TestApp(("EmailSettings:Host", "127.0.0.1"), ("EmailSettings:Port", "32025"),
-            ("EmailSettings:SenderAddress", "no-reply@example.com"), ("HttpSettings:PublicUrl", "https://shop.example.com"));
+        await using var app = new TestApp(("EmailSettings:SmtpHost", "127.0.0.1"), ("EmailSettings:SmtpPort", "32025"),
+            ("EmailSettings:FromEmail", "no-reply@example.com"), ("HttpSettings:PublicUrl", "https://shop.example.com"));
         var order = TestMails.Order(Random.Shared.Next(200_000, 900_000));
         await TestMails.WriteAsync(app, mails => mails.AddOrderPaidAsync(order, CancellationToken.None));
         using var inbox = new HttpClient { BaseAddress = new Uri("http://127.0.0.1:32080") };

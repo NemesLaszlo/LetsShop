@@ -12,7 +12,7 @@ public static class TestMails
     /// <summary>What a server needs to send mails to this one.</summary>
     public static (string, string)[] SettingsFor(SmtpStandIn smtp) =>
     [
-        ("EmailSettings:Host", "127.0.0.1"), ("EmailSettings:Port", $"{smtp.Port}"), ("EmailSettings:SenderAddress", "no-reply@example.com"),
+        ("EmailSettings:SmtpHost", "127.0.0.1"), ("EmailSettings:SmtpPort", $"{smtp.Port}"), ("EmailSettings:FromEmail", "no-reply@example.com"),
         ("HttpSettings:PublicUrl", "https://shop.example.com"), ("ShopSettings:SellerEmail", "orders@example.com")
     ];
 

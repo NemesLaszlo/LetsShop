@@ -113,16 +113,16 @@ count visitors.
 
 ## Secrets
 
-These settings are secret. `appsettings.json` ships with all of them empty:
+These settings are secret. `appsettings.json` ships without any of them:
 
 | Setting | |
 |---|---|
 | `StripeSettings:SecretKey`, `StripeSettings:WebhookSecret` | with them somebody can act as your shop, see [Exchange a key](Stripe.md#exchange-a-key). `PublishableKey` is no secret, every browser gets it |
-| `DatabaseSettings:ConnectionString` | the password of the database is in it |
+| `ConnectionStrings:InternalDb` | the password of the database is in it |
 | `CacheSettings:RedisCacheSettings:Configuration` | the password of Redis is in it |
 | `LoginSettings:OAuthSettings:Microsoft:AppSecret`, `LoginSettings:OAuthSettings:Google:AppSecret` | the password of LetsShop at the provider |
 | `LoginSettings:KeyCertificate:Password` | the file with the certificate |
-| `EmailSettings:Password` | the mail server |
+| `EmailSettings:SmtpPassword` | the mail server |
 | `FileStorage`, the values marked "secret" on [Files and mail](Files-and-Mail.md#a-store-in-the-cloud) | the file store |
 
 Give them as environment variables or through the secret store of your platform. Whoever can read `appsettings.json` can read what is in it. The
@@ -139,7 +139,7 @@ They help to find out what happened. Each has a permission of its own:
 | History of an order | what happened to this order, by the customer, the team, the shop and Stripe | as long as the order |
 | Audit | who changed what in the shop: products, prices, stock, delivery, orders, refunds, permissions, settings | 365 days |
 | API errors | requests that failed, with the account and the path | 90 days |
-| Log files | what the program says about itself | 14 days |
+| Log files | what the program says about itself | 31 files, one for each day. On Kubernetes 5 |
 
 An entry in the audit names an order by its number. It never holds the name or address of a buyer, the text of a note or an id of Stripe. No entry
 holds a key, a password or anything about a card. An entry and the change it describes are saved together, or neither of them is.
@@ -236,8 +236,9 @@ Each server counts for itself. Above it, the answer is 429 and says when to try 
 | the part of `/api/account` for signing in, registering and new passwords, and the logo | people need it before they are signed in |
 | `/health/live`, `/health/ready` | for the proxy and the platform. They say what does not answer, and not why |
 
-`/openapi` and `/swagger` exist only in the environment `Development`. The same is true for the simulated payment and the invented products, except
-for the demo with Docker: anywhere else, the shop does not start with `ShopSettings:DemoPayment` or `DemoData:Enabled` on `true`.
+`/openapi` and `/swagger` are there only when `Swagger:Enabled` is `true`. As shipped, that is only on the computer of a developer. The simulated
+payment and the invented products are possible only in the environments `Development` and `Demo`, which is the demo with Docker: anywhere else, the
+shop does not start with `ShopSettings:DemoPayment` or `DemoData:Enabled` on `true`.
 
 ### The server
 

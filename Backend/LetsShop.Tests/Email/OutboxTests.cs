@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using LetsShop.Common.Services.Maintenance;
 using LetsShop.Common.Services.Orders;
+using LetsShop.Common.Settings;
 using LetsShop.Database;
 using LetsShop.Services.App.Settings;
 using LetsShop.Services.Email.Models;
@@ -26,7 +27,7 @@ public sealed class OutboxTests : IAsyncDisposable
     private readonly SmtpStandIn _smtp = new();
     private readonly TestShop _shop;
 
-    public OutboxTests(DbType type) => _shop = new TestShop(type, TestMails.SettingsFor(_smtp))
+    public OutboxTests(InternalDbType type) => _shop = new TestShop(type, TestMails.SettingsFor(_smtp))
     {
         AddServices = services =>
         {

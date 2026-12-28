@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using LetsShop.Common.Services.Payments;
+using LetsShop.Common.Settings;
 using LetsShop.Database;
 using LetsShop.Services.Catalog.Models.Products;
 using LetsShop.Services.Orders.Models.DeliveryMethods;
@@ -14,7 +15,7 @@ namespace LetsShop.Tests.Orders;
 /// <summary>From the basket to the order: what is taken, what is refused, and what two requests do at the same moment.</summary>
 [TestFixtureSource(typeof(TestEngines), nameof(TestEngines.All))]
 [Parallelizable(ParallelScope.Self)]
-public sealed class CheckoutTests(DbType type)
+public sealed class CheckoutTests(InternalDbType type)
 {
     private OrderShop _shop = null!;
     private DeliveryMethod _delivery = null!;

@@ -16,10 +16,10 @@ The tests with the category `Live` need real servers; `LetsShop.Tests/Live/compo
 
 | Project | What |
 |---|---|
-| `LetsShop/` | The host. `Program.cs` puts the parts together, `ApiSetup.cs` decides how it answers, `SettingsCheck.cs` collects the checks at the start |
-| `Common/` | What every feature uses: error codes, permissions, the settings of the shop, currencies, the data folder, reading of settings, and contracts between features. No project of ours below it |
+| `LetsShop/` | The host. `Program.cs` puts the parts together, `Controllers/` has `/api/app`, and `Startup/` has what only the start needs: what to run (`StartupInfo`, `InitFlag`), the checks of the settings (`SettingsCheck`), the answers to errors (`ErrorAnswers`), the description of the API (`OpenApiSetup`), the hint for multi-node installations (`MultiNodeAdvice`) and the reason of a failed start (`StartFailure`) |
+| `Common/` | What every feature uses: error codes, permissions, the settings of the shop, currencies, reading of settings, and contracts between features. No project of ours below it |
 | `Database/` | `AppDb` with all tables, a class and a folder of migrations for each engine |
-| `Services.App/` | Health checks, `/api/app`, claims of scheduled jobs, the job that cleans up, the audit |
+| `Services.App/` | The application itself: `IAppService` (start time, instance, version, database, folder), `IAppInitService` (what is done once at the start), health checks, claims of scheduled jobs, the job that cleans up, the audit |
 | `Services.FileStorage/` | `IFileStore`: files in a folder or in one of six other stores, with the packages of [Cloud.File.Storage.Manager](https://github.com/NemesLaszlo/Cloud.File.Storage.Manager) |
 | `Services.Email/` | `IEmailSender`: mail over SMTP. The mails that wait, the job that sends them, and the texts of those about orders |
 | `Services.Catalog/` | Products, their stock and pictures, brands and types |
@@ -60,7 +60,7 @@ name of a class or a library that its project uses: inside the namespace, `Strip
 4. Add the interface and its tables to `Database/AppDb.cs`, and one line to `LetsShop/Program.cs`.
 5. Run `dotnet build`, which `dotnet ef` needs after a new project. Then create the migrations for all four engines, see
    [A changed table](#a-changed-table).
-6. New settings: a comment above each value in `LetsShop/appsettings.json`, and a check that `LetsShop/SettingsCheck.cs` calls.
+6. New settings: a comment above each value in `LetsShop/appsettings.json`, and a check that `LetsShop/Startup/SettingsCheck.cs` calls.
    `ReadSection` finds wrong forms, `CheckJob` also a wrong schedule. How a comment looks is under [Settings](#settings).
 7. Tests in `LetsShop.Tests/`, see [Tests](#tests). Each endpoint gets a line in `Api/EndpointTests.cs`, a public one also in
    [Public endpoints](#public-endpoints). Then write [the API](#the-api) again.
@@ -129,20 +129,24 @@ name of a class or a library that its project uses: inside the namespace, `Strip
 - **Readiness:** `AddReadyCheck` only for what a server can do nothing without, which is the database. Everything else that servers share is
   added with `AddOptionalReadyCheck`: if it took a server out, it would take all of them out at once.
 - **Comments** say why, and what goes wrong otherwise. A warning in the log says what is wrong, what can happen and what to do.
-- **`Program.cs`** reads like a table of contents: command line, host, services, start, middleware and endpoints. Each line has a comment that
-  says what it adds, and why it is there if the order matters.
-- **Start:** everything that can fail before the first request is inside the `try` of `Program.cs`, with its `step`. It ends in one line, and the
-  stack trace is in the log at the level `Debug`.
+- **`Program.cs`** has three methods. `Main` reads the command line and decides what to run. `createApp` registers the services, each with one short
+  line above it. `initApp` does what comes before the first request, and adds the middleware. Which parts run is said by the flags of `StartupInfo`: a command
+  needs none of them. A helper that only the start needs is a class in `Startup/`.
+- **Start:** a failure before the first request ends in one line, `The application cannot start: ...`, and the exit code 1. The stack trace is in the log
+  at the level `Debug`. What is done once at the start belongs in `AppInitService`, unless it belongs to a project above `Services.App`.
 - **Time** comes from `TimeProvider`, so tests can move it.
 
 ## Settings
 
 `appsettings.json` is the guide for administrators: they can set everything up without any other page.
 
-- Above a section: what it is for. Above a value: `(Required)` or `(Optional)`, what it does, what it accepts, `Default:` and an example when
-  the form is not obvious.
-- A choice lists every value on a line of its own, `// - Redis: what it does and when to take it`, with `(default)` behind one of them.
-- `NOTE:` is for a condition, `WARNING:` for something that breaks or is unsafe. A value of a provider names the page of its portal.
+- Above a section: what it is for. Above a value, in one to three lines: what it does, what it accepts, and an example when the form is not obvious.
+- A choice has the line `Options:` and then every value on a line of its own, `// - Redis: what it does and when to take it`, with `(default)` behind one
+  of them.
+- `NOTE:` is for a condition, `WARNING:` for something that breaks or is unsafe. Where to find a value in the portal of a provider is in the wiki.
+- What a multi-node installation needs is said at the value: the same on every node, shared by all nodes, or one for each node.
+- The order: `ConnectionStrings`, `CacheSettings`, `FileStorage`, `HttpSettings`, `Swagger`, `Serilog`, `UseDetailedExceptions`, and then the features.
+- A relative path starts at the folder of the application, wherever it is started from.
 - A settings class of ours has a line in the test `Every_property_of_a_settings_class_is_in_the_file`.
 - Choices are names, not numbers. Secrets are empty. The class of the settings repeats the default and the unit.
 - The file has the form that an update writes: no empty lines, one value or entry in each line. Tests check this, the comments and the choices.
@@ -222,5 +226,5 @@ Every controller needs a login (`MapControllers().RequireAuthorization()`). Thes
 | `/api/{**rest}` | The error for an unknown address |
 | `/health/{**rest}` | The same |
 
-With a built frontend in `LetsShop/wwwroot/Frontend`, its files and its page for unknown paths are public too. `/openapi` and `/swagger` exist in
-Development only.
+With a built frontend in `LetsShop/wwwroot/Frontend`, its files and its page for unknown paths are public too. `/openapi` and `/swagger` exist
+only with `Swagger:Enabled`, which is on in Development.

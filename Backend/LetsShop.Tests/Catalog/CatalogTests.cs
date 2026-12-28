@@ -1,5 +1,5 @@
 using CommonLibraries;
-using LetsShop.Database;
+using LetsShop.Common.Settings;
 using LetsShop.Services.Catalog.Models.Names.DTOs;
 using LetsShop.Services.Catalog.Models.Products;
 using LetsShop.Services.Catalog.Models.Products.DTOs;
@@ -13,7 +13,7 @@ namespace LetsShop.Tests.Catalog;
 /// <summary>What the database decides: finding, ordering, and what two requests do at the same moment.</summary>
 [TestFixtureSource(typeof(TestEngines), nameof(TestEngines.All))]
 [Parallelizable(ParallelScope.Self)]
-public sealed class CatalogTests(DbType type)
+public sealed class CatalogTests(InternalDbType type)
 {
     // In the order in which the shop shows them. Spaces, hyphens, apostrophes and accents are where the engines differ by themselves.
     private static readonly string[] names =

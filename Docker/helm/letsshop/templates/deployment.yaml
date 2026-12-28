@@ -83,8 +83,15 @@ spec:
             {{- end }}
             - configMapRef:
                 name: {{ .Release.Name }}
-          {{- if or .Values.env .Values.stripe.secretName }}
+          {{- if or .Values.env .Values.stripe.secretName .Values.logs.existingClaim }}
           env:
+            {{- if .Values.logs.existingClaim }}
+            # The name of the pod is in the name of its log file, so the pods do not write into the same one.
+            - name: SERVER_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            {{- end }}
             {{- with .Values.stripe.secretName }}
             # Each one by its name, because the pod then does not start when one is missing, and Kubernetes says which.
             {{- range list "SecretKey" "PublishableKey" "WebhookSecret" }}
@@ -108,10 +115,10 @@ spec:
                 - ALL
           volumeMounts:
             - name: data
-              mountPath: /data
+              mountPath: /app/data
             {{- if .Values.logs.existingClaim }}
             - name: logs
-              mountPath: /data/logs
+              mountPath: /app/data/Logs
             {{- end }}
             # Uploads on their way and other temporary files. ASPNETCORE_TEMP and TMPDIR in the image name this folder.
             - name: temp

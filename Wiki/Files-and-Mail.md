@@ -32,7 +32,7 @@ browser that has seen it can keep it for up to a year.
 | `FileStorage:Type` | Take it when |
 |---|---|
 | `Physical` (default) | LetsShop runs on one server, or on several that share a folder |
-| `S3` | you use Amazon Web Services |
+| `AmazonS3` | you use Amazon Web Services |
 | `AzureBlob` | you use Microsoft Azure |
 | `Minio` | you run MinIO yourself, or another store that speaks the protocol of S3 |
 | `GoogleCloudStorage` | you use Google Cloud |
@@ -49,10 +49,10 @@ All settings begin with `FileStorage:` and apply after a restart. LetsShop reads
 | Setting | Default | Description |
 |---|---|---|
 | `FileStorage:Type` | `Physical` | |
-| `FileStorage:Physical:Folder` | empty | The folder. Empty: `files` in the data folder. A relative path starts at the data folder |
+| `FileStorage:Physical:RootPath` | `FileStorage` | The folder. A relative path starts at the folder of LetsShop. In a container, the default is `data/FileStorage`, in the volume `/app/data` |
 
 ```
-FileStorage__Physical__Folder=/mnt/letsshop
+FileStorage__Physical__RootPath=/mnt/letsshop
 ```
 
 A network share works for the files, for example `\\server\share\letsshop` on Windows. The account that runs LetsShop needs the right to read, write
@@ -60,7 +60,7 @@ and delete there, and nobody else needs any. In a container, the folder has to b
 
 ## A store in the cloud
 
-Every value marked "secret" is better given as an environment variable or through the secret store of your platform. `Folder` is always optional. It
+Every value marked "secret" is better given as an environment variable or through the secret store of your platform. `RootPath` is always optional. It
 is a folder in the store, such as `letsshop/files`, and empty means the top.
 
 **Keep the store private,** although the pictures are public. Browsers never go there. LetsShop reads a picture and passes it on, so nobody else needs
@@ -72,18 +72,18 @@ Create a bucket, and a user who may read, write, list and delete in it.
 
 | Setting | Required | Where to find it |
 |---|---|---|
-| `FileStorage:S3:AccessKey` | yes | AWS console > IAM > Users > the user > Security credentials > Create access key |
-| `FileStorage:S3:SecretKey` | yes, secret | On the last page after "Create access key". It is shown only once |
-| `FileStorage:S3:Bucket` | yes | AWS console > S3. The bucket has to exist |
-| `FileStorage:S3:Region` | yes | In the same list, for example `eu-central-1` |
-| `FileStorage:S3:Folder` | no | |
+| `FileStorage:AmazonS3:AccessKey` | yes | AWS console > IAM > Users > the user > Security credentials > Create access key |
+| `FileStorage:AmazonS3:SecretKey` | yes, secret | On the last page after "Create access key". It is shown only once |
+| `FileStorage:AmazonS3:BucketName` | yes | AWS console > S3. The bucket has to exist |
+| `FileStorage:AmazonS3:BucketRegion` | yes | In the same list, for example `eu-central-1` |
+| `FileStorage:AmazonS3:RootPath` | no | |
 
 ```
-FileStorage__Type=S3
-FileStorage__S3__AccessKey=...
-FileStorage__S3__SecretKey=...
-FileStorage__S3__Bucket=letsshop
-FileStorage__S3__Region=eu-central-1
+FileStorage__Type=AmazonS3
+FileStorage__AmazonS3__AccessKey=...
+FileStorage__AmazonS3__SecretKey=...
+FileStorage__AmazonS3__BucketName=letsshop
+FileStorage__AmazonS3__BucketRegion=eu-central-1
 ```
 
 ### Azure Blob Storage
@@ -92,20 +92,20 @@ FileStorage__S3__Region=eu-central-1
 |---|---|---|
 | `FileStorage:AzureBlob:AccountName` | yes | Azure portal > the storage account > Security + networking > Access keys |
 | `FileStorage:AzureBlob:AccountKey` | yes, secret | On the same page: Show keys, then Key under key1 |
-| `FileStorage:AzureBlob:Container` | yes | Azure portal > the storage account > Data storage > Containers. It is created if it does not exist |
-| `FileStorage:AzureBlob:Endpoint` | no | Only when the address is not `https://<AccountName>.blob.core.windows.net` |
-| `FileStorage:AzureBlob:Folder` | no | |
+| `FileStorage:AzureBlob:ContainerName` | yes | Azure portal > the storage account > Data storage > Containers. It is created if it does not exist |
+| `FileStorage:AzureBlob:Url` | no | Only when the address is not `https://<AccountName>.blob.core.windows.net` |
+| `FileStorage:AzureBlob:RootPath` | no | |
 
 ### MinIO and others with the protocol of S3
 
 | Setting | Required | Description |
 |---|---|---|
-| `FileStorage:Minio:Endpoint` | yes | Host and port without `https://`, for example `minio.example.com:9000`. Not those of the console |
-| `FileStorage:Minio:UseSsl` | no | `true` by default. `false` only for a server in the same private network |
+| `FileStorage:Minio:HostAndPort` | yes | Host and port without `https://`, for example `minio.example.com:9000`. Not those of the console |
+| `FileStorage:Minio:UseSSL` | no | `true` by default. `false` only for a server in the same private network |
 | `FileStorage:Minio:AccessKey` | yes | The name of a user, or an access key |
 | `FileStorage:Minio:SecretKey` | yes, secret | The password of the user, or the secret key |
-| `FileStorage:Minio:Bucket` | yes | It is created if it does not exist |
-| `FileStorage:Minio:Folder` | no | |
+| `FileStorage:Minio:BucketName` | yes | It is created if it does not exist |
+| `FileStorage:Minio:RootPath` | no | |
 
 ### Google Cloud Storage
 
@@ -113,11 +113,11 @@ Give a service account the role "Storage Object Admin" on the bucket.
 
 | Setting | Required | Description |
 |---|---|---|
-| `FileStorage:GoogleCloudStorage:Bucket` | yes | The bucket has to exist |
+| `FileStorage:GoogleCloudStorage:BucketName` | yes | The bucket has to exist |
 | `FileStorage:GoogleCloudStorage:ClientEmail` | no | `client_email` in the key file of the service account. Empty: the login that the computer has at Google Cloud |
 | `FileStorage:GoogleCloudStorage:PrivateKey` | with `ClientEmail`, secret | `private_key` in the same file, with its `\n` |
 | `FileStorage:GoogleCloudStorage:ProjectId` | no | `project_id` in the same file |
-| `FileStorage:GoogleCloudStorage:Folder` | no | |
+| `FileStorage:GoogleCloudStorage:RootPath` | no | |
 
 The key file comes from Google Cloud console > IAM & Admin > Service Accounts > the account > Keys > Add key > Create new key > JSON.
 
@@ -144,11 +144,11 @@ consent of an administrator. This permission is for all sites of the organizatio
 | Setting | Required | Where to find it |
 |---|---|---|
 | `FileStorage:SharePoint:SiteUrl` | yes | The address of the site, for example `https://example.sharepoint.com/sites/letsshop` |
-| `FileStorage:SharePoint:DocumentLibrary` | yes | The name of the library as the site shows it, for example `Documents` |
+| `FileStorage:SharePoint:DocumentLibraryName` | yes | The name of the library as the site shows it, for example `Documents` |
 | `FileStorage:SharePoint:TenantId` | yes | App registrations > the app > Overview > Directory (tenant) ID |
 | `FileStorage:SharePoint:ClientId` | yes | On the same page: Application (client) ID |
 | `FileStorage:SharePoint:ClientSecret` | yes, secret | Certificates & secrets > New client secret, the column "Value". It ends on the day you choose there |
-| `FileStorage:SharePoint:Folder` | no | |
+| `FileStorage:SharePoint:RootPath` | no | |
 
 ## Check the pictures
 
@@ -157,8 +157,8 @@ consent of an administrator. This permission is for all sites of the organizatio
 3. Add a picture to a product, and look at the product in a private window.
 4. Look into the store. There are new files in it.
 
-When a required value is missing, the start stops and names it, for example `FileStorage:S3:Bucket`. When the store refuses LetsShop, the reason is in
-the log.
+When a required value is missing, the start stops and names it, for example `FileStorage:AmazonS3:BucketName`. When the store refuses LetsShop, the
+reason is in the log.
 
 ## What to save
 
@@ -216,10 +216,10 @@ Ask your mail provider for the values for **SMTP**, the language in which progra
 Then enter them, with the address that hears about orders, and restart LetsShop:
 
 ```
-EmailSettings__Host=smtp.example.com
-EmailSettings__User=letsshop@example.com
-EmailSettings__Password=...
-EmailSettings__SenderAddress=letsshop@example.com
+EmailSettings__SmtpHost=smtp.example.com
+EmailSettings__SmtpUser=letsshop@example.com
+EmailSettings__SmtpPassword=...
+EmailSettings__FromEmail=letsshop@example.com
 HttpSettings__PublicUrl=https://letsshop.example.com
 ShopSettings__SellerEmail=orders@example.com
 ```
@@ -229,13 +229,13 @@ it, except in the environment `Development`.
 
 | Setting | Type | Default | Description |
 |---|---|---|---|
-| `EmailSettings:Host` | text | empty | The mail server. Empty: no mails |
-| `EmailSettings:Port` | number | `587` | `465` is for servers that are encrypted from the start |
+| `EmailSettings:SmtpHost` | text | empty | The mail server. Empty: no mails |
+| `EmailSettings:SmtpPort` | number | `587` | `465` is for servers that are encrypted from the start |
 | `EmailSettings:Encryption` | choice | `Auto` | `Auto`, `StartTls`, `Tls` or `None`, see [Encryption of the mail](#encryption-of-the-mail) |
-| `EmailSettings:User` | text | empty | The login at the server. Empty for a server that needs none |
-| `EmailSettings:Password` | text | empty | Required with `User`. A secret |
-| `EmailSettings:SenderAddress` | text | empty | Required with `Host`. The address people see as the sender. Customers will answer to it, so somebody should read it |
-| `EmailSettings:SenderName` | text | `LetsShop` | The name next to it. Write the name of your shop |
+| `EmailSettings:SmtpUser` | text | empty | The login at the server. Empty for a server that needs none |
+| `EmailSettings:SmtpPassword` | text | empty | Required with `SmtpUser`. A secret |
+| `EmailSettings:FromEmail` | text | empty | Required with `SmtpHost`. The address people see as the sender. Customers will answer to it, so somebody should read it |
+| `EmailSettings:FromName` | text | `LetsShop` | The name next to it. Write the name of your shop |
 | `ShopSettings:SellerEmail` | text | empty | Who hears about paid orders and those that need attention. Also on the page Administration > Settings |
 
 All except the last apply after a restart.
@@ -252,7 +252,7 @@ All except the last apply after a restart.
 | What you see | Why, and what to do |
 |---|---|
 | The number of waiting mails grows, and the log says that the login was refused | Wrong user or password. Many providers need an app password |
-| The log says that the sender was refused | `SenderAddress` has to be an address that this login may use |
+| The log says that the sender was refused | `FromEmail` has to be an address that this login may use |
 | No answer from the server | The port is wrong, or a firewall is in between. Many hosting companies block port 25 |
 | Mails arrive in the spam folder | The domain of the sender does not say that this server may send for it. Ask whoever looks after the domain for the entries SPF, DKIM and DMARC |
 | Buyers get mails, and you get none | `ShopSettings:SellerEmail` is empty |
@@ -299,7 +299,7 @@ and names the store as `Degraded`.
 
 | Value | What it does |
 |---|---|
-| `Auto` | Port 465: encrypted from the start. Other ports: begins without and switches to encryption. Only when no `User` is set does it also send to a server that offers no encryption |
+| `Auto` | Port 465: encrypted from the start. Other ports: begins without and switches to encryption. Only when no `SmtpUser` is set does it also send to a server that offers no encryption |
 | `StartTls` | Begins without encryption and switches to it before anything is sent. No mail if the server does not offer it |
 | `Tls` | Encrypted from the start, usually on port 465 |
 | `None` | No encryption. The login and the mails can be read on the way. Only for a server in the same private network |

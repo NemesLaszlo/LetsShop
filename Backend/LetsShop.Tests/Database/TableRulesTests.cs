@@ -1,4 +1,5 @@
 using System.Data.Common;
+using LetsShop.Common.Settings;
 using LetsShop.Database;
 using LetsShop.Services.Baskets.Models;
 using LetsShop.Services.Catalog.Models.Products;
@@ -17,7 +18,7 @@ namespace LetsShop.Tests.Database;
 /// <summary>What the database itself refuses, whatever goes wrong in the code.</summary>
 [TestFixtureSource(typeof(TestEngines), nameof(TestEngines.All))]
 [Parallelizable(ParallelScope.Self)]
-public sealed class TableRulesTests(DbType type)
+public sealed class TableRulesTests(InternalDbType type)
 {
     private TestEngineDatabase _database = null!;
     private Product _product = null!;

@@ -20,14 +20,14 @@ public class FileStoreTests
         using var data = new TempFolder();
         await using var app = new TestApp(data.Path);
         await FileStoreRules.CheckAsync(app.Services.GetRequiredService<IFileStore>());
-        Assert.That(Directory.GetFiles(data.PathOf("files"), "*", SearchOption.AllDirectories), Is.Empty);
+        Assert.That(Directory.GetFiles(data.PathOf("FileStorage"), "*", SearchOption.AllDirectories), Is.Empty);
     }
 
     [Test]
     public async Task A_folder_of_its_own_is_used()
     {
         using var data = new TempFolder();
-        await using var app = new TestApp(data.Path, ("FileStorage:Physical:Folder", "elsewhere"));
+        await using var app = new TestApp(data.Path, ("FileStorage:Physical:RootPath", data.PathOf("elsewhere")));
         var key = await app.Services.GetRequiredService<IFileStore>().SaveAsync("pictures", new MemoryStream([1]), CancellationToken.None);
         Assert.That(File.Exists(data.PathOf($"elsewhere/{key}")));
     }
@@ -39,7 +39,7 @@ public class FileStoreTests
         await using var app = new TestApp(data.Path);
         Assert.That(() => app.Services.GetRequiredService<IFileStore>().SaveAsync("pictures", new BrokenStream(), CancellationToken.None),
             Throws.TypeOf<IOException>().With.Message.EqualTo("The connection broke."));
-        Assert.That(Directory.GetFiles(data.PathOf("files"), "*", SearchOption.AllDirectories), Is.Empty);
+        Assert.That(Directory.GetFiles(data.PathOf("FileStorage"), "*", SearchOption.AllDirectories), Is.Empty);
     }
 
     [Test]
@@ -49,19 +49,19 @@ public class FileStoreTests
         await using var app = new TestApp(data.Path);
         var (files, none) = (app.Services.GetRequiredService<IFileStore>(), CancellationToken.None);
         var key = await files.SaveAsync("pictures", new MemoryStream([1]), none);
-        Directory.Move(data.PathOf("files"), data.PathOf("away"));
+        Directory.Move(data.PathOf("FileStorage"), data.PathOf("away"));
         foreach (var call in new Func<Task>[]
         {
             () => files.SaveAsync("pictures", new MemoryStream([1]), none), () => files.OpenAsync(key, none), () => files.DeleteAsync(key, none),
             () => files.DeleteFolderAsync("pictures", none)
         })
             Assert.That(call, Throws.InstanceOf<AppException<ErrorCode>>().With.Property("Error").EqualTo(ErrorCode.FileStoreUnavailable));
-        Assert.That(Directory.Exists(data.PathOf("files")), Is.False);
+        Assert.That(Directory.Exists(data.PathOf("FileStorage")), Is.False);
     }
 
-    [TestCase("../letsshop.db")]
-    [TestCase("pictures/../../letsshop.db")]
-    [TestCase("pictures/%2e%2e/%2e%2e/letsshop.db")]
+    [TestCase("../database.db")]
+    [TestCase("pictures/../../database.db")]
+    [TestCase("pictures/%2e%2e/%2e%2e/database.db")]
     public async Task A_key_cannot_leave_the_folder(string key)
     {
         await using var app = new TestApp();

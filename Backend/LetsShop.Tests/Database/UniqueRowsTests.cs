@@ -1,5 +1,5 @@
 using LetsShop.Common.Services.Saving;
-using LetsShop.Database;
+using LetsShop.Common.Settings;
 using LetsShop.Tests.Harness;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,7 +7,7 @@ namespace LetsShop.Tests.Database;
 
 [TestFixtureSource(typeof(TestEngines), nameof(TestEngines.All))]
 [Parallelizable(ParallelScope.Self)]
-public sealed class UniqueRowsTests(DbType type)
+public sealed class UniqueRowsTests(InternalDbType type)
 {
     private TestEngineDatabase _database = null!;
 

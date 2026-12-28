@@ -1,6 +1,6 @@
 using CommonLibraries;
 using LetsShop.Common.Services.Payments;
-using LetsShop.Database;
+using LetsShop.Common.Settings;
 using LetsShop.Services.Orders.Models.Orders;
 using LetsShop.Services.Orders.Models.Orders.DTOs;
 using LetsShop.Services.Orders.Models.Refunds;
@@ -12,7 +12,7 @@ namespace LetsShop.Tests.Orders;
 /// <summary>What customers see of their orders, and that nobody else sees it.</summary>
 [TestFixtureSource(typeof(TestEngines), nameof(TestEngines.All))]
 [Parallelizable(ParallelScope.Self)]
-public sealed class CustomerOrderTests(DbType type)
+public sealed class CustomerOrderTests(InternalDbType type)
 {
     private OrderShop _shop = null!;
 

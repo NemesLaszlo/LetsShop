@@ -1,4 +1,4 @@
-namespace LetsShop.Services.App.Models.DTOs;
+namespace LetsShop.Models.DTOs;
 
 /// <summary>Null where the shop has no such page.</summary>
 public class ShopLinksDTO

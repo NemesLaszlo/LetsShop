@@ -1,4 +1,4 @@
-using LetsShop.Database;
+using LetsShop.Common.Settings;
 using LetsShop.Services.Orders.Models.Addresses.DTOs;
 using LetsShop.Tests.Harness;
 
@@ -6,7 +6,7 @@ namespace LetsShop.Tests.Orders;
 
 [TestFixtureSource(typeof(TestEngines), nameof(TestEngines.All))]
 [Parallelizable(ParallelScope.Self)]
-public sealed class AddressTests(DbType type)
+public sealed class AddressTests(InternalDbType type)
 {
     private const string Path = "/api/addresses";
 

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using LetsShop.Common.Settings;
 using LetsShop.Database;
 using LetsShop.Services.Orders.Models.Counters;
 using LetsShop.Tests.Harness;
@@ -11,7 +12,7 @@ namespace LetsShop.Tests.Orders;
 
 [TestFixtureSource(typeof(TestEngines), nameof(TestEngines.All))]
 [Parallelizable(ParallelScope.Self)]
-public sealed class OrderPreparationTests(DbType type)
+public sealed class OrderPreparationTests(InternalDbType type)
 {
     [Test]
     public async Task Servers_that_start_together_make_the_counters_once()
@@ -55,7 +56,7 @@ public sealed class OrderPreparationTests(DbType type)
             await db.SaveChangesAsync();
         }
         Assert.That(() => startAsync("eur"), Throws.Exception);
-        Assert.That(log, Has.One.EqualTo("The application cannot start (orders): ShopSettings:Currency is \"eur\", but the shop has orders in \"usd\", "
+        Assert.That(log, Has.One.EqualTo("The application cannot start: ShopSettings:Currency is \"eur\", but the shop has orders in \"usd\", "
             + "and its prices are numbers without a currency. Set it back to \"usd\"."));
         Assert.That(() => startAsync("usd"), Throws.Nothing);
 

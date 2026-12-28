@@ -2,9 +2,9 @@ using CommonLibraries.AspNetCore.Cors.Settings;
 using CommonLibraries.AspNetCore.SecurityHeaders;
 using CommonLibraries.Core.Helpers;
 using LetsShop.Common;
-using LetsShop.Common.Settings;
+using LetsShop.Services.Payments.Settings;
 
-namespace LetsShop;
+namespace LetsShop.Startup;
 
 /// <summary>Finds settings that contradict each other or have the wrong form, before anything uses them.</summary>
 internal static class SettingsCheck
@@ -16,8 +16,13 @@ internal static class SettingsCheck
         Redis
     }
 
-    // The one in which Docker shows the shop with invented products.
-    private const string DemoEnvironment = "Demo";
+    /// <summary>Ends the start when a setting is wrong. The services would take a default for it, or fail without naming it.</summary>
+    public static void ThrowIfWrong(IConfiguration configuration, IHostEnvironment environment)
+    {
+        var problems = FindProblems(configuration, environment.EnvironmentName);
+        if (problems.Count > 0)
+            throw new SettingsException(problems);
+    }
 
     /// <param name="configuration">The settings.</param>
     /// <param name="environment">The name of the environment, such as <c>Production</c>.</param>
@@ -25,19 +30,20 @@ internal static class SettingsCheck
     public static IReadOnlyList<string> FindProblems(IConfiguration configuration, string environment) =>
     [
         .. checkHttp(configuration),
-        .. Database.Startup.CheckDatabaseSettings(configuration),
+        .. Database.StartupExtensions.CheckDatabaseSettings(configuration),
         .. checkCache(configuration),
-        .. Services.FileStorage.Startup.CheckFileStorageSettings(configuration),
-        .. Services.Email.Startup.CheckEmailSettings(configuration, environment),
-        .. Common.Startup.CheckShopSettings(configuration),
-        .. Services.Payments.Startup.CheckPaymentSettings(configuration),
-        .. checkDemo(configuration, environment)
+        .. Services.FileStorage.StartupExtensions.CheckFileStorageSettings(configuration),
+        .. Services.Email.StartupExtensions.CheckEmailSettings(configuration, environment),
+        .. Common.StartupExtensions.CheckFeatureSettings(configuration, environment),
+        .. StripeSettingsCheck.FindProblems(configuration)
     ];
 
     private static List<string> checkHttp(IConfiguration configuration)
     {
         var problems = new List<string>();
         configuration.ReadSection<SecurityHeadersSettings>("SecurityHeaders", problems);
+        configuration.ReadSection<SwaggerSettings>("Swagger", problems);
+        problems.AddRange(checkSwitch(configuration, "UseDetailedExceptions"));
         var settings = configuration.ReadSection<HttpSettings>("HttpSettings", problems);
         foreach (var url in settings.Urls)
             // "+" and "*" stand for all addresses of the computer, and are no host names.
@@ -47,6 +53,22 @@ internal static class SettingsCheck
         if (!string.IsNullOrWhiteSpace(settings.PublicUrl) && !isPublicUrl(settings.PublicUrl))
             problems.Add($"HttpSettings:PublicUrl is \"{settings.PublicUrl}\", but it has to be an address such as https://letsshop.example.com.");
         return problems;
+    }
+
+    // Paths are added to it, so nothing may stand behind its own path.
+    private static bool isPublicUrl(string text)
+    {
+        if (!Uri.TryCreate(text, UriKind.Absolute, out var url))
+            return false;
+        var isHttp = url.Scheme == Uri.UriSchemeHttp || url.Scheme == Uri.UriSchemeHttps;
+        return isHttp && url.Query.Length == 0 && url.Fragment.Length == 0 && url.UserInfo.Length == 0;
+    }
+
+    private static IEnumerable<string> checkSwitch(IConfiguration configuration, string path)
+    {
+        var text = configuration[path];
+        if (!string.IsNullOrEmpty(text) && !bool.TryParse(text, out _))
+            yield return $"{path} has to be true or false.";
     }
 
     private static List<string> checkCache(IConfiguration configuration)
@@ -61,26 +83,6 @@ internal static class SettingsCheck
             problems.Add($"{size} has to be a size with its unit, such as 500kb, 50mb or 1gb.");
         return problems;
     }
-
-    // In a real shop, simulated payments would give the goods away, and the password of the demo customer is public.
-    private static List<string> checkDemo(IConfiguration configuration, string environment)
-    {
-        var problems = new List<string>();
-        var demoData = configuration.ReadSection<DemoDataSettings>(DemoDataSettings.Section, problems).Enabled;
-        // The check of the shop has already named a wrong form.
-        var demoPayment = configuration.ReadSection<ShopSettings>(ShopSettings.Section, []).DemoPayment;
-        if (new[] { Environments.Development, DemoEnvironment }.Contains(environment, StringComparer.OrdinalIgnoreCase))
-            return problems;
-        var inUse = new[] { ("ShopSettings:DemoPayment", demoPayment), ("DemoData:Enabled", demoData) };
-        foreach (var (setting, _) in inUse.Where(s => s.Item2))
-            problems.Add($"{setting} is true, but the environment is \"{environment}\", and it is only for Development and Demo.");
-        return problems;
-    }
-
-    // Paths are added to it, so nothing may stand behind its own path.
-    private static bool isPublicUrl(string text) =>
-        Uri.TryCreate(text, UriKind.Absolute, out var url) && (url.Scheme == Uri.UriSchemeHttp || url.Scheme == Uri.UriSchemeHttps)
-        && url.Query.Length == 0 && url.Fragment.Length == 0 && url.UserInfo.Length == 0;
 
     private static bool isSize(string text)
     {
@@ -103,5 +105,10 @@ internal static class SettingsCheck
         public string PublicUrl { get; set; } = "";
 
         public CorsHeaders Cors { get; set; } = new();
+    }
+
+    private sealed class SwaggerSettings
+    {
+        public bool Enabled { get; set; }
     }
 }

@@ -85,7 +85,7 @@ The pictures are not in the database. They stay where they are, see [Move to ano
 
 ### Another database than that of the settings
 
-`list`, `migrate`, `clear` and `populate` take `--db-type` (`Sqlite`, `Postgres`, `SqlServer`, `MySql`), `--db-connection-string` and `--db-schema`.
+`list`, `migrate`, `clear` and `populate` take `--db-type` (`Sqlite`, `MsSql`, `Postgres`, `MySql`), `--db-connection-string` and `--db-schema`.
 `copy` has them twice, as `--from-db-type` and `--to-db-type` and so on. What you leave out comes from the settings.
 
 ### SQL for somebody else

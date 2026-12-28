@@ -1,6 +1,6 @@
 using LetsShop.Common.Services.Payments;
 
-namespace LetsShop.Services.App.Models.DTOs;
+namespace LetsShop.Models.DTOs;
 
 public class PaymentInfoDTO
 {

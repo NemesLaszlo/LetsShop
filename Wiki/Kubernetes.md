@@ -189,7 +189,7 @@ the chart, and all others go under `settings`, with the names of [`appsettings.j
 ```yaml
 mail:
   host: smtp.example.com
-  senderAddress: no-reply@example.com
+  fromEmail: no-reply@example.com
 settings:
   Serilog:
     MinimumLevel:
@@ -202,8 +202,8 @@ settings:
 1. Write them into a file `secrets.env`, one in each line:
 
    ```
-   EmailSettings__User=letsshop
-   EmailSettings__Password=...
+   EmailSettings__SmtpUser=letsshop
+   EmailSettings__SmtpPassword=...
    ```
 
 2. Make the Secret, and delete the file:
@@ -253,7 +253,7 @@ cluster can make a copy of a volume by itself, called a snapshot, use that for t
          command: ["sleep", "infinity"]
          volumeMounts:
            - name: data
-             mountPath: /data
+             mountPath: /app/data
      volumes:
        - name: data
          persistentVolumeClaim:
@@ -273,7 +273,7 @@ cluster can make a copy of a volume by itself, called a snapshot, use that for t
    the file:
 
    ```bash
-   kubectl exec letsshop-work --namespace letsshop -- sh -c 'cd /data && tar -czf - letsshop.db* files' > letsshop-data.tar.gz
+   kubectl exec letsshop-work --namespace letsshop -- sh -c 'cd /app/data && tar -czf - database.db* FileStorage' > letsshop-data.tar.gz
    ```
 
    The move is on [Command line](Command-Line.md#move-to-another-database).
@@ -337,7 +337,7 @@ Some of the lines behind `The chart refuses these values:`
 | `ingress.enabled is true, but publicUrl is empty` | LetsShop has to know its address |
 | `ingress.enabled is true, but trustedProxies is empty` | all visitors would look like one, and wrong passwords of one would lock out the others |
 | `mail.host is set, but publicUrl is empty` | the links in the mails begin with it |
-| `DatabaseSettings__ConnectionString is a secret` | it belongs into a Secret |
+| `ConnectionStrings__InternalDb is a secret` | it belongs into a Secret |
 | `the values have StripeSettings__SecretKey, but not` | payments need all three values, best through `stripe.secretName` |
 
 ## In detail
@@ -349,7 +349,7 @@ Some of the lines behind `The chart refuses these values:`
 | Deployment | `letsshop` | the servers, one as shipped |
 | Service | `letsshop` | the address inside the cluster, port 80 |
 | ConfigMap | `letsshop` | the settings that are no secret |
-| PersistentVolumeClaim | `letsshop-data` | the volume with the database, the pictures and the log files |
+| PersistentVolumeClaim | `letsshop-data` | the volume with the database and the pictures |
 | Ingress | `letsshop` | the way in, only with `ingress.enabled` |
 
 They are called like the installation, the first `letsshop` in `helm install`.
@@ -359,7 +359,7 @@ They are called like the installation, the first `letsshop` in `helm install`.
 | Value | Default | Description |
 |---|---|---|
 | `replicas` | `1` | the number of servers |
-| `database.type` | `Sqlite` | `Sqlite`, `Postgres`, `SqlServer` or `MySql`. The last three need `DatabaseSettings__ConnectionString` in a Secret |
+| `database.type` | `Sqlite` | `Sqlite`, `MsSql`, `Postgres` or `MySql`. The last three need `ConnectionStrings__InternalDb` in a Secret |
 | `cache.type` | `InMemory` | `InMemory` or `Redis` |
 | `files.type` | `Physical` | where the pictures are. `Physical` is the volume |
 | `data.size` | `10Gi` | the size of the volume. It can grow later if the storage allows it, and never shrink |
@@ -377,8 +377,9 @@ They need a database server, Redis and a file store that all of them reach, see
 [One server and several](Architecture.md#one-server-and-several). The chart refuses values that do not fit together. The ingress controller needs
 nothing special, because each server can answer every request.
 
-Each server writes log files of its own and shows only those. With `logs.existingClaim`, the page Administration > Log files has those of all servers.
-The claim has to be able to do `ReadWriteMany`, and the user with the number 1654 has to be able to write there.
+Each server writes log files of its own and shows only those, and they are gone with its pod. With `logs.existingClaim` they stay, and the page
+Administration > Log files has those of all servers. The claim has to be able to do `ReadWriteMany`, and the user with the number 1654 has to be able
+to write there. The files have the names of the pods. Delete those of pods that are gone from time to time.
 
 ### What happens at a change
 

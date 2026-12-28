@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace LetsShop.Services.DemoData;
 
-public static class Startup
+public static class StartupExtensions
 {
     /// <summary>Registers what fills a shop with invented products, a customer and orders.</summary>
     /// <typeparam name="TDb">The context of the application.</typeparam>

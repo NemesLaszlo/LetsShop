@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using LetsShop.Common.Services.Maintenance;
-using LetsShop.Database;
+using LetsShop.Common.Settings;
 using LetsShop.Services.Baskets.Models;
 using LetsShop.Services.Baskets.Models.DTOs;
 using LetsShop.Services.Baskets.Services;
@@ -23,7 +23,7 @@ public sealed class BasketTests
     private TestApp _one = null!;
     private TestApp _two = null!;
 
-    public BasketTests(DbType type) => _shop = new(type) { AddServices = services => services.AddSingleton<TimeProvider>(_clock) };
+    public BasketTests(InternalDbType type) => _shop = new(type) { AddServices = services => services.AddSingleton<TimeProvider>(_clock) };
 
     [OneTimeSetUp]
     public void Start() => (_one, _two) = (_shop.StartServer(), _shop.StartServer());

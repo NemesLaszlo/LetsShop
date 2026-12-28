@@ -1,6 +1,6 @@
 using LetsShop.Common.Authorization;
 using LetsShop.Common.Services.Audit;
-using LetsShop.Database;
+using LetsShop.Common.Settings;
 using LetsShop.Services.Orders.Models.DeliveryMethods.DTOs;
 using LetsShop.Tests.Harness;
 
@@ -8,7 +8,7 @@ namespace LetsShop.Tests.Orders;
 
 [TestFixtureSource(typeof(TestEngines), nameof(TestEngines.All))]
 [Parallelizable(ParallelScope.Self)]
-public sealed class DeliveryMethodTests(DbType type)
+public sealed class DeliveryMethodTests(InternalDbType type)
 {
     private const string AdminPath = "/api/admin/delivery-methods";
 
