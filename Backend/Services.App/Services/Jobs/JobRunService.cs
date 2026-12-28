@@ -1,4 +1,5 @@
 using CommonLibraries.AspNetCore.HostedJobs;
+using LetsShop.Common.Services.Saving;
 using LetsShop.Services.App.Models.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,18 +44,7 @@ internal sealed class JobRunService(IServiceScopeFactory scopes, TimeProvider ti
         if (await existsAsync())
             return false;
         db.JobRuns.Add(new JobRun { Job = job, LastClaim = now });
-        try
-        {
-            await db.SaveChangesAsync(cancelToken);
-            return true;
-        }
-        catch (DbUpdateException)
-        {
-            // Another server was faster? Each engine reports a double key in its own way, so look for its row instead.
-            if (!await existsAsync())
-                throw;
-            return false;
-        }
+        return await db.TrySaveAsync(existsAsync, cancelToken);
 
         Task<bool> existsAsync() => db.JobRuns.AnyAsync(r => r.Job == job, cancelToken);
     }

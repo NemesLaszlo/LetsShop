@@ -4,6 +4,7 @@ using System.Linq.Expressions;
 using CommonLibraries;
 using LetsShop.Common;
 using LetsShop.Common.Services.Audit;
+using LetsShop.Common.Services.Saving;
 using LetsShop.Services.Catalog.Models.Names;
 using LetsShop.Services.Catalog.Models.Names.DTOs;
 using LetsShop.Services.Catalog.Services.Caching;
@@ -100,20 +101,15 @@ internal abstract class CatalogNameService<T>(ICatalogDbContext db, IShopAuditSe
 
     private async Task saveAsync(T row, CancellationToken cancelToken)
     {
+        var (id, key) = (row.Id, row.NameKey);
         try
         {
-            await db.SaveChangesAsync(cancelToken);
+            if (!await db.TrySaveAsync(() => Rows.AnyAsync(r => r.NameKey == key && r.Id != id, cancelToken), cancelToken))
+                throw Errors.NameTaken();
         }
         catch (DbUpdateConcurrencyException)
         {
             throw NotFound(); // somebody deleted it meanwhile
-        }
-        catch (DbUpdateException)
-        {
-            var (id, key) = (row.Id, row.NameKey);
-            if (await Rows.AnyAsync(r => r.NameKey == key && r.Id != id, cancelToken))
-                throw Errors.NameTaken();
-            throw;
         }
         await cache.ClearAsync();
     }

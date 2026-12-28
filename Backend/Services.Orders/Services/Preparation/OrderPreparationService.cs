@@ -1,3 +1,4 @@
+using LetsShop.Common.Services.Saving;
 using LetsShop.Common.Settings;
 using LetsShop.Services.Orders.Models.Counters;
 using Microsoft.EntityFrameworkCore;
@@ -39,17 +40,9 @@ internal sealed class OrderPreparationService(IOrdersDbContext db, IOptionsMonit
             return;
         var counter = new Counter { Name = name, Value = await findValue() };
         db.Counters.Add(counter);
-        try
-        {
-            await db.SaveChangesAsync();
-        }
-        catch (DbUpdateException)
-        {
-            // Another server that starts at the same moment was faster?
-            if (!await existsAsync())
-                throw;
+        // Another server that starts at the same moment may be faster.
+        if (!await db.TrySaveAsync(existsAsync, CancellationToken.None))
             db.Counters.Remove(counter); // it was never saved, so this only forgets it
-        }
 
         Task<bool> existsAsync() => db.Counters.AnyAsync(c => c.Name == name);
     }
