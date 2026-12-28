@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace LetsShop.Services.Catalog.Models.Names;
 
 /// <summary>What kind of product it is, such as gloves.</summary>
-public class ProductType : DbModel<ProductType>
+public class ProductType : DbModel<ProductType>, ICatalogName
 {
     public const int NameLength = 100;
 

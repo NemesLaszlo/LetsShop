@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using LetsShop.Common.Validation;
 
 namespace LetsShop.Services.Catalog.Models.Products.DTOs;
 
@@ -12,6 +13,6 @@ public class ChangeStockDTO
     public required int Change { get; init; }
 
     /// <summary>Why, for the audit.</summary>
-    [StringLength(200)]
+    [StringLength(200), PlainText]
     public string? Note { get; init; }
 }

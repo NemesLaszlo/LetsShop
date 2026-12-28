@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using LetsShop.Database;
 using LetsShop.Services.FileStorage.Services;
+using LetsShop.Tests.Catalog;
 using LetsShop.Tests.Harness;
 using LetsShop.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -65,12 +66,32 @@ public class LiveTests
     }
 
     [Test]
+    public async Task Pictures_go_to_MinIO()
+    {
+        await using var app = new TestApp(LiveServers.Minio(_name.Replace('_', '-'))) { AddServices = TestLogin.Add };
+        await PictureRules.CheckAsync(app);
+    }
+
+    [Test]
+    public async Task With_Redis_a_change_shows_on_all_servers_at_once()
+    {
+        await using var shop = new TestShop(DbType.Sqlite, [.. LiveServers.Redis, ("CacheSettings:RedisCacheSettings:InstanceName", $"{_name}:")]);
+        var (one, two) = (new TestCatalog(shop.StartServer()), new TestCatalog(shop.StartServer()));
+        await one.AddBrandAsync("First");
+        Assert.That(await two.Visitor.GetStringAsync("/api/brands"), Does.Contain("First").And.Not.Contain("Second"));
+        await one.AddBrandAsync("Second");
+        Assert.That(await two.Visitor.GetStringAsync("/api/brands"), Does.Contain("Second"));
+    }
+
+    [Test]
     public async Task A_store_that_refuses_the_key_is_degraded()
     {
         await using var app = new TestApp(LiveServers.Minio("any", secretKey: "wrong"));
         var ready = await app.CreateClient().GetAsync("/health/ready");
         Assert.That(ready.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(await ready.Content.ReadAsStringAsync(), Does.Contain("\"files\":\"Degraded\""));
+        Assert.That(() => app.Services.GetRequiredService<IFileStore>().OpenAsync("pictures/any", CancellationToken.None),
+            Throws.InstanceOf<CommonLibraries.AppException>().With.Property("StatusCode").EqualTo(503));
     }
 
     [Test]

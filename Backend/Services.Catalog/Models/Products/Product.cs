@@ -11,6 +11,9 @@ public class Product : DbModel<Product>
     public const int NameLength = 100;
     public const int DescriptionLength = 4000;
 
+    /// <summary>With this stock or less, customers learn how many are left, and administrators that there are few.</summary>
+    public const int LowStock = 5;
+
     public Guid Id { get; init; } = Guid.CreateVersion7();
 
     public required string Name { get; set; }

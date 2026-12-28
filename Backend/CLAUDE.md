@@ -82,13 +82,24 @@ name of a class or a library that its project uses: inside the namespace, `Strip
   A new code goes to the end of `ErrorCode`.
 - **Unique rows:** insert, and look for the other row when `SaveChangesAsync` throws `DbUpdateException`. Each engine reports it differently.
   A refused insert is not logged as an error (`AppDbFactory`).
+- **Text from people:** `[PlainText]` next to the length refuses characters such as the one with the number 0, which PostgreSQL does not store.
+- **Texts that the database orders or searches:** a column of its own in lower case with `UseCollation(ExactCollation)`, as `Product.SearchName` in
+  `AppDb`. With the usual collations, each engine has its own order, and some of them find "cafe" in "Café".
 - **Changes that two servers can make at once:** `ExecuteUpdateAsync` with the old state in the condition, then check the number of rows.
+  A rule about several rows, such as eight pictures for a product, first changes the row they belong to: others then wait until the commit.
+- **What every visitor sees** comes through `ICatalogCacheService.GetAsync` and is at most 60 seconds old. Whoever changes the catalog calls `ClearAsync`
+  after the commit. Pages of administrators, baskets and the checkout read the database. The shop also works while the cache is away.
+- **What administrators change** gets a line with `IShopAuditService.Add`, before the last `SaveChangesAsync` of the transaction. A request that changes
+  nothing writes none.
 - **Scheduled jobs:** an `IHostedJob` of CommonLibraries runs on every server. Its `Run` calls `IJobRunService.RunOnceAsync`, which lets one server
   work in each interval. Only a job whose rows have a claim of their own, such as the mails, does without. The first claim makes the row of the job. A run whose server dies is not repeated, so a job looks for everything that is left, not for "since the last run".
 - **Old rows:** register an `ICleanUpService`. The job `CleanUp` calls all of them four times a day.
 - **Files:** `IFileStore.SaveAsync` returns the key for the database. A stored file never changes. Files that go together, such as the sizes of
   a picture, get a folder of their own and names from the caller; `DeleteFolderAsync` deletes them all, also when it is repeated. Controllers check who may see it and then
   `return await this.SendFileAsync(files, key, contentType, cancelToken)`. The content type is found out by us, never taken from the uploader.
+  When the store does not answer, `IFileStore` throws the error 503 `FileStoreUnavailable`.
+- **Pictures** go through `IPictureProcessor` before they are stored. It paints them anew, so nothing hidden in a file reaches the store. They are for
+  everybody and never change, so `SendPublicFileAsync` lets browsers keep them for a year.
 - **Settings of the shop:** take `IOptionsMonitor<ShopSettings>` and read `CurrentValue` each time, never once at the start: administrators
   will be able to change some of them while the shop runs. The file itself is read only at the start. The rules for a value are attributes on its property.
 - **Trying again:** `Retries.WaitAfter(failed)` has the waits for everything that another server refused.
@@ -162,6 +173,8 @@ Without the variable, the same test fails when the file is old.
 ## Tests
 
 - `Infrastructure/TestApp` is one server in the process of the test, on SQLite. Most tests need no more.
+- `Harness/ApiCalls` sends requests: `client.CallAsync<T>(method, path, body)` for one that has to succeed, and `client.TryAsync(...)`, which returns
+  `200` or `409 NameTaken`.
 - `Harness/TestShop` is a shop on any engine with as many servers as a test starts, for what two of them do at once.
   `[TestFixtureSource(typeof(TestEngines), nameof(TestEngines.All))]` runs a class on all four engines.
 - `TestLogin.SignIn(client, accountId, Permission.OrderAdmin)` signs somebody in.

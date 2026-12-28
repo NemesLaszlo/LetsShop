@@ -92,7 +92,7 @@ internal static class ApiSetup
                 return writeErrorAsync(context, error);
             },
             // The mistake of a caller is no error of the application, and nobody should be able to fill the log with stack traces.
-            SuppressDiagnosticsCallback = failed => failed.Exception is BadHttpRequestException
+            SuppressDiagnosticsCallback = failed => failed.Exception is BadHttpRequestException or AppException
         });
         // An answer without a body, such as 401 or 404, gets the usual error. Only below the paths of the server: the rest are pages.
         app.UseWhen(context => serverPaths.Any(p => context.Request.Path.StartsWithSegments(p, StringComparison.OrdinalIgnoreCase)),
@@ -133,11 +133,15 @@ internal static class ApiSetup
     private static bool hasFrontend(WebApplication app) =>
         app.Environment.WebRootFileProvider.GetFileInfo($"{FrontendFolder}/index.html").Exists;
 
-    // Kestrel and MVC throw this one for a request that is too large or broken, and it knows its status.
-    private static AppException errorFor(Exception exception) => exception is BadHttpRequestException { StatusCode: < 500 } bad
-        ? Errors.InvalidInput(bad.StatusCode == StatusCodes.Status413PayloadTooLarge ? "The request is too large." : "The request is not valid.",
-            status: bad.StatusCode)
-        : Errors.Unexpected();
+    private static AppException errorFor(Exception exception) => exception switch
+    {
+        // From a filter that runs before the action. Those of an action have their answer already.
+        AppException error => error,
+        // Kestrel and MVC throw this one for a request that is too large or broken, and it knows its status.
+        BadHttpRequestException { StatusCode: < 500 } bad => Errors.InvalidInput(
+            bad.StatusCode == StatusCodes.Status413PayloadTooLarge ? "The request is too large." : "The request is not valid.", status: bad.StatusCode),
+        _ => Errors.Unexpected()
+    };
 
     private static AppException? errorFor(int statusCode) => statusCode switch
     {

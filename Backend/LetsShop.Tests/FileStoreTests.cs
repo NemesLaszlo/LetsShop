@@ -123,7 +123,7 @@ public class FileStoreTests
     public async Task A_store_that_closes_what_it_gets_does_not_close_the_stream_of_the_caller()
     {
         // As the library of Amazon does, for which there is no server in Live/.
-        var store = new FileStore(DispatchProxy.Create<ICloudFileStorageManager, ClosingStore>(), NullLogger<FileStore>.Instance);
+        var store = new FileStore(DispatchProxy.Create<ICloudFileStorageManager, ClosingStore>(), NullLogger<FileStore>.Instance, TimeProvider.System);
         using var stream = new MemoryStream([1]);
         await store.SaveAsync("pictures", stream, CancellationToken.None);
         Assert.That(stream.CanRead);
@@ -141,11 +141,17 @@ public class FileStoreTests
 
     private sealed class BrokenStream : MemoryStream
     {
-        public override async Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken)
+        private bool _begun;
+
+        public override int Read(Span<byte> buffer)
         {
-            await destination.WriteAsync(new byte[10], cancellationToken);
-            throw new IOException("The connection broke.");
+            if (_begun)
+                throw new IOException("The connection broke.");
+            _begun = true;
+            return buffer.Length;
         }
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) => new(Read(buffer.Span));
     }
 }
 

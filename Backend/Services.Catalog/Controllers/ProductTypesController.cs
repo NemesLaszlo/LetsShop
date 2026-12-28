@@ -1,5 +1,5 @@
-using LetsShop.Common;
 using LetsShop.Services.Catalog.Models.Names.DTOs;
+using LetsShop.Services.Catalog.Services.Names;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,9 +9,9 @@ namespace LetsShop.Services.Catalog.Controllers;
 [ApiController]
 [Route("api/product-types")]
 [AllowAnonymous]
-public class ProductTypesController : ControllerBase
+public class ProductTypesController(IProductTypeService types) : ControllerBase
 {
     /// <summary>All types by name.</summary>
     [HttpGet]
-    public Task<IReadOnlyList<CatalogNameDTO>> List(CancellationToken cancelToken) => throw Errors.NotBuiltYet();
+    public Task<IReadOnlyList<CatalogNameDTO>> List(CancellationToken cancelToken) => types.ListForShopAsync(cancelToken);
 }

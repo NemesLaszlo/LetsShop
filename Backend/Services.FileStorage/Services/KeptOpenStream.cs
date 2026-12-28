@@ -17,18 +17,39 @@ internal sealed class KeptOpenStream(Stream content) : Stream
         set => content.Position = value;
     }
 
-    public override int Read(byte[] buffer, int offset, int count) => content.Read(buffer, offset, count);
+    /// <summary>Whether this stream had an error, for example because a connection broke. All other errors of an upload are those of the store.</summary>
+    public bool HasFailed { get; private set; }
 
-    public override int Read(Span<byte> buffer) => content.Read(buffer);
+    public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+    public override int Read(Span<byte> buffer)
+    {
+        try
+        {
+            return content.Read(buffer);
+        }
+        catch (Exception)
+        {
+            HasFailed = true;
+            throw;
+        }
+    }
 
     public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
-        content.ReadAsync(buffer, offset, count, cancellationToken);
+        ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
 
-    public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
-        content.ReadAsync(buffer, cancellationToken);
-
-    public override Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken) =>
-        content.CopyToAsync(destination, bufferSize, cancellationToken);
+    public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await content.ReadAsync(buffer, cancellationToken);
+        }
+        catch (Exception)
+        {
+            HasFailed = true;
+            throw;
+        }
+    }
 
     public override long Seek(long offset, SeekOrigin origin) => content.Seek(offset, origin);
 

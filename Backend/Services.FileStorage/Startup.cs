@@ -21,8 +21,8 @@ public static class Startup
         services.AddSingleton<IFileStore>(s =>
         {
             var files = FileStoreFactory.Create(type, settings, folder);
-            var log = s.GetRequiredService<ILogger<FileStore>>();
-            return type == FileStoreType.Physical ? new FolderFileStore(files, folder, log) : new FileStore(files, log);
+            var (log, time) = (s.GetRequiredService<ILogger<FileStore>>(), s.GetRequiredService<TimeProvider>());
+            return type == FileStoreType.Physical ? new FolderFileStore(files, folder, log, time) : new FileStore(files, log, time);
         });
         services.AddHealthChecks().AddOptionalReadyCheck<FileStoreHealthCheck>("files");
         if (type == FileStoreType.Physical)

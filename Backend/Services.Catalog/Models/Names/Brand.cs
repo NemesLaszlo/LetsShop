@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace LetsShop.Services.Catalog.Models.Names;
 
 /// <summary>Who makes a product.</summary>
-public class Brand : DbModel<Brand>
+public class Brand : DbModel<Brand>, ICatalogName
 {
     public const int NameLength = 100;
 

@@ -1,10 +1,12 @@
+using LetsShop.Common;
 using LetsShop.Services.FileStorage.Models;
 
 namespace LetsShop.Services.FileStorage.Services;
 
 /// <summary>
 /// Keeps files outside the database, in the store that the settings choose. It knows nothing about people: whoever calls it has
-/// checked who may see or change the file.
+/// checked who may see or change the file. When the store does not answer, every method but <see cref="CheckAsync"/> throws the error
+/// <see cref="ErrorCode.FileStoreUnavailable"/>, which a controller can let through.
 /// </summary>
 public interface IFileStore
 {

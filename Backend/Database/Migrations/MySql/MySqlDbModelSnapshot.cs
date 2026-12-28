@@ -170,7 +170,8 @@ namespace LetsShop.Database.Migrations.MySql
                     b.Property<string>("SearchName")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                        .HasColumnType("varchar(100)")
+                        .UseCollation("utf8mb4_bin");
 
                     b.Property<int>("Stock")
                         .HasColumnType("int");
