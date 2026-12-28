@@ -136,9 +136,12 @@ test('deletes the own account after the password', async ({ page }) => {
   await confirm.click();
   await expect(dialog.getByText('This password is wrong.')).toBeVisible();
   await dialog.getByLabel('Password', { exact: true }).fill('the right one');
-  await confirm.click();
-  // Escape does not close the question any more, so nobody stays behind on the page of an account that is gone.
-  await page.keyboard.press('Escape');
+  // Both in one task, as on a slow computer: Escape must not close the question while the account is deleted.
+  await confirm.evaluate((button: HTMLElement) => {
+    button.click();
+    const escape = { key: 'Escape', keyCode: 27, bubbles: true };
+    document.body.dispatchEvent(new KeyboardEvent('keydown', escape));
+  });
   await expect(page).toHaveURL('/');
   await expect(page.getByText('Your account was deleted')).toBeVisible();
   await page.goto('/account');

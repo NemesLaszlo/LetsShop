@@ -17,9 +17,15 @@ const fromServer = {
     'Use the abstract class of the area, which also has demo data and converts dates and pages.',
 };
 
+const noMatDialog = {
+  regex: '^@angular/material/dialog$',
+  importNames: ['MatDialog'],
+  message: 'Open it with Dialogs from shared/dialog/, which never loses the result.',
+};
+
 /** @returns {import('eslint').Linter.RulesRecord} */
 function noImport(...patterns) {
-  return { 'no-restricted-imports': ['error', { patterns }] };
+  return { 'no-restricted-imports': ['error', { patterns: [...patterns, noMatDialog] }] };
 }
 
 export default defineConfig([
@@ -64,6 +70,7 @@ export default defineConfig([
     files: ['src/app/{core,layout,shared}/**/*.ts'],
     rules: noImport(fromFeature, fromServer),
   },
+  { files: ['src/app/shared/dialog/dialogs.ts'], rules: { 'no-restricted-imports': 'off' } },
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
