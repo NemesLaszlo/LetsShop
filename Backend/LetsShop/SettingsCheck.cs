@@ -2,6 +2,7 @@ using CommonLibraries.AspNetCore.Cors.Settings;
 using CommonLibraries.AspNetCore.SecurityHeaders;
 using CommonLibraries.Core.Helpers;
 using LetsShop.Common;
+using LetsShop.Common.Settings;
 
 namespace LetsShop;
 
@@ -62,7 +63,7 @@ internal static class SettingsCheck
     private static List<string> checkDemo(IConfiguration configuration, string environment)
     {
         var problems = new List<string>();
-        var demoData = configuration.ReadSection<DemoDataSettings>("DemoData", problems).Enabled;
+        var demoData = configuration.ReadSection<DemoDataSettings>(DemoDataSettings.Section, problems).Enabled;
         // The check of the shop has already named a wrong form.
         var demoPayment = configuration.ReadSection<ShopSettings>(ShopSettings.Section, []).DemoPayment;
         if (new[] { Environments.Development, DemoEnvironment }.Contains(environment, StringComparer.OrdinalIgnoreCase))
@@ -84,12 +85,6 @@ internal static class SettingsCheck
         {
             return false;
         }
-    }
-
-    /// <summary>Refused where it does not belong, although nothing fills the shop with demo data yet.</summary>
-    private sealed class DemoDataSettings
-    {
-        public bool Enabled { get; set; }
     }
 
     /// <summary>The section that CommonLibraries reads.</summary>

@@ -2,6 +2,8 @@
 #   docker compose -f LetsShop.Tests/Live/compose.yaml up -d --wait
 #   LETSSHOP_LIVE_TESTS=1 dotnet test --filter TestCategory=Live -- RunConfiguration.TreatNoTestsAsError=true
 #   docker compose -f LetsShop.Tests/Live/compose.yaml down -v
+# On a computer with little memory, one engine at a time: "up -d --wait mysql", and
+#   --filter "TestCategory=MySql|Name~MySql"
 # The images have a digest, so a test fails because of a change here and not because of a new image. "docker pull" shows the digest of
 # a newer one.
 # The passwords protect nothing: the containers hold no data and listen on this computer only.
@@ -39,6 +41,10 @@ services:
       test: /opt/mssql-tools18/bin/sqlcmd -C -S 127.0.0.1 -U sa -P LetsShop_1 -Q "SELECT 1"
       interval: 2s
       retries: 60
+  stripe-mock:
+    image: stripe/stripe-mock:v0.208.0@sha256:ecaee43a151c7313ada1c02db1ef299da6b0d1cee8f0b9414a8ac1df980c5dbf
+    container_name: letsshop-test-stripe-mock
+    ports: ["127.0.0.1:32111:12111"]
   redis:
     image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     container_name: letsshop-test-redis

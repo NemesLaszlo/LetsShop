@@ -1,4 +1,17 @@
 using LetsShop.Common;
+using LetsShop.Common.Services.Payments;
+using LetsShop.Common.Settings;
+using LetsShop.Services.Orders;
+using LetsShop.Services.Payments.Jobs;
+using LetsShop.Services.Payments.Services.Demo;
+using LetsShop.Services.Payments.Services.Disputes;
+using LetsShop.Services.Payments.Services.Flow;
+using LetsShop.Services.Payments.Services.Gateway;
+using LetsShop.Services.Payments.Services.Mode;
+using LetsShop.Services.Payments.Services.Overview;
+using LetsShop.Services.Payments.Services.Refunds;
+using LetsShop.Services.Payments.Services.Webhook;
+using LetsShop.Services.Payments.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -14,10 +27,24 @@ public static class Startup
     private const string WebhookSecret = $"{Section}:{nameof(StripeSettings.WebhookSecret)}";
     private const string ApiUrl = $"{Section}:{nameof(StripeSettings.ApiUrl)}";
 
-    /// <summary>Registers <see cref="IPaymentModeService"/> with the section <c>StripeSettings</c>. Needs the section <c>ShopSettings</c>.</summary>
-    public static IServiceCollection AddPayments(this IServiceCollection services, IConfiguration configuration) =>
+    /// <summary>
+    /// Registers payments with the section <c>StripeSettings</c>: Stripe, the simulated payment, refunds, disputes and the overview. Needs
+    /// the section <c>ShopSettings</c> and the orders.
+    /// </summary>
+    /// <typeparam name="TDb">The context of the application.</typeparam>
+    public static IServiceCollection AddPayments<TDb>(this IServiceCollection services, IConfiguration configuration)
+        where TDb : IPaymentsDbContext, IOrdersDbContext =>
         services.AddSingleton(configuration.ReadSection<StripeSettings>(Section, []))
-            .AddSingleton<IPaymentModeService, PaymentModeService>();
+            .AddSingleton<IPaymentModeService, PaymentModeService>()
+            .AddScoped<IPaymentsDbContext>(s => s.GetRequiredService<TDb>())
+            .AddStripeGateway()
+            .AddPaymentFlow()
+            .AddDemoPayment()
+            .AddStripeWebhook()
+            .AddPaymentJobs()
+            .AddRefunds()
+            .AddDisputes()
+            .AddOverview();
 
     /// <summary>What is wrong with the settings, one sentence each. None of them shows a key.</summary>
     public static IEnumerable<string> CheckPaymentSettings(IConfiguration configuration)

@@ -134,8 +134,17 @@ public class StartTests
         var refused = await client.GetAsync("/api/test/forgotten");
         Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
         Assert.That(await refused.Content.ReadAsStringAsync(), Does.Contain("\"error\":\"LoginRequired\"").And.Not.Contain("a secret"));
-        client.DefaultRequestHeaders.Add(TestLogin.Header, "ada");
+        TestLogin.SignIn(client, Guid.NewGuid());
         Assert.That(await client.GetStringAsync("/api/test/forgotten"), Is.EqualTo("\"a secret\""));
+    }
+
+    [Test]
+    public async Task A_visitor_is_told_to_sign_in()
+    {
+        await using var app = new TestApp();
+        var refused = await app.CreateClient().GetAsync("/api/orders");
+        Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        Assert.That(await refused.Content.ReadAsStringAsync(), Does.Contain("\"error\":\"LoginRequired\""));
     }
 
     [Test]
@@ -143,7 +152,7 @@ public class StartTests
     {
         await using var app = new TestApp { AddServices = withLogin };
         var client = app.CreateClient();
-        client.DefaultRequestHeaders.Add(TestLogin.Header, "ada");
+        TestLogin.SignIn(client, Guid.NewGuid());
         var response = await client.GetAsync("/api/test/admins");
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
         Assert.That(await response.Content.ReadAsStringAsync(), Does.Contain("\"error\":\"Forbidden\"").And.Not.Contain("a secret"));
@@ -385,6 +394,6 @@ public class StartTests
     private static IEnumerable<string> listedInClaudeMd()
     {
         var section = File.ReadAllText(Path.Combine(TestFolders.Backend, "CLAUDE.md")).Split("## Public endpoints")[1].Split("\n## ")[0];
-        return Regex.Matches(section, @"^\| `([^`]+)`", RegexOptions.Multiline).Select(m => m.Groups[1].Value);
+        return Regex.Matches(section, @"^\| (`[^|]+) \|", RegexOptions.Multiline).SelectMany(m => m.Groups[1].Value.Split(", ")).Select(a => a.Trim('`'));
     }
 }

@@ -1,7 +1,9 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using CommonLibraries;
 using CommonLibraries.Core.ErrorHandling.DTOs;
 using CommonLibraries.Core.Services.Request;
+using LetsShop.Authorization;
 using LetsShop.Common;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -20,11 +22,10 @@ internal static class ApiSetup
 
     public static void AddApi(this IServiceCollection services, IConfiguration configuration)
     {
-        var enumsAsText = new JsonStringEnumConverter();
         // Until CommonLibraries is fixed: with views, because its AddBaseServices needs them without adding them.
-        services.AddControllersWithViews().AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(enumsAsText));
+        services.AddControllersWithViews().AddJsonOptions(options => setJson(options.JsonSerializerOptions));
         // The same for answers outside the controllers, and for the description of the API.
-        services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(enumsAsText));
+        services.ConfigureHttpJsonOptions(options => setJson(options.SerializerOptions));
         // One form for all errors: the filters below answer, not [ApiController].
         services.Configure<ApiBehaviorOptions>(options =>
         {
@@ -46,7 +47,12 @@ internal static class ApiSetup
             frontend.RootFolder = FrontendFolder;
             frontend.CacheFor = TimeSpan.FromDays(365);
         });
-        services.AddAuthorization();
+        // Who sends a request: nobody has an account yet.
+        NoLogin.Add(services);
+        // Who may do what: a policy for each permission.
+        services.AddPermissionPolicies();
+        // How often: orders, payments and baskets.
+        services.AddRequestLimits();
         // The description of the API, from which the frontend builds its client. Every operation gets a name and the form of the errors.
         services.AddOpenApi(options => options.AddOperationTransformer(async (operation, context, cancelToken) =>
         {
@@ -63,6 +69,13 @@ internal static class ApiSetup
                 }
             };
         }));
+    }
+
+    // One form for each value, so the description of the API can name it: the name of an enum and not its number, and no numbers in quotes.
+    private static void setJson(JsonSerializerOptions options)
+    {
+        options.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+        options.NumberHandling = JsonNumberHandling.Strict;
     }
 
     public static void UseApi(this WebApplication app)
@@ -100,6 +113,8 @@ internal static class ApiSetup
         // After the routing, because an endpoint can have rules of its own, and before the login: a browser asks for the rules without one.
         app.Common().UseCors();
         app.UseAuthorization();
+        // After the login: a limit counts for an account.
+        app.UseRateLimiter();
     }
 
     /// <summary>Answers what no endpoint knows: with an error below the paths of the server, otherwise with the page of the frontend.</summary>
@@ -131,6 +146,7 @@ internal static class ApiSetup
         StatusCodes.Status404NotFound => Errors.NotFound("There is nothing at this address."),
         StatusCodes.Status405MethodNotAllowed or StatusCodes.Status406NotAcceptable or StatusCodes.Status415UnsupportedMediaType =>
             Errors.InvalidInput("The address does not take this kind of request."),
+        StatusCodes.Status429TooManyRequests => Errors.TooManyRequests(),
         _ => null
     };
 

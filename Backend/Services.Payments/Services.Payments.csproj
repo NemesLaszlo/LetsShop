@@ -5,7 +5,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Stripe.net" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../Common/Common.csproj" />
+    <ProjectReference Include="../Services.App/Services.App.csproj" />
+    <ProjectReference Include="../Services.Orders/Services.Orders.csproj" />
   </ItemGroup>
 
 </Project>

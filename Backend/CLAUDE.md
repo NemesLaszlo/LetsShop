@@ -10,27 +10,51 @@ dotnet test LetsShop.slnx -c Release
 dotnet format LetsShop.slnx --verify-no-changes --exclude submodules/
 ```
 
-The tests in `LetsShop.Tests/Live/` need real servers; `compose.yaml` there starts them and tells how to run the tests.
+The tests with the category `Live` need real servers; `LetsShop.Tests/Live/compose.yaml` starts them and tells how to run the tests.
 
 ## Projects
 
 | Project | What |
 |---|---|
 | `LetsShop/` | The host. `Program.cs` puts the parts together, `ApiSetup.cs` decides how it answers, `SettingsCheck.cs` collects the checks at the start |
-| `Common/` | What every feature uses: error codes, the settings of the shop, currencies, the data folder, reading of settings, and contracts between features. No project of ours below it |
+| `Common/` | What every feature uses: error codes, permissions, the settings of the shop, currencies, the data folder, reading of settings, and contracts between features. No project of ours below it |
 | `Database/` | `AppDb` with all tables, a class and a folder of migrations for each engine |
-| `Services.App/` | Health checks, `/api/app`, claims of scheduled jobs |
+| `Services.App/` | Health checks, `/api/app`, claims of scheduled jobs, the job that cleans up, the audit |
 | `Services.FileStorage/` | `IFileStore`: files in a folder or in one of six other stores |
-| `Services.Email/` | `IEmailSender`: mail over SMTP |
-| `Services.Payments/` | The Stripe settings and `IPaymentModeService`: whether the shop takes payments, and how |
+| `Services.Email/` | `IEmailSender`: mail over SMTP. The mails that wait, and those about orders |
+| `Services.Catalog/` | Products, their stock and pictures, brands and types |
+| `Services.Baskets/` | The baskets of accounts and visitors |
+| `Services.Orders/` | Addresses, delivery methods, the checkout, orders with their history and refunds |
+| `Services.Payments/` | Whether and how the shop takes payments, Stripe, the simulated payment, refunds, disputes, the overview |
+| `Services.DemoData/` | Invented products, a customer and orders |
+| `LetsShop.StripeStandIn/` | A program for tests that behaves like Stripe. It is never published |
 | `submodules/` | CommonLibraries and Cloud.File.Storage.Manager. Never edit them here. The empty files next to them keep our build settings out |
+
+Catalog, Baskets, Orders, Payments and DemoData stand on each other in this order. A feature uses those before it and never one behind it: what
+Orders need from Payments is an interface in `Common/Services/Payments/`, which Payments implements.
+
+## Folders of a project
+
+The namespace is the folder. One class in a file.
+
+| Folder | What |
+|---|---|
+| the project itself | `Startup.cs` and `I<Name>DbContext.cs`, nothing else |
+| `Controllers/` | One for each area, `<Area>Controller.cs`; those for administrators `Admin<Area>Controller.cs` |
+| `Models/<Area>/` | The tables, with their enums next to them |
+| `Models/<Area>/DTOs/` | What goes over the wire |
+| `Services/<Area>/` | The work, `I<Name>Service.cs` next to `<Name>Service.cs`. A file `<Area>Registration.cs` registers it, and `Startup.cs` calls that |
+| `Settings/`, `Jobs/` | Classes of `appsettings.json`, and scheduled jobs |
+
+A project with one area leaves the area out. Contracts between features are in `Common/`, in folders with the same names. A folder never has the
+name of a class or a library that its project uses: inside the namespace, `Stripe` or `Basket` would then mean the folder.
 
 ## A new feature
 
 1. Create the project: a folder `Services.<Name>/` with a copy of `Services.App/Services.App.csproj`, then
    `dotnet sln LetsShop.slnx add Services.<Name>`. The build settings and the namespace come from `Directory.Build.props`.
 2. Reference it twice, with `dotnet add <project> reference Services.<Name>`: from `Database`, which has its tables, and from `LetsShop`, which starts it.
-3. Write in it `Models/`, `DTOs/`, `Controllers/`, `I<Name>DbContext : IDbContext` with a `DbSet` for each table, and `Startup.cs` with
+3. Write in it, in the [folders](#folders-of-a-project) above, the tables, `I<Name>DbContext : IDbContext` with a `DbSet` for each, and `Startup.cs` with
    `Add<Name><TDb>() where TDb : I<Name>DbContext`, which registers `AddScoped<I<Name>DbContext>(s => s.GetRequiredService<TDb>())`.
    The build tells MVC about the controllers.
 4. Add the interface and its tables to `Database/AppDb.cs`, and one line to `LetsShop/Program.cs`.
@@ -38,14 +62,22 @@ The tests in `LetsShop.Tests/Live/` need real servers; `compose.yaml` there star
    [A changed table](#a-changed-table).
 6. New settings: a comment above each value in `LetsShop/appsettings.json`, and a check that `LetsShop/SettingsCheck.cs` calls.
    `ReadSection` finds wrong forms, `CheckJob` also a wrong schedule. How a comment looks is under [Settings](#settings).
-7. Tests in `LetsShop.Tests/`. A public endpoint also gets a line in [Public endpoints](#public-endpoints).
+7. Tests in `LetsShop.Tests/`, see [Tests](#tests). Each endpoint gets a line in `Api/EndpointTests.cs`, a public one also in
+   [Public endpoints](#public-endpoints). Then write [the API](#the-api) again.
 
 ## Patterns
 
 - **Tables** derive from `DbModel<T>` and set their lengths and indexes themselves. The key is a `Guid`, `= Guid.CreateVersion7()`, with
   `builder.Property(e => e.Id).ValueGeneratedNever()`: otherwise EF Core takes a new row that is found through a relation for an old one.
+- **Checks in the database:** `builder.ToTable(t => t.HasCheckConstraint("CK_Products_Stock", "[Stock] >= 0"))`, with the columns in `[ ]` on all
+  engines: `AppDb` writes the marks of each one. They are the last line of defense, and a request should never get that far.
+- **Enums** are stored by name. Give the column a length; a test compares it with the names.
 - **Times** are UTC. `AppDb` cuts them to microseconds and gives them back as UTC, so browsers get a `Z`.
 - **DTOs** are named `<Entity>DTO`, `Create<Entity>DTO`, `Query<Entity>DTO`. Entities never leave a controller. Copy with `Convert` of CommonLibraries or by hand.
+- **Permissions:** an endpoint names the one it needs, `[Authorize(nameof(Permission.OrderAdmin))]`, or has `[AllowAnonymous]`. `Permission` says what
+  each allows and how to add one, `PermissionTree` which ones include others. Never ask for a role.
+- **Limits for callers:** `[EnableRateLimiting(RateLimits.NewOrder)]` on what costs something: goods, a request to Stripe, a row for a visitor.
+  `LetsShop/RequestLimits.cs` has the numbers.
 - **Errors:** `throw Errors.NotFound("There is no such product.")`. Every error has the same body, also a 404 for an unknown address below `/api`.
   A new code goes to the end of `ErrorCode`.
 - **Unique rows:** insert, and look for the other row when `SaveChangesAsync` throws `DbUpdateException`. Each engine reports it differently.
@@ -53,6 +85,7 @@ The tests in `LetsShop.Tests/Live/` need real servers; `compose.yaml` there star
 - **Changes that two servers can make at once:** `ExecuteUpdateAsync` with the old state in the condition, then check the number of rows.
 - **Scheduled jobs:** an `IHostedJob` of CommonLibraries runs on every server. Its `Run` calls `IJobRunService.RunOnceAsync`, which lets one server
   work in each interval. The first claim makes the row of the job. A run whose server dies is not repeated, so a job looks for everything that is left, not for "since the last run".
+- **Old rows:** register an `ICleanUpService`. The job `CleanUp` calls all of them four times a day.
 - **Files:** `IFileStore.SaveAsync` returns the key for the database. A stored file never changes. Files that go together, such as the sizes of
   a picture, get a folder of their own and names from the caller; `DeleteFolderAsync` deletes them all, also when it is repeated. Controllers check who may see it and then
   `return await this.SendFileAsync(files, key, contentType, cancelToken)`. The content type is found out by us, never taken from the uploader.
@@ -107,6 +140,29 @@ dotnet run --project LetsShop -- database clear                # deletes all row
 dotnet run --project LetsShop -- database populate             # random rows for load tests
 ```
 
+`populate` makes random numbers, which the checks of the shop refuse, so it ends with an error here. For a full shop, use the demo data. `clear`
+also deletes the counters of the orders. The next start makes them again, so restart the shop after it.
+
+## The API
+
+`openapi.json` describes it, and the frontend makes its types from that file. After a change of a controller or a DTO:
+
+```bash
+LETSSHOP_WRITE_OPENAPI=1 dotnet test LetsShop.slnx --filter FullyQualifiedName~OpenApiTests
+```
+
+Without the variable, the same test fails when the file is old.
+
+## Tests
+
+- `Infrastructure/TestApp` is one server in the process of the test, on SQLite. Most tests need no more.
+- `Harness/TestShop` is a shop on any engine with as many servers as a test starts, for what two of them do at once.
+  `[TestFixtureSource(typeof(TestEngines), nameof(TestEngines.All))]` runs a class on all four engines.
+- `TestLogin.SignIn(client, accountId, Permission.OrderAdmin)` signs somebody in.
+- `Harness/TestRows` has valid rows, and `Harness/StandIns/` a stand-in for each contract in `Common/`.
+- `shop.CrashPoints.DieAt(point)` lets a server die where the code calls `ICrashPointService.ReachedAsync(point)`. Another server then goes on.
+- A key in a test is an obvious fake, such as `sk_test_fake`. Never a real one, not even for test mode.
+
 ## Public endpoints
 
 Every controller needs a login (`MapControllers().RequireAuthorization()`). These do not, and a test compares this list with the application:
@@ -114,6 +170,12 @@ Every controller needs a login (`MapControllers().RequireAuthorization()`). Thes
 | Address | Why |
 |---|---|
 | `/api/app` | Name, version, currency, countries and links of the shop, and the publishable key: the pages need them before the login |
+| `/api/products`, `/api/products/{id:guid}` | The shop window |
+| `/api/brands`, `/api/product-types` | The filter of the shop window |
+| `/api/pictures/{id:guid}/{size:int}` | The pictures of the products |
+| `/api/delivery-methods` | Visitors see what shipping costs before they make an account |
+| `/api/basket`, `/api/basket/items`, `/api/basket/items/{productId:guid}` | A visitor fills a basket before the login. It belongs to a cookie, and changing it has a limit for each address |
+| `/api/webhooks/stripe` | Stripe has no account here. Its signature is checked instead |
 | `/health/live` | For the platform: the process answers |
 | `/health/ready` | For the platform: 200 while the database answers. A cache or file store that is away is `Degraded` in the body, and still 200. 503 during a shutdown. It names no reason; that is in the log |
 | `/api/{**rest}` | The error for an unknown address |

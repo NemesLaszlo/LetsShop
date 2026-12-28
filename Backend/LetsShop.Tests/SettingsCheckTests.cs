@@ -1,10 +1,10 @@
 using CommonLibraries;
 using CommonLibraries.AspNetCore.SecurityHeaders;
-using LetsShop.Common;
+using LetsShop.Common.Settings;
 using LetsShop.Database;
 using LetsShop.Services.Email;
 using LetsShop.Services.FileStorage;
-using LetsShop.Services.Payments;
+using LetsShop.Services.Payments.Settings;
 using LetsShop.Tests.Infrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;

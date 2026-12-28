@@ -16,6 +16,11 @@
   <ItemGroup>
     <ProjectReference Include="../Common/Common.csproj" />
     <ProjectReference Include="../Services.App/Services.App.csproj" />
+    <ProjectReference Include="../Services.Baskets/Services.Baskets.csproj" />
+    <ProjectReference Include="../Services.Catalog/Services.Catalog.csproj" />
+    <ProjectReference Include="../Services.Email/Services.Email.csproj" />
+    <ProjectReference Include="../Services.Orders/Services.Orders.csproj" />
+    <ProjectReference Include="../Services.Payments/Services.Payments.csproj" />
   </ItemGroup>
 
 </Project>

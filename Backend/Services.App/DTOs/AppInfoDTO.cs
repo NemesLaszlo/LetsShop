@@ -1,4 +1,4 @@
-using LetsShop.Common;
+using LetsShop.Common.Services.Payments;
 
 namespace LetsShop.Services.App.DTOs;
 
@@ -13,9 +13,17 @@ public class AppInfoDTO
     /// <summary>Such as <c>2.0.0</c>.</summary>
     public required string Version { get; init; }
 
+    /// <summary>The shop was filled with invented products, and the login page tells the name of a customer to look around with.</summary>
+    public required bool Demo { get; init; }
+
     public required ShopInfoDTO Shop { get; init; }
 
     public required PaymentInfoDTO Payments { get; init; }
+
+    public required PictureInfoDTO Pictures { get; init; }
+
+    /// <summary>The shop can send mail. Without it, nobody hears about an order by mail.</summary>
+    public required bool Mail { get; init; }
 }
 
 public class ShopInfoDTO
@@ -56,4 +64,14 @@ public class PaymentInfoDTO
 
     /// <summary>Whether the keys are test keys, with which no money moves. Only with the mode <c>Stripe</c>.</summary>
     public bool? IsTest { get; init; }
+}
+
+/// <summary>What the page of a product takes as pictures, so that it can refuse one before the upload.</summary>
+public class PictureInfoDTO
+{
+    /// <summary>The size of one file.</summary>
+    public required int MaxUploadBytes { get; init; }
+
+    /// <summary>For one product.</summary>
+    public required int MaxPictures { get; init; }
 }

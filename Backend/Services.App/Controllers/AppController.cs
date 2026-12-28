@@ -1,5 +1,8 @@
 using System.Reflection;
-using LetsShop.Common;
+using LetsShop.Common.Services.Amounts;
+using LetsShop.Common.Services.Mail;
+using LetsShop.Common.Services.Payments;
+using LetsShop.Common.Settings;
 using LetsShop.Services.App.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +13,8 @@ namespace LetsShop.Services.App.Controllers;
 /// <summary>What the frontend asks before anybody has logged in.</summary>
 [ApiController]
 [Route("api/app")]
-public class AppController(IOptionsMonitor<ShopSettings> shopSettings, IPaymentModeService payments) : ControllerBase
+public class AppController(IOptionsMonitor<ShopSettings> shopSettings, IOptionsMonitor<DemoDataSettings> demoData, IPaymentModeService payments,
+    IShopMailService mail) : ControllerBase
 {
     // "2.0.0+<commit>" as the build writes it.
     private static readonly string version = typeof(AppController).Assembly
@@ -29,6 +33,7 @@ public class AppController(IOptionsMonitor<ShopSettings> shopSettings, IPaymentM
             Name = ApplicationInfo.Name,
             Logo = ApplicationInfo.LogoUrl,
             Version = version,
+            Demo = demoData.CurrentValue.Enabled,
             Shop = new()
             {
                 Currency = shop.Currency,
@@ -48,7 +53,9 @@ public class AppController(IOptionsMonitor<ShopSettings> shopSettings, IPaymentM
                 Mode = payments.Mode,
                 PublishableKey = payments.PublishableKey,
                 IsTest = payments.Mode == PaymentMode.Stripe ? !payments.IsLive : null
-            }
+            },
+            Pictures = new() { MaxUploadBytes = PictureLimits.MaxUploadBytes, MaxPictures = PictureLimits.MaxPictures },
+            Mail = mail.IsEnabled
         };
     }
 }

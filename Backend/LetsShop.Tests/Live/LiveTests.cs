@@ -4,8 +4,10 @@ using System.Text.Json.Nodes;
 using LetsShop.Database;
 using LetsShop.Services.Email;
 using LetsShop.Services.FileStorage;
+using LetsShop.Tests.Harness;
 using LetsShop.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Stripe;
 
 namespace LetsShop.Tests.Live;
 
@@ -18,11 +20,7 @@ public class LiveTests
     private readonly string _name = $"test_{Guid.NewGuid():N}";
 
     [OneTimeSetUp]
-    public static void NeedServers()
-    {
-        if (Environment.GetEnvironmentVariable("LETSSHOP_LIVE_TESTS") != "1")
-            Assert.Ignore("Set LETSSHOP_LIVE_TESTS=1 to run the tests that need real servers.");
-    }
+    public static void NeedServers() => LiveServers.Need();
 
     [TestCase(DbType.Postgres, null)]
     [TestCase(DbType.Postgres, "app")]
@@ -31,32 +29,19 @@ public class LiveTests
     [TestCase(DbType.MySql, null)]
     public async Task Servers_that_start_together_share_a_database(DbType type, string? schema)
     {
-        var database = new DatabaseConnection(type, connectionTo(type), schema);
-        (string, string)[] settings =
-        [
-            ("DatabaseSettings:Type", $"{type}"), ("DatabaseSettings:ConnectionString", database.ConnectionString), ("DatabaseSettings:Schema", schema ?? "")
-        ];
-        await using var one = new TestApp(settings);
-        await using var two = new TestApp(settings);
-        try
-        {
-            var answers = await Task.WhenAll(new[] { one, two }.Select(app => Task.Run(() => app.CreateClient().GetAsync("/health/ready"))));
-            Assert.That(answers.Select(a => a.StatusCode), Has.All.EqualTo(HttpStatusCode.OK));
-            await DatabaseRules.CheckAsync(database);
-        }
-        finally
-        {
-            await using var db = AppDbFactory.Create(database);
-            await db.Database.EnsureDeletedAsync();
-        }
+        await using var database = new TestEngineDatabase(type, schema);
+        await using var one = new TestApp(database.Settings);
+        await using var two = new TestApp(database.Settings);
+        var answers = await Task.WhenAll(new[] { one, two }.Select(app => Task.Run(() => app.CreateClient().GetAsync("/health/ready"))));
+        Assert.That(answers.Select(a => a.StatusCode), Has.All.EqualTo(HttpStatusCode.OK));
+        await DatabaseRules.CheckAsync(database.Connection);
     }
 
     [Test]
     public async Task Redis_is_the_cache_of_all_servers()
     {
-        (string, string)[] settings = [("CacheSettings:Type", "Redis"), ("CacheSettings:RedisCacheSettings:Configuration", "127.0.0.1:32379")];
-        await using var one = new TestApp(settings);
-        await using var two = new TestApp(settings);
+        await using var one = new TestApp(LiveServers.Redis);
+        await using var two = new TestApp(LiveServers.Redis);
         Assert.That((await one.CreateClient().GetAsync("/health/ready")).StatusCode, Is.EqualTo(HttpStatusCode.OK));
         await one.Services.GetRequiredService<CommonLibraries.ICache>().SetAsync(_name, ["value"], new() { SlidingExpiration = TimeSpan.FromMinutes(1) });
         Assert.That(await two.Services.GetRequiredService<CommonLibraries.ICache>().GetArrayAsync<string>(_name), Is.EqualTo(new[] { "value" }));
@@ -65,9 +50,7 @@ public class LiveTests
     [Test]
     public async Task Files_go_to_MinIO([Values("", "a/folder")] string folder)
     {
-        await using var app = new TestApp(("FileStorage:Type", "Minio"), ("FileStorage:Minio:Endpoint", "127.0.0.1:32900"),
-            ("FileStorage:Minio:UseSsl", "false"), ("FileStorage:Minio:AccessKey", "letsshop"), ("FileStorage:Minio:SecretKey", "LetsShop_1"),
-            ("FileStorage:Minio:Bucket", _name.Replace('_', '-')), ("FileStorage:Minio:Folder", folder));
+        await using var app = new TestApp(LiveServers.Minio(_name.Replace('_', '-'), folder));
         await checkStoreAsync(app);
     }
 
@@ -85,9 +68,7 @@ public class LiveTests
     [Test]
     public async Task A_store_that_refuses_the_key_is_degraded()
     {
-        await using var app = new TestApp(("FileStorage:Type", "Minio"), ("FileStorage:Minio:Endpoint", "127.0.0.1:32900"),
-            ("FileStorage:Minio:UseSsl", "false"), ("FileStorage:Minio:AccessKey", "letsshop"), ("FileStorage:Minio:SecretKey", "wrong"),
-            ("FileStorage:Minio:Bucket", "any"));
+        await using var app = new TestApp(LiveServers.Minio("any", secretKey: "wrong"));
         var ready = await app.CreateClient().GetAsync("/health/ready");
         Assert.That(ready.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(await ready.Content.ReadAsStringAsync(), Does.Contain("\"files\":\"Degraded\""));
@@ -104,17 +85,19 @@ public class LiveTests
             Does.Contain(_name).After(5000, 100));
     }
 
+    [Test]
+    public async Task The_library_of_Stripe_and_its_server_understand_each_other()
+    {
+        var stripe = new StripeClient(new StripeClientOptions { ApiKey = "sk_test_fake", ApiBase = LiveServers.StripeMock });
+        var payment = await stripe.V1.PaymentIntents.CreateAsync(new() { Amount = 1599, Currency = "usd", AutomaticPaymentMethods = new() { Enabled = true } });
+        Assert.That(payment.Id, Does.StartWith("pi_"));
+        Assert.That(payment.ClientSecret, Is.Not.Empty);
+    }
+
     private static async Task checkStoreAsync(TestApp app)
     {
         var files = app.Services.GetRequiredService<IFileStore>();
         await files.CheckAsync(CancellationToken.None); // also before the first file
         await FileStoreRules.CheckAsync(files);
     }
-
-    private string connectionTo(DbType type) => type switch
-    {
-        DbType.Postgres => $"Host=127.0.0.1;Port=32432;Username=postgres;Password=LetsShop_1;Database={_name}",
-        DbType.SqlServer => $"Server=127.0.0.1,32433;User Id=sa;Password=LetsShop_1;TrustServerCertificate=true;Database={_name}",
-        _ => $"Server=127.0.0.1;Port=32306;User ID=root;Password=LetsShop_1;Database={_name}"
-    };
 }

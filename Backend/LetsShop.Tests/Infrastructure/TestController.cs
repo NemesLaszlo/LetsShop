@@ -1,3 +1,4 @@
+using LetsShop.Common.Authorization;
 using LetsShop.Services.FileStorage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -37,7 +38,7 @@ public class TestController(IFileStore files) : ControllerBase
     [HttpGet("bad"), AllowAnonymous]
     public string FailAsKestrel() => throw new BadHttpRequestException("hidden", StatusCodes.Status400BadRequest);
 
-    [HttpGet("admins"), Authorize(Roles = "Admin")]
+    [HttpGet("admins"), Authorize(nameof(Permission.SuperAdmin))]
     public string GetForAdmins() => "a secret";
 
     /// <summary>Has no attribute about logins, as somebody could forget it.</summary>

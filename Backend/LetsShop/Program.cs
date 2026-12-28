@@ -6,8 +6,12 @@ using LetsShop.Common;
 using LetsShop.Database;
 using LetsShop.Services.App;
 using LetsShop.Services.App.Health;
+using LetsShop.Services.Baskets;
+using LetsShop.Services.Catalog;
+using LetsShop.Services.DemoData;
 using LetsShop.Services.Email;
 using LetsShop.Services.FileStorage;
+using LetsShop.Services.Orders;
 using LetsShop.Services.Payments;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
@@ -64,16 +68,25 @@ try
     builder.Services.Common().Cache.AddCache(builder.Configuration);
     // The id of a request, which connects an error with its lines in the log, and actions for the end of the application.
     builder.Services.Common().AddBaseServices();
-    // Currency, countries and the other settings of the shop. Before the features, which all read them.
+    // Currency, countries and the other settings of the shop, which all features read.
     builder.Services.AddShopSettings(builder.Configuration);
-    // Health checks, what the frontend asks first, and the claims that let one server do a scheduled job.
+    // Health checks, what the frontend asks first, the claims that let one server do a scheduled job, and the job that cleans up.
     builder.Services.AddAppServices<AppDb>();
     // The pictures of the products: a folder or a store in the cloud.
     builder.Services.AddFileStorage(builder.Configuration, data);
-    // Mail over SMTP.
-    builder.Services.AddEmail(builder.Configuration);
-    // Whether the shop takes payments through Stripe, simulates them, or has none yet.
-    builder.Services.AddPayments(builder.Configuration);
+    // Mail over SMTP, and the mails about orders.
+    builder.Services.AddEmail<AppDb>(builder.Configuration);
+    // From here on, each feature uses those above it and never one below. What it needs from below is a contract in Common.
+    // Products with their pictures, brands and types.
+    builder.Services.AddCatalog<AppDb>();
+    // The baskets of customers and visitors.
+    builder.Services.AddBaskets<AppDb>();
+    // Addresses, delivery methods, the checkout and the orders.
+    builder.Services.AddOrders<AppDb>();
+    // Payments through Stripe or simulated ones, refunds, disputes and the overview of the administrators.
+    builder.Services.AddPayments<AppDb>(builder.Configuration);
+    // Invented products, a customer and orders, for looking around.
+    builder.Services.AddDemoData<AppDb>();
     // A new feature adds its line here, and its tables to AppDb.
     // Controllers, errors, security headers, CORS, the frontend and the description of the API.
     builder.Services.AddApi(builder.Configuration);
@@ -94,6 +107,9 @@ try
     // The tables. Under a lock, so of several servers that start together one does it and the others wait.
     step = "database";
     await app.Services.MigrateDatabaseAsync(app.Logger);
+    // The counters of the orders. Refuses to go on when the orders have another currency than the settings.
+    step = "orders";
+    await app.Services.InitializeOrdersAsync();
     step = "cache";
     await prepareCacheAsync(app);
     // Creates the jobs, so one that cannot be created is not taken for a wrong address below. They do not run yet.
@@ -104,7 +120,7 @@ try
     step = "endpoints";
     // Headers, errors, the frontend and access. The order is explained there.
     app.UseApi();
-    // Every controller needs a login, unless it is on the list in Backend/CLAUDE.md.
+    // Every controller needs a login, unless it is on the list in Backend/CLAUDE.md. Most also name the permission they need.
     app.MapControllers().RequireAuthorization();
     // For the platform: /health/live and /health/ready.
     app.MapHealthEndpoints();

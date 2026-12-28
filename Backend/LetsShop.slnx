@@ -3,9 +3,14 @@
   <Project Path="Database/Database.csproj" />
   <Project Path="LetsShop/LetsShop.csproj" />
   <Project Path="LetsShop.Tests/LetsShop.Tests.csproj" />
+  <Project Path="LetsShop.StripeStandIn/LetsShop.StripeStandIn.csproj" />
   <Project Path="Services.App/Services.App.csproj" />
+  <Project Path="Services.Baskets/Services.Baskets.csproj" />
+  <Project Path="Services.Catalog/Services.Catalog.csproj" />
+  <Project Path="Services.DemoData/Services.DemoData.csproj" />
   <Project Path="Services.Email/Services.Email.csproj" />
   <Project Path="Services.FileStorage/Services.FileStorage.csproj" />
+  <Project Path="Services.Orders/Services.Orders.csproj" />
   <Project Path="Services.Payments/Services.Payments.csproj" />
   <Folder Name="/submodules/">
     <Project Path="submodules/Cloud.File.Storage.Manager/Cloud.File.Storage.Manager.AmazonS3/Cloud.File.Storage.Manager.AmazonS3.csproj" />

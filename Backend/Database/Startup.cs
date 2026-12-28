@@ -1,5 +1,7 @@
 using CommonLibraries;
 using LetsShop.Common;
+using LetsShop.Common.Services.Accounts;
+using LetsShop.Database.Services;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -17,7 +19,9 @@ public static class Startup
     private const string ConnectionSetting = $"{Section}:ConnectionString";
     private const string SchemaSetting = $"{Section}:Schema";
 
-    /// <summary>Registers <see cref="AppDb"/> for the engine in the section <c>DatabaseSettings</c>.</summary>
+    /// <summary>
+    /// Registers <see cref="AppDb"/> for the engine in the section <c>DatabaseSettings</c>, and what needs the tables of several features.
+    /// </summary>
     public static IServiceCollection AddDatabase(this IServiceCollection services, IConfiguration configuration, DataFolder data)
     {
         var type = configuration.ReadChoice<DbType>(TypeSetting, []);
@@ -25,7 +29,7 @@ public static class Startup
         if (type == DbType.Sqlite)
             connectionString = inDataFolder(connectionString, data);
         var database = new DatabaseConnection(type, connectionString, configuration[SchemaSetting] is { Length: > 0 } schema ? schema : null);
-        services.AddSingleton(database).AddSingleton(data);
+        services.AddSingleton(database).AddSingleton(data).AddScoped<IAccountNameService, AccountNameService>();
         return type switch
         {
             DbType.Sqlite => services.AddDbContext<AppDb, SqliteDb>(configure),
