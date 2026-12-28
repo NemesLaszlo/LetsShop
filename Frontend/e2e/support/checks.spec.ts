@@ -4,6 +4,7 @@ import {
   expectNoSidewaysScroll,
   expectNothingCutOff,
   expectReachableWithKeyboard,
+  expectRoomForWiderLetters,
   expectTouchTargets,
 } from './checks';
 
@@ -34,6 +35,14 @@ test('notices a text that is cut off', async ({ page }) => {
   await expectNothingCutOff(page);
   await show(page, box(''));
   await expect(expectNothingCutOff(page)).rejects.toThrow();
+});
+
+test('notices a button that has no room for wider letters', async ({ page }) => {
+  const save = 'Save all changes';
+  await show(page, button('width: 200px', save));
+  await expectRoomForWiderLetters(page);
+  await show(page, button('width: 120px; white-space: nowrap', save));
+  await expect(expectRoomForWiderLetters(page)).rejects.toThrow(/Save all changes/);
 });
 
 test('notices something that a screen reader cannot name', async ({ page }) => {

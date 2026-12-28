@@ -21,6 +21,11 @@ describe('Quantity', () => {
     expect(press(2, 'Fewer')).toEqual([1]);
   });
 
+  it('goes down at once to what is in stock', () => {
+    expect(press(7, 'Fewer', 3)).toEqual([3]);
+    expect(press(7, 'Fewer', 0)).toEqual([]);
+  });
+
   it('stops at one, at the stock and at 99', () => {
     expect(press(1, 'Fewer')).toEqual([]);
     expect(press(3, 'More', 3)).toEqual([]);

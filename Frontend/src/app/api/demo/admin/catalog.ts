@@ -12,7 +12,7 @@ import {
 import { CatalogName } from '../../catalog-api';
 import { Page } from '../../page';
 import { findGoods } from '../catalog';
-import { brands, Good, goods, lowStock, nameOf, types } from '../goods';
+import { brands, byName, Good, goods, lowStock, nameOf, types } from '../goods';
 import { answerData, pageOf, refusal, scenario } from '../scenario';
 
 const listOf = (kind: CatalogNameKind) => (kind === 'brands' ? brands : types);
@@ -124,7 +124,7 @@ export class DemoAdminCatalogApi extends AdminCatalogApi {
   }
 
   names(kind: CatalogNameKind): Observable<CatalogName[]> {
-    return answerData(() => (scenario().empty ? [] : listOf(kind).value));
+    return answerData(() => (scenario().empty ? [] : [...listOf(kind).value].sort(byName)));
   }
 
   createName(kind: CatalogNameKind, name: string): Observable<CatalogName> {

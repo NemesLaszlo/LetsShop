@@ -1,11 +1,12 @@
 import { expect, Page, test } from '@playwright/test';
 import { join } from 'node:path';
 import type { Scenario } from '../../src/app/api/demo/scenario';
-import { collectErrors, customer, ready, useScenario } from './app';
+import { collectErrors, customer, ready, settled, useScenario } from './app';
 import {
   expectAccessible,
   expectNoSidewaysScroll,
   expectNothingCutOff,
+  expectRoomForWiderLetters,
   expectTouchTargets,
 } from './checks';
 
@@ -26,8 +27,8 @@ export interface TestedPage {
 
 /**
  * Checks every page in both themes: its heading, nothing wider than the screen or cut off, no error in the console,
- * accessible (axe), and large enough for a finger on the sizes with touch. `npm run screenshots` takes the pictures of the
- * same pages.
+ * accessible (axe), large enough for a finger on the sizes with touch, and with room for wider letters. `npm run screenshots`
+ * takes the pictures of the same pages.
  */
 export function testPages(pages: readonly TestedPage[]): void {
   for (const theme of ['light', 'dark'] as const) {
@@ -42,6 +43,8 @@ export function testPages(pages: readonly TestedPage[]): void {
           await expectNothingCutOff(page);
           await expectAccessible(page, tested.skippedRules);
           if (test.info().project.use.hasTouch) await expectTouchTargets(page);
+          // The colors make no difference for the width.
+          if (theme === 'light') await expectRoomForWiderLetters(page);
           expect(errors).toEqual([]);
         });
 
@@ -64,7 +67,7 @@ async function show(page: Page, { path, heading, scenario, open, fixed }: Tested
   if (!scenario?.hang) await ready(page, heading);
   if (open) {
     await open(page);
-    await page.waitForTimeout(400);
+    await settled(page);
   }
   if (!fixed) await showEverything(page);
 }

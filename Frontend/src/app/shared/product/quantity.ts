@@ -16,8 +16,8 @@ import { maxQuantity } from '../../api/basket-api';
       type="button"
       disabledInteractive
       [attr.aria-label]="'Fewer of ' + name()"
-      [disabled]="value() <= 1"
-      (click)="change(value() - 1)"
+      [disabled]="fewer() < 1"
+      (click)="change(fewer())"
     >
       <mat-icon svgIcon="less" />
     </button>
@@ -56,6 +56,9 @@ export class Quantity {
   readonly max = input<number | null>(null);
   readonly changed = output<number>();
   protected readonly limit = computed(() => Math.min(this.max() ?? maxQuantity, maxQuantity));
+
+  /** One less, or at once what is in stock when that is even less. */
+  protected readonly fewer = computed(() => Math.min(this.value() - 1, this.limit()));
 
   /** The buttons keep the focus at the ends, so they can still be pressed there. */
   protected change(quantity: number): void {

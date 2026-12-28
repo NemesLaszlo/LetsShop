@@ -66,17 +66,20 @@ The name, the logo and the start page are in `core/app-info.ts` and nowhere else
   `lastValue(resource)` keeps the old list on the page while the next one loads.
 - Every page has a `title` in its route and one `<h1>`, which is there from the start, because the focus goes to it. A page with a name of
   its own, such as a product, calls `PageTitle.set`. Filters, page numbers and tabs live in the address, so that a reload and the back
-  button work.
+  button work. `features/shop/shop-query.ts` shows how a list does it: one function reads the address and takes nonsense as the default,
+  another one writes a change and goes back to the first page.
 - Addresses come from `core/links.ts` when more than one place leads there. A test checks that each has a route.
 - What the frame has to know about a page is in the `data` of its route (`PageData` in `core/current-page.ts`): the pages above it for the
   breadcrumbs, and whether the search is hidden.
 - Forms are Signal Forms: `form(model, rules, { submission: submission(send) })` with `[formRoot]`. `submission` puts the errors of
-  the server at their fields and the others into `<app-form-error>`.
+  the server at their fields and the others into `<app-form-error>`. Afterwards the same values can be sent again.
 - Pages see one kind of error, `AppError` (`core/http/app-error.ts`). The interceptor makes it out of every failed request and ends the
   session after a 401. Show it with `<app-load-state>` or `toasts.failed(error)`; do not write `catch` blocks that show their own text.
   The texts are in `core/http/error-texts.ts`, one for each `ErrorCode` of the server; the compiler asks for a missing one.
 - A click that changes something runs through `OneAtATime.run(id, …)`, which ignores further clicks for the same item until the answer is
   there. Forms do not need it.
+- When a button disappears with what it did, such as "Remove", the page calls `PageFocus.focusPage()`. Otherwise the keyboard starts again
+  at the top of the document.
 - Ids that the browser makes come from `newId()`. `crypto.randomUUID` is missing without HTTPS.
 - Only `Session` leads somewhere after the end of a session: to the shop after signing out and after deleting the account, to the login
   when the server ends it. Return addresses go through `safeReturnUrl`, so that a link cannot lead to another site.
@@ -170,7 +173,7 @@ when a newer generator does not need them any more.
 | `<app-submit-button [busy]="form().submitting()">`                                                            | sends a form; it cannot be pressed twice and keeps the focus. `danger` for deleting                             |
 | `<app-text-field>`, `<app-number-field>`, `<app-money-field>`, `<app-select-field>`, `<app-date-range-field>` | a labeled field with its error text: `label`, `[field]`, and `hint`                                             |
 | `ConfirmService.ask({ title, text, confirm, danger })`                                                        | asks before something is lost; resolves to `true` or `false`                                                    |
-| `dialog.open(…, formDialog)` (`shared/dialog/form-dialog.ts`)                                                 | a dialog with a form, which fills the screen of a phone                                                         |
+| `dialog.open(…, formDialog)` (`shared/dialog/form-dialog.ts`)                                                 | a dialog with a form. It fills the screen of a phone, and keeps its first result while it closes                |
 | `Sheets`                                                                                                      | something that comes from the edge of the screen, such as the menu or the filters on a phone                    |
 | `Toasts.done(text)`, `Toasts.failed(error)`                                                                   | a short message. A success disappears, an error stays until it is closed                                        |
 | `<app-load-state [of]="resource">`                                                                            | loading, offline, not found, no permission and error with "Try again". It shows nothing when there is data      |
@@ -192,6 +195,9 @@ The breadcrumbs, the title of the window and the focus after a change of the pag
   and the browser tests measure it. Links inside a sentence are the exception.
 - A page with something at the bottom edge takes its height from `--app-visible-height`, not from `100dvh`: the on-screen keyboard of a
   phone does not change the latter.
+- The main action of a phone page without fields can stay at its lower edge: the class `bottom-bar`, as in the basket. Messages and the focus
+  then keep clear of it (`--app-bottom-bar` in `styles.scss`).
+- Leave room in narrow parts. Other systems have wider letters, and a text that just fits here is cut off there.
 - The provider buttons on the sign-in page follow the rules of Microsoft and Google: their logo (`public/sign-in/`), text and colors.
 - An optional field says "(optional)" in its label. Required ones have no mark.
 - No controls of the browser: use the shared fields.
@@ -223,6 +229,8 @@ The products, brands and pictures are invented. The pictures are drawn in `api/d
 
 Rules that the server has to keep:
 
+- The list of products refuses a search outside of 2 to 50 letters and more than 48 on a page. Names are compared in lower case, and products
+  of the same price are in the order of their names, also when the highest price comes first.
 - `options().setupNeeded`: the sign-in page shows the form for the first administrator instead of the login, and registration is closed.
 - The permissions of the signed-in user hold the included ones. Those of an account on the page Users are only what was given.
 - Every change of the basket answers with the whole basket. After a login, the basket of the visitor is part of that of the account.
@@ -231,8 +239,8 @@ Rules that the server has to keep:
 
 - A shared part has a unit test, and so has logic with cases. Material parts are used through their harnesses.
 - `testPages([...])` checks each page of its list for the heading, errors in the console, sideways scrolling, texts that are cut off,
-  accessibility (axe) and the size of everything that can be pressed, in both themes and at the four sizes: 360x740, 768x1024 and 1024x768
-  with touch, 1440x900 with a mouse. `open` shows a menu or a dialog first.
+  accessibility (axe), the size of everything that can be pressed, and room for wider letters, in both themes and at the four sizes:
+  360x740, 768x1024 and 1024x768 with touch, 1440x900 with a mouse. `open` shows a menu or a dialog first.
 - `e2e/support/checks.spec.ts` proves that each of these checks notices a broken page.
 - A page with a form is also tested with `expectReachableWithKeyboard`: the on-screen keyboard leaves half of the screen.
 - No test needs the internet. `standInForStripe` answers in place of Stripe.

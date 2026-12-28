@@ -10,25 +10,25 @@
     <div class="columns">
       <ul role="list">
         @for (item of content.items; track item.productId) {
-          <li>
-            <app-product-picture sizes="96px" [pictureId]="item.pictureId" />
+          <li [class.panel]="screen.isPhone()">
+            <app-product-picture sizes="112px" [pictureId]="item.pictureId" />
             <div class="name">
               <a [routerLink]="links.product(item.productId)">{{ item.name }}</a>
               <p class="muted small">{{ item.unitPrice | money }} each</p>
-              @if (item.problem === 'LessInStock') {
-                <p class="problem small">Only {{ item.available }} in stock</p>
-              } @else if (item.problem === 'Unavailable') {
-                <p class="problem small">Not sold any more</p>
+              @if (problemOf(item); as problem) {
+                <p class="problem small">{{ problem }}</p>
               }
             </div>
             <p class="sum">{{ item.lineTotal | money }}</p>
             <div class="change">
-              <app-quantity
-                [name]="item.name"
-                [max]="item.available"
-                [value]="item.quantity"
-                (changed)="setQuantity(item.productId, $event)"
-              />
+              @if (canBeBought(item)) {
+                <app-quantity
+                  [name]="item.name"
+                  [max]="item.available"
+                  [value]="item.quantity"
+                  (changed)="setQuantity(item.productId, $event)"
+                />
+              }
               <button
                 matIconButton
                 type="button"
@@ -41,9 +41,29 @@
           </li>
         }
       </ul>
-      <section class="panel" aria-label="Summary">
-        <app-order-totals [subtotal]="content.subtotal" [delivery]="null" />
-        <a matButton="filled" [routerLink]="links.checkout">Checkout</a>
+      <section aria-label="Summary" [class]="screen.isPhone() ? 'bottom-bar' : 'panel summary'">
+        @if (screen.isPhone()) {
+          <p>
+            <span class="muted small">Without delivery</span>
+            <strong>{{ content.subtotal | money }}</strong>
+          </p>
+        } @else {
+          <app-order-totals [subtotal]="content.subtotal" [delivery]="null" />
+        }
+        @if (hasProblem()) {
+          <p id="problem" class="problem small">Change or remove the marked products to go on.</p>
+          <button
+            matButton="filled"
+            type="button"
+            disabled
+            disabledInteractive
+            aria-describedby="problem"
+          >
+            Checkout
+          </button>
+        } @else {
+          <a matButton="filled" [routerLink]="links.checkout">Checkout</a>
+        }
       </section>
     </div>
   }

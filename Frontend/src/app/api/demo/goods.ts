@@ -1,6 +1,6 @@
 import { CatalogName } from '../catalog-api';
 import { Look } from './drawings';
-import { Kept } from './scenario';
+import { Kept, scenario } from './scenario';
 
 /** What the demo shop sells. The brands are invented. */
 export interface Good {
@@ -257,13 +257,20 @@ export const goods = new Kept<Good[]>('goods', () =>
       typeId: `t${type}`,
       price,
       stock,
-      isActive: true,
+      isActive: !scenario().switchedOff?.includes(id),
       description,
       look: { drawing, main, second },
       pictureIds: [`${id}-whole`, `${id}-near`],
     };
   }),
 );
+
+/** By the name in lower case, sign by sign, as the server compares it. */
+export function byName(a: CatalogName, b: CatalogName): number {
+  const [first, second] = [a.name.toLowerCase(), b.name.toLowerCase()];
+  if (first === second) return a.id < b.id ? -1 : 1;
+  return first < second ? -1 : 1;
+}
 
 export const nameOf = (list: Kept<CatalogName[]>, id: string) =>
   list.value.find((one) => one.id === id)?.name ?? '';

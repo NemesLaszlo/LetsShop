@@ -15,6 +15,16 @@ describe('pagesToShow', () => {
   ])('on page %i of %i', (page, count, expected) =>
     expect(pagesToShow(page, count)).toEqual(expected),
   );
+
+  it.each([
+    [1, 5, [1, 2, 3, 4, 5]],
+    [1, 9, [1, null, 9]],
+    [2, 9, [1, 2, null, 9]],
+    [5, 9, [1, null, 5, null, 9]],
+    [9, 9, [1, null, 9]],
+  ])('on page %i of %i on a phone', (page, count, expected) =>
+    expect(pagesToShow(page, count, 0)).toEqual(expected),
+  );
 });
 
 @Component({

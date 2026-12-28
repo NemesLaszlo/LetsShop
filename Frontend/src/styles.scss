@@ -122,6 +122,7 @@ html {
   --app-on-action: light-dark(#ffffff, #1a0a04);
   --app-page: 1200px;
   --app-bar: 56px;
+  --app-bottom-bar: 0px;
   // Behind the pictures of products. Those have a light background of their own in both themes, and the dark theme takes
   // the glare off them.
   --app-tile: #ebeae8;
@@ -138,8 +139,8 @@ html {
   --app-visible-height: 100dvh;
   --app-visible-top: 0px;
 
-  // Whatever gets the focus is scrolled out from behind the bar.
-  scroll-padding-block: calc(var(--app-bar) + 0.75rem) 1rem;
+  // Whatever gets the focus is scrolled out from behind the bars.
+  scroll-padding-block: calc(var(--app-bar) + 0.75rem) calc(var(--app-bottom-bar) + 1rem);
 
   @media (min-width: 720px) {
     --app-bar: 64px;
@@ -162,6 +163,7 @@ html[data-theme='dark'] {
 
 body {
   margin: 0;
+  padding-bottom: var(--app-bottom-bar);
   background: var(--mat-sys-background);
   color: var(--mat-sys-on-background);
   font: 400 1rem/1.5 var(--mat-sys-body-large-font);
@@ -285,6 +287,26 @@ mat-icon svg {
   );
 }
 
+// A page can keep its main action at the bottom of a phone, as the basket does. Messages then appear above it, and the footer
+// can be scrolled out from behind it.
+html:has(.bottom-bar) {
+  --app-bottom-bar: 4.75rem;
+}
+// With a note above its button
+html:has(.bottom-bar .problem) {
+  --app-bottom-bar: 7.75rem;
+}
+html .mat-mdc-snack-bar-container {
+  margin-bottom: calc(8px + var(--app-bottom-bar));
+}
+// The empty space around a message must not catch the finger that is meant for the page behind it.
+.cdk-overlay-pane:has(> .mat-mdc-snack-bar-container) {
+  pointer-events: none;
+
+  > .mat-mdc-snack-bar-container {
+    pointer-events: auto;
+  }
+}
 mat-form-field {
   width: 100%;
 }

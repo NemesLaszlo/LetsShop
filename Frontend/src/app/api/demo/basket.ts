@@ -11,12 +11,14 @@ export interface Line {
 
 const guest = 'guest';
 /** The lines of everybody by the user name, and those of the visitor who is not signed in. */
-const baskets = new Kept<Record<string, Line[]>>('baskets', () => ({
-  anna: [
+const baskets = new Kept<Record<string, Line[]>>('baskets', () => {
+  const { basket, user = guest } = scenario();
+  const annas = [
     { productId: 'p1', quantity: 1 },
     { productId: 'p11', quantity: 2 },
-  ],
-}));
+  ];
+  return { anna: annas, ...(basket && { [user]: basket }) };
+});
 
 /** What a visitor put in before the login moves to the account with the first request after it, as on the server. */
 export function basketLines(): Line[] {

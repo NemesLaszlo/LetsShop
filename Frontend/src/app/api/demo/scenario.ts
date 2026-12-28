@@ -15,6 +15,10 @@ export interface Scenario {
   user?: string;
   /** A new shop: no products, delivery methods, orders or addresses. */
   empty?: boolean;
+  /** What is in the basket at the start, also more than the shop has. */
+  basket?: { productId: string; quantity: number }[];
+  /** The ids of products that are not sold any more. */
+  switchedOff?: string[];
   /** Every request for data fails like this. */
   fail?: ErrorKind;
   /** Requests for data never end. */

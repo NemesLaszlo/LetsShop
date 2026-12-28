@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 import { Confirmation, ConfirmDialog } from './confirm-dialog';
+import { onlyFirstResult } from './first-result';
 
 @Injectable({ providedIn: 'root' })
 export class ConfirmService {
@@ -13,6 +14,7 @@ export class ConfirmService {
       data: confirmation,
       role: 'alertdialog',
       width: '26rem',
+      closePredicate: onlyFirstResult,
     });
     return (await firstValueFrom(dialog.afterClosed())) ?? false;
   }

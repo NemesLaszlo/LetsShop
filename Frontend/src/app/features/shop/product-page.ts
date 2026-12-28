@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -30,7 +30,7 @@ export class ProductPage {
   );
   /** The large picture. Another product starts with its first one. */
   protected readonly shown = linkedSignal(() => this.pictures()[0] ?? null);
-  protected readonly quantity = signal(1);
+  protected readonly quantity = linkedSignal({ source: this.id, computation: () => 1 });
   protected readonly stockText = computed(() => {
     if (!this.product.hasValue()) return '';
     const { availability, stock } = this.product.value();

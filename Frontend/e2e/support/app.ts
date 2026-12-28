@@ -6,6 +6,10 @@ export async function useScenario(page: Page, scenario: Scenario): Promise<void>
   await page.addInitScript((value) => {
     // Only at the start, so that a reload in the test keeps what the application changed.
     sessionStorage['letsshop.demo'] ??= value;
+    // The messages of `Toasts` disappear after some seconds. A slow computer may look for them later than that.
+    const start = window.setTimeout.bind(window);
+    window.setTimeout = ((run: () => void, wait = 0) =>
+      start(run, [4000, 6000].includes(wait) ? 60_000 : wait)) as typeof window.setTimeout;
   }, JSON.stringify(scenario));
 }
 
@@ -51,6 +55,19 @@ export async function ready(page: Page, heading: string): Promise<void> {
   await page.waitForFunction(() =>
     [...document.images].every((image) => image.complete || image.loading === 'lazy'),
   );
-  // The end of short animations.
+  await settled(page);
+}
+
+/** Waits for the end of the short animations: a text that is still fading in has too little contrast. */
+export async function settled(page: Page): Promise<void> {
+  // Time for them to start
   await page.waitForTimeout(300);
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((one) => Number.isFinite(one.effect?.getComputedTiming().endTime))
+        .map((one) => one.finished),
+    ),
+  );
 }

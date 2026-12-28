@@ -10,7 +10,7 @@ import {
 } from '../catalog-api';
 import { Page } from '../page';
 import { drawGear } from './drawings';
-import { brands, Good, goods, lowStock, nameOf, types } from './goods';
+import { brands, byName, Good, goods, lowStock, nameOf, types } from './goods';
 import { answerData, pageOf, refusal, scenario } from './scenario';
 
 function availability({ stock }: Good): Availability {
@@ -30,11 +30,21 @@ function summary(good: Good): ProductSummary {
   };
 }
 
-/** Also for the list of the administration, which asks for more. */
-export function findGoods({ search, brandId, typeId, orderBy, ascending }: ProductQuery): Good[] {
-  const text = search?.trim().toLowerCase() ?? '';
+/**
+ * Finds and orders like the server, and refuses what it refuses, so that no page works only with the demo data. Products of the
+ * same price are in the order of their names. Also for the list of the administration, which asks for more.
+ */
+export function findGoods(query: ProductQuery): Good[] {
+  const { search, brandId, typeId, orderBy, ascending, pageSize } = query;
+  if ((search && (search.length < 2 || search.length > 50)) || pageSize > 48) {
+    throw refusal(400, 'InvalidInput');
+  }
+  const text = search?.toLowerCase() ?? '';
+  const direction = ascending ? 1 : -1;
   const order = (a: Good, b: Good) =>
-    orderBy === 'Price' ? a.price - b.price : a.name.localeCompare(b.name);
+    orderBy === 'Price'
+      ? direction * (a.price - b.price) || byName(a, b)
+      : direction * byName(a, b);
   return goods.value
     .filter(
       (good) =>
@@ -42,7 +52,7 @@ export function findGoods({ search, brandId, typeId, orderBy, ascending }: Produ
         (!brandId || good.brandId === brandId) &&
         (!typeId || good.typeId === typeId),
     )
-    .sort((a, b) => (ascending ? order(a, b) : order(b, a)));
+    .sort(order);
 }
 
 /** An uploaded picture has its address in place of an id. */
@@ -76,11 +86,11 @@ export class DemoCatalogApi extends CatalogApi {
   }
 
   brands(): Observable<CatalogName[]> {
-    return answerData(() => (scenario().empty ? [] : brands.value));
+    return answerData(() => (scenario().empty ? [] : [...brands.value].sort(byName)));
   }
 
   types(): Observable<CatalogName[]> {
-    return answerData(() => (scenario().empty ? [] : types.value));
+    return answerData(() => (scenario().empty ? [] : [...types.value].sort(byName)));
   }
 
   pictureUrl(pictureId: string): string {
