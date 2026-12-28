@@ -71,7 +71,8 @@ Files are never in the database. It has only their names in the store. Every fil
 The browser keeps little: a cookie for the session, a cookie for the basket of a guest, and the first three steps of a checkout until the tab is
 closed.
 
-**What to save.** The database, the file store and your settings. The cache fills itself again.
+**What to save.** The [database](Databases.md#what-to-save), the [file store](Files-and-Mail.md#what-to-save) and your settings. The cache fills
+itself again.
 
 ## One server and several
 
@@ -158,7 +159,7 @@ next run does what is left.
 
 ### Mails
 
-A mail is a row in `EmailMessage`, written in the same transaction as the change it reports. If the change fails, there is no mail. If it is saved,
+A mail is a row in `OutboxEmails`, written in the same transaction as the change it reports. If the change fails, there is no mail. If it is saved,
 the mail waits in the table until it is sent, also when the server stops. A server claims a mail for 5 minutes before it sends it. If it dies in
 that time, another one takes over. When a server dies after sending and before it could note that, the mail is sent once more.
 
@@ -183,21 +184,21 @@ be a minute behind.
 
 | Table | Holds | Belongs to |
 |---|---|---|
-| `Brand`, `ProductType` | names; no name twice, upper and lower case count as the same | |
-| `Product` | name, description, price, stock, active or not | `Brand`, `ProductType` |
-| `ProductPicture` | position, size, key of the file | `Product` |
-| `Basket` | account, or the hash of a guest's cookie; last use | |
-| `BasketItem` | product, quantity | `Basket`, `Product` |
-| `Address` | saved addresses, one of them the default | |
-| `DeliveryMethod` | name, time, price, position, active or not | |
-| `ShopOrder` | the order, see the picture above | |
-| `OrderItem` | product, quantity, and name, brand, type and price as they were | `ShopOrder`, `Product` |
-| `OrderEvent` | the history: what happened, when, by whom, a note | `ShopOrder` |
-| `Refund` | amount, state, source, reason, id at Stripe | `ShopOrder` |
-| `Dispute` | amount, state, reason, last day for an answer, id at Stripe | `ShopOrder` |
-| `StripeEvent` | id, type and times of an event, whether it is handled; not its content | |
-| `Counter` | the last order number, and how far the list of events was read | |
-| `EmailMessage` | mails that wait; the text is removed when a mail is sent or given up on | |
+| `Brands`, `ProductTypes` | names; no name twice, upper and lower case count as the same | |
+| `Products` | name, description, price, stock, active or not | `Brands`, `ProductTypes` |
+| `ProductPictures` | position, size, key of the file | `Products` |
+| `Baskets` | account, or the hash of a guest's cookie; last use | |
+| `BasketItems` | product, quantity | `Baskets`, `Products` |
+| `Addresses` | saved addresses, one of them the default | |
+| `DeliveryMethods` | name, time, price, position, active or not | |
+| `Orders` | the order, see the picture above | |
+| `OrderItems` | product, quantity, and name, brand, type and price as they were | `Orders`, `Products` |
+| `OrderEvents` | the history: what happened, when, by whom, a note | `Orders` |
+| `Refunds` | amount, state, source, reason, id at Stripe | `Orders` |
+| `Disputes` | amount, state, reason, last day for an answer, id at Stripe | `Orders` |
+| `StripeEvents` | id, type and times of an event, whether it is handled; not its content | |
+| `Counters` | the last order number, and how far the list of events was read | |
+| `OutboxEmails` | mails that wait; the text is removed when a mail is sent or given up on | |
 | `JobRun` | when each job was last claimed | |
 
 CommonLibraries adds tables for accounts (`Account`, `AccountLogin`, `AccountPermission`, `AccountSession`, `AccountToken`, `AccountState`,

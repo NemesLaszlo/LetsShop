@@ -40,7 +40,7 @@ working on its payment. "Back" in the payment step also cancels the order and pu
 | `Paid` | The money is there. Pack it. | Stripe, never a person. In the demo, the button "Pay (demo)". |
 | `Shipped` | On its way, with a tracking number if there is one. | the team |
 | `Delivered` | It has arrived. | the team |
-| `Cancelled` | It was not paid, or not with the right amount. The goods are back in stock. | see below |
+| `Canceled` | It was not paid, or not with the right amount. The goods are back in stock. | see below |
 | `Refunded` | No money is left. All of it was paid back or lost in a [dispute](Payments.md#disputes). | the shop, when the last part is gone |
 
 "The team" is everybody with the permission "Manage orders", see [Permissions](Permissions.md).
@@ -185,13 +185,13 @@ them changes nothing and does nothing else either.
 |---|---|---|---|
 | | `PendingPayment` | the stock is enough | stock down, `ReservedUntil`, history |
 | `PendingPayment` | `Paid` | Stripe says `succeeded` with the amount and currency of the order, or the demo payment | `PaidAt`, history, mail to buyer and seller |
-| `PendingPayment` | `Cancelled` | Stripe was asked before, and the PaymentIntent is still the same | stock up, `CancelReason`, history, a mail only when the time was over and Stripe did not receive another amount |
+| `PendingPayment` | `Canceled` | Stripe was asked before, and the PaymentIntent is still the same | stock up, `CancelReason`, history, a mail only when the time was over and Stripe did not receive another amount |
 | `Paid` | `Shipped` | `RefundedAmount + LostAmount < Total` | `ShippedAt`, tracking number, history, mail |
 | `Shipped` | `Delivered` | | `DeliveredAt`, history |
 | `Paid`, `Shipped`, `Delivered` | `Refunded` | succeeded refunds and lost disputes together are the whole total | history |
 | `Refunded` | `Delivered`, `Shipped` or `Paid`, by the dates that are set | the money is back | history, attention |
 
-There is no other change. A payment of the right amount that arrives for a `Cancelled` order is paid back, and the order stays `Cancelled`. The
+There is no other change. A payment of the right amount that arrives for a `Canceled` order is paid back, and the order stays `Canceled`. The
 values of `CancelReason` are under [Closing an unpaid order](Payments.md#closing-an-unpaid-order).
 
 An order whose money is all on its way back cannot be shipped either. A pending refund already counts in `RefundedAmount`, although the state
@@ -204,7 +204,7 @@ Each line of the history has a type, a time and an actor: `Customer`, `Administr
 
 | Type | When |
 |---|---|
-| `Created`, `Paid`, `Cancelled`, `Shipped`, `Delivered`, `Refunded` | the order came into this state |
+| `Created`, `Paid`, `Canceled`, `Shipped`, `Delivered`, `Refunded` | the order came into this state |
 | `RefundedUndone` | the order went back from `Refunded` |
 | `TrackingCorrected` | the team changed the tracking number |
 | `AttentionSet`, `AttentionCleared` | a text for attention was written; all open ones were cleared |
@@ -253,9 +253,9 @@ number.
 
 | Rows | |
 |---|---|
-| `Basket`, `BasketItem`, `Address` | deleted |
-| `ShopOrder` | stays, its `AccountId` is empty afterwards |
-| `OrderItem`, `OrderEvent`, `Refund`, `Dispute` | stay with the order |
+| `Baskets`, `BasketItems`, `Addresses` | deleted |
+| `Orders` | stays, its `AccountId` is empty afterwards |
+| `OrderItems`, `OrderEvents`, `Refunds`, `Disputes` | stay with the order |
 
 All of it happens in the transaction that deletes the account. For a few seconds another server can still trust the session of the deleted account
 and save a basket or an address. A clean-up every 6 hours removes such rows.

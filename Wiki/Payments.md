@@ -94,7 +94,8 @@ order follows. If the customer was faster, the order is paid.
 
 This is rare, but it can happen, for example with a voucher that somebody pays a day later. The goods may be sold to somebody else by then, so the
 shop does not bring the order back to life. It pays the whole amount back and marks the order for the team. The customer gets a mail when
-the refund has succeeded. To avoid such cases, leave vouchers and bank transfers switched off in the Stripe Dashboard.
+the refund has succeeded. To avoid such cases, leave [vouchers and bank transfers](Stripe.md#payment-methods) switched off in the Stripe
+Dashboard.
 
 ### The amount is not that of the order
 
@@ -266,7 +267,7 @@ The webhook, the returning browser (`POST /api/orders/{id}/payment/refresh`), th
 |---|---|
 | `succeeded`, amount and currency as in the order | `PendingPayment` becomes `Paid`, with the history entry and the mails in the same transaction |
 | `succeeded`, another amount or currency | not paid, whatever state the order has; attention, only once for an order, with the amount and currency that Stripe received; no refund by the shop |
-| `succeeded`, amount and currency as in the order, but the order is `Cancelled` | pays it back, see [Refunds, step by step](#refunds-step-by-step); attention; the order stays `Cancelled` |
+| `succeeded`, amount and currency as in the order, but the order is `Canceled` | pays it back, see [Refunds, step by step](#refunds-step-by-step); attention; the order stays `Canceled` |
 | `processing` | the order waits, keeps its goods and is never canceled by the shop |
 | `requires_payment_method` with an error | saves Stripe's text for the customer; counts the failed try once for each charge; with the tenth it closes the order |
 | `canceled` | closes the order |
@@ -281,7 +282,7 @@ An order is closed in this sequence, whoever asks for it:
 1. Read the PaymentIntent and cancel it at Stripe, unless it is `processing`, `succeeded` or already `canceled`.
 2. If the payment has succeeded or a bank is working on it, apply that answer and stop. The customer was faster. A payment with another amount or
    currency does not stop the closing. It sets attention, and the order is closed all the same, without the mail that it was not paid in time.
-3. Set the order to `Cancelled` only if it is still `PendingPayment` and still has the same PaymentIntent. The stock comes back in the same
+3. Set the order to `Canceled` only if it is still `PendingPayment` and still has the same PaymentIntent. The stock comes back in the same
    transaction.
 
 The order keeps the reason:
@@ -323,7 +324,7 @@ The shop uses these twelve types:
 - `refund.created`, `refund.updated`, `refund.failed`
 - `charge.dispute.created`, `charge.dispute.updated`, `charge.dispute.closed`, `charge.dispute.funds_withdrawn`, `charge.dispute.funds_reinstated`
 
-A refund or dispute can be reported before the payment itself. For an order that is `PendingPayment` or `Cancelled`, the shop therefore applies the
+A refund or dispute can be reported before the payment itself. For an order that is `PendingPayment` or `Canceled`, the shop therefore applies the
 payment first.
 
 Test keys work without a webhook secret. The shop then hears of payments from the browser that comes back, from its look at orders whose time is
@@ -373,7 +374,7 @@ shop repeats a refund, it first looks for it at Stripe by `metadata.refundId`.
 webhook, browser and job see the payment at the same moment. It covers what is left after refunds that somebody already made in the Dashboard. If
 this one fails, the shop does not send another.
 
-**A refund from the Dashboard** has no `metadata.refundId`. The shop adds it with the source `Dashboard`, also on a `Cancelled` order and also while
+**A refund from the Dashboard** has no `metadata.refundId`. The shop adds it with the source `Dashboard`, also on a `Canceled` order and also while
 refunds are blocked, because this money has left already. When it has succeeded, the buyer gets the mail. A refund of a payment that never counted,
 because its amount or currency was wrong, is ignored. A refund that does not fit into what is left gets no row. The order asks for attention once,
 and a later event or "Sync" counts the refund when it fits.
