@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { collectErrors, customer, useScenario, visitor } from '../support/app';
+import { basketLink, collectErrors, customer, useScenario, visitor } from '../support/app';
 import { expectReachableWithKeyboard } from '../support/checks';
 import { testPages } from '../support/pages';
 
@@ -147,6 +147,28 @@ test('deletes the own account after the password', async ({ page }) => {
   await page.goto('/account');
   await expect(page).toHaveURL(/\/login/);
 });
+
+for (const [password, says] of [
+  ['the right one', 'Your account was deleted'],
+  ['wrong', 'This password is wrong.'],
+]) {
+  test(`"${says}" is said also after the back button`, async ({ page }) => {
+    await useScenario(page, customer);
+    await page.goto('/account');
+    await basketLink(page).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Basket' })).toBeVisible();
+    await page.goBack();
+    await page.getByRole('button', { name: 'Delete account' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Delete your account?' });
+    await dialog.getByLabel('Password', { exact: true }).fill(password);
+    // Forward is the same for the page as back, and leads to another page of the shop here.
+    await dialog.getByRole('button', { name: 'Delete account' }).evaluate((button: HTMLElement) => {
+      button.click();
+      history.forward();
+    });
+    await expect(page.getByText(says)).toBeVisible();
+  });
+}
 
 test('the forms can be used while the keyboard is open', async ({ page }) => {
   await useScenario(page, visitor);

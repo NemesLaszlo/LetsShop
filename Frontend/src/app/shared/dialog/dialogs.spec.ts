@@ -1,3 +1,5 @@
+import { Location } from '@angular/common';
+import { SpyLocation } from '@angular/common/testing';
 import { ApplicationRef, Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialogRef } from '@angular/material/dialog';
@@ -16,7 +18,11 @@ class Question {
 }
 
 describe('Dialogs', () => {
-  beforeEach(() => (isBusy = false));
+  beforeEach(() => {
+    isBusy = false;
+    TestBed.configureTestingModule({ providers: [{ provide: Location, useClass: SpyLocation }] });
+  });
+  const goBack = () => (TestBed.inject(Location) as SpyLocation).simulateUrlPop('/before');
 
   const escape = () =>
     document.body.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 27, bubbles: true }));
@@ -47,10 +53,17 @@ describe('Dialogs', () => {
     expect(await answer).toBe('yes');
   });
 
+  it('is canceled by the back button', async () => {
+    const [answer] = await ask();
+    goBack();
+    expect(await answer).toBeUndefined();
+  });
+
   it('is closed only by a result while it is busy', async () => {
     const [answer] = await ask();
     isBusy = true;
     escape();
+    goBack();
     dialog.close();
     dialog.close('saved');
     expect(await answer).toBe('saved');

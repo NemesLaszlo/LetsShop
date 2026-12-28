@@ -3,7 +3,6 @@ import { MatButton } from '@angular/material/button';
 import { Session } from '../../core/session';
 import { Dialogs } from '../../shared/dialog/dialogs';
 import { formDialog } from '../../shared/dialog/form-dialog';
-import { Toasts } from '../../shared/toasts';
 import { AddressesSection } from './addresses/addresses-section';
 import { DeleteAccountDialog } from './delete-account-dialog';
 import { OwnDataSection } from './own-data-section';
@@ -74,11 +73,8 @@ import { OwnDataSection } from './own-data-section';
 export class OwnAccountPage {
   protected readonly session = inject(Session);
   private readonly dialogs = inject(Dialogs);
-  private readonly toasts = inject(Toasts);
 
-  protected async deleteAccount(): Promise<void> {
-    const deleted = await this.dialogs.open<boolean>(DeleteAccountDialog, formDialog);
-    // The session has already led to the shop.
-    if (deleted) this.toasts.done('Your account was deleted');
+  protected deleteAccount(): void {
+    void this.dialogs.open(DeleteAccountDialog, formDialog);
   }
 }

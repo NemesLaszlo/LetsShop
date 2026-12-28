@@ -12,6 +12,7 @@ import { AccountApi, SignedInUser } from '../api/account-api';
 import { AppInfo } from './app-info';
 import { links } from './links';
 import { holds, Permission } from './permissions';
+import { returnUrlOf } from './return-url';
 import { Session } from './session';
 
 /** The error page, without changing the address, so that a reload tries the same page again. */
@@ -58,7 +59,7 @@ function withUser(decide: Decision): CanActivateFn {
 
 export const signedInGuard: CanActivateFn = withUser(
   (user, router, url) =>
-    !!user || router.createUrlTree([links.login], { queryParams: { returnUrl: url } }),
+    !!user || router.createUrlTree([links.login], { queryParams: { returnUrl: returnUrlOf(url) } }),
 );
 
 /** For the sign-in and the registration page. */

@@ -48,6 +48,6 @@ describe('StripeLoader', () => {
     const create = vi.fn(() => stripe);
     vi.stubGlobal('Stripe', create);
     expect(await loader.load()).toBe(stripe);
-    expect(create).toHaveBeenCalledWith('pk_test_123');
+    expect(create).toHaveBeenCalledWith('pk_test_123', { locale: 'en' });
   });
 });

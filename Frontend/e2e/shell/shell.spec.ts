@@ -156,7 +156,7 @@ test('searches from every page', async ({ page }) => {
 test('has no search in the checkout', async ({ page }) => {
   await useScenario(page, customer);
   await page.goto('/checkout');
-  await expect(page.getByRole('heading', { level: 1, name: 'Checkout' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Address' })).toBeVisible();
   await expect(page.getByRole('searchbox')).toHaveCount(0);
 });
 

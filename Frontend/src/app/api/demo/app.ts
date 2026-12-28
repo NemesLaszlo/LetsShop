@@ -4,6 +4,9 @@ import { AppError } from '../../core/http/app-error';
 import { AppApi, AppDetails } from '../app-api';
 import { answer, scenario } from './scenario';
 
+/** Where the shop ships to. */
+export const countries = ['US', 'CA'];
+
 @Injectable()
 export class DemoAppApi extends AppApi {
   details(): Observable<AppDetails> {
@@ -26,7 +29,7 @@ export class DemoAppApi extends AppApi {
         shop: {
           currency: 'usd',
           currencyDigits: 2,
-          countries: ['US', 'CA'],
+          countries,
           reservationMinutes: 30,
           links: scenario().empty ? none : links,
         },

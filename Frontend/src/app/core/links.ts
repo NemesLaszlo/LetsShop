@@ -7,6 +7,7 @@ export const links = {
   product: (id: string) => `/products/${id}`,
   basket: '/basket',
   checkout: '/checkout',
+  checkoutStep: (step: string) => `/checkout/${step}`,
   payment: (orderId: string) => `/checkout/payment/${orderId}`,
   orders: '/orders',
   order: (id: string) => `/orders/${id}`,

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { newId } from '../../core/new-id';
 import { AddressesApi, maxAddresses, NewAddress, SavedAddress } from '../addresses-api';
+import { countries } from './app';
 import { answerData, Kept, refusal, scenario } from './scenario';
 
 export const annasAddress: SavedAddress = {
@@ -17,10 +18,19 @@ export const annasAddress: SavedAddress = {
   isDefault: true,
 };
 
-export const addresses = new Kept<SavedAddress[]>('addresses', () => [
-  annasAddress,
-  { ...annasAddress, id: 'a2', line1: '3 Mill Road', line2: null, isDefault: false },
-]);
+export const addresses = new Kept<SavedAddress[]>('addresses', () =>
+  Array.from({ length: scenario().addresses ?? 2 }, (_, index) =>
+    index === 0
+      ? annasAddress
+      : {
+          ...annasAddress,
+          id: `a${index + 1}`,
+          line1: `${2 * index + 1} Mill Road`,
+          line2: null,
+          isDefault: false,
+        },
+  ),
+);
 
 export function findAddress(id: string | null): SavedAddress | undefined {
   return addresses.value.find((one) => one.id === id);
@@ -38,14 +48,23 @@ export function saveAddress(address: SavedAddress): SavedAddress {
   return address;
 }
 
+function checkCountry({ country }: NewAddress): void {
+  if (!countries.includes(country)) throw refusal(409, 'CountryNotServed');
+}
+
 @Injectable()
 export class DemoAddressesApi extends AddressesApi {
   list(): Observable<SavedAddress[]> {
-    return answerData(() => (scenario().empty ? [] : addresses.value));
+    return answerData(() =>
+      scenario().empty
+        ? []
+        : [...addresses.value].sort((a, b) => Number(b.isDefault) - Number(a.isDefault)),
+    );
   }
 
   create(address: NewAddress): Observable<SavedAddress> {
     return answerData(() => {
+      checkCountry(address);
       if (addresses.value.length >= maxAddresses) throw refusal(409, 'AddressLimitReached');
       return saveAddress({ ...address, id: newId() });
     });
@@ -53,6 +72,7 @@ export class DemoAddressesApi extends AddressesApi {
 
   update(id: string, address: NewAddress): Observable<SavedAddress> {
     return answerData(() => {
+      checkCountry(address);
       if (!findAddress(id)) throw refusal(404, 'AddressNotFound');
       return saveAddress({ ...address, id });
     });
@@ -60,6 +80,7 @@ export class DemoAddressesApi extends AddressesApi {
 
   delete(id: string): Observable<void> {
     return answerData(() => {
+      if (!findAddress(id)) throw refusal(404, 'AddressNotFound');
       addresses.value = addresses.value.filter((one) => one.id !== id);
     });
   }

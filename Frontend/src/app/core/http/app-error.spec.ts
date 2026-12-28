@@ -45,7 +45,7 @@ describe('toAppError', () => {
   it('tells a service that is away from a server that is away', () => {
     const error = response(503, { requestId: 'abc', error: 'PaymentUnavailable' });
     expect(error.kind).toBe('unavailable');
-    expect(error.text).toContain('Nothing was charged.');
+    expect(error.text).toContain('The payment service does not answer.');
     expect(error.text).toContain('Request: abc');
   });
 

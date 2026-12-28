@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BasketApi, BasketContent, BasketItem, maxQuantity } from '../basket-api';
+import { BasketApi, BasketContent, BasketItem, maxProducts, maxQuantity } from '../basket-api';
 import { goods } from './goods';
 import { answerData, Kept, refusal, scenario } from './scenario';
 
@@ -25,7 +25,8 @@ export function basketLines(): Line[] {
   const owner = scenario().user ?? guest;
   const before = baskets.value[guest] ?? [];
   if (owner !== guest && before.length > 0) {
-    const own = before.reduce(withMore, baskets.value[owner] ?? []);
+    // What was put in last is left out when there is no room for everything.
+    const own = before.reduce(withMore, baskets.value[owner] ?? []).slice(0, maxProducts);
     baskets.value = { ...baskets.value, [owner]: own, [guest]: [] };
   }
   return baskets.value[owner] ?? [];
@@ -69,15 +70,11 @@ export class DemoBasketApi extends BasketApi {
   }
 
   add(productId: string, quantity: number): Observable<BasketContent> {
-    return this.change(productId, (lines) => withMore(lines, { productId, quantity }));
+    return this.put(productId, (before) => Math.min(before + quantity, maxQuantity));
   }
 
   setQuantity(productId: string, quantity: number): Observable<BasketContent> {
-    return this.change(productId, (lines) =>
-      lines
-        .map((line) => (line.productId === productId ? { productId, quantity } : line))
-        .filter((line) => line.quantity > 0),
-    );
+    return quantity === 0 ? this.remove(productId) : this.put(productId, () => quantity);
   }
 
   remove(productId: string): Observable<BasketContent> {
@@ -94,14 +91,19 @@ export class DemoBasketApi extends BasketApi {
     });
   }
 
-  private change(productId: string, update: (lines: Line[]) => Line[]): Observable<BasketContent> {
+  private put(productId: string, change: (before: number) => number): Observable<BasketContent> {
     return answerData(() => {
       const good = goods.value.find(({ id, isActive }) => id === productId && isActive);
       if (!good) throw refusal(404, 'ProductNotFound');
-      const lines = update(basketLines());
-      const wanted = lines.find((line) => line.productId === productId)?.quantity ?? 0;
-      if (wanted > good.stock) throw refusal(409, 'NotEnoughStock', { available: good.stock });
-      setBasketLines(lines);
+      const lines = basketLines();
+      const known = lines.find((line) => line.productId === productId);
+      const quantity = change(known?.quantity ?? 0);
+      if (quantity > good.stock) {
+        throw refusal(409, 'NotEnoughStock', { productId, available: good.stock });
+      }
+      if (!known && lines.length >= maxProducts) throw refusal(409, 'BasketFull');
+      const line = { productId, quantity };
+      setBasketLines(known ? lines.map((one) => (one === known ? line : one)) : [...lines, line]);
       return basketContent();
     });
   }

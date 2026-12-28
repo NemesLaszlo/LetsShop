@@ -1,4 +1,6 @@
-import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { computed, DOCUMENT, inject, Injectable, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
 const key = 'letsshop.theme';
@@ -9,6 +11,14 @@ export class Theme {
   private readonly document = inject(DOCUMENT);
   private readonly current = signal<ThemeChoice>(this.read());
   readonly choice = this.current.asReadonly();
+  private readonly system = toSignal(
+    inject(BreakpointObserver).observe('(prefers-color-scheme: dark)'),
+    { requireSync: true },
+  );
+  /** For something that the style sheets do not reach, such as the payment form of Stripe. */
+  readonly isDark = computed(() =>
+    this.current() === 'system' ? this.system().matches : this.current() === 'dark',
+  );
 
   constructor() {
     this.apply(this.current());

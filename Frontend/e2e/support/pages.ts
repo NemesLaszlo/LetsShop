@@ -17,6 +17,8 @@ export interface TestedPage {
   heading: string;
   /** Without it, the customer "Anna" is signed in. */
   scenario?: Scenario;
+  /** Before the page is opened, for example `standInForStripe`. */
+  before?: (page: Page) => Promise<unknown>;
   /** Opens something on the page first, such as a menu or a dialog. */
   open?: (page: Page) => Promise<void>;
   /** The page fills the window and scrolls inside, or something lies above it, so the window keeps its size. */
@@ -50,6 +52,7 @@ export function testPages(pages: readonly TestedPage[]): void {
 
         test(`picture of ${tested.name}`, { tag: '@picture' }, async ({ page }) => {
           await show(page, tested);
+          await picturesShown(page);
           const folder = process.env['SCREENSHOTS'] ?? 'test-results/screenshots';
           await page.screenshot({
             path: join(folder, `${tested.name}-${theme}-${test.info().project.name}.png`),
@@ -61,7 +64,8 @@ export function testPages(pages: readonly TestedPage[]): void {
   }
 }
 
-async function show(page: Page, { path, heading, scenario, open, fixed }: TestedPage) {
+async function show(page: Page, { path, heading, scenario, before, open, fixed }: TestedPage) {
+  await before?.(page);
   await useScenario(page, scenario ?? customer);
   await page.goto(path);
   if (!scenario?.hang) await ready(page, heading);
@@ -77,6 +81,30 @@ async function showEverything(page: Page): Promise<void> {
   const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
   const needed = await page.evaluate(() => document.documentElement.scrollHeight);
   await page.setViewportSize({ width, height: Math.max(height, needed) });
+}
+
+/**
+ * Waits until everything in the window that has a picture shows it. A picture further down is loaded only when the window has
+ * grown, so `ready` cannot wait for it. A product without a picture is drawn by the page and is not waited for.
+ */
+async function picturesShown(page: Page): Promise<void> {
+  const missing = () =>
+    page.evaluate(() =>
+      [...document.images]
+        .filter((image) => {
+          const { top, bottom } = image.getBoundingClientRect();
+          const isInView = image.checkVisibility() && bottom > 0 && top < innerHeight;
+          return isInView && !(image.complete && image.naturalWidth > 0);
+        })
+        .map((image) => image.currentSrc.slice(0, 80) || image.alt),
+    );
+  await expect.poll(missing, 'pictures that are not there').toEqual([]);
+  // Loaded is not yet drawn: `decoding="async"` lets the page appear first.
+  await page.evaluate(() =>
+    Promise.all(
+      [...document.images].filter((one) => one.naturalWidth > 0).map((one) => one.decode()),
+    ),
+  );
 }
 
 /**

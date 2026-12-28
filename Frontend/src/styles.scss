@@ -58,6 +58,11 @@ html {
       state-layer-size: $control-height,
     )
   );
+  @include mat.radio-overrides(
+    (
+      state-layer-size: $control-height,
+    )
+  );
   @include mat.button-toggle-overrides(
     (
       height: $control-height,
@@ -332,6 +337,29 @@ mat-form-field {
 .choice.mat-mdc-menu-item[aria-checked='true']::before {
   background: var(--mat-sys-on-surface-variant);
   mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/></svg>');
+}
+// One of several choices with more than one line, such as an address: a row that can be pressed anywhere
+.choice-row.mat-mdc-radio-button {
+  display: block;
+
+  label {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+    padding: 0.375rem 1rem 0.375rem 0.375rem;
+    font: inherit;
+    cursor: pointer;
+  }
+  // The first line next to the middle of the circle
+  .mdc-label {
+    flex: 1;
+    min-width: 0;
+    padding: 0.625rem 0;
+  }
+  &.mat-mdc-radio-disabled,
+  &.mat-mdc-radio-disabled label {
+    cursor: default;
+  }
 }
 // Seven days next to each other, each large enough for a finger. Material has the same selector with one class less.
 .mat-datepicker-content .mat-datepicker-content-container .mat-calendar {

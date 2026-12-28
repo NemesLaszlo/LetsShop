@@ -4,7 +4,7 @@ import { newId } from '../../core/new-id';
 import { annasAddress } from './addresses';
 import { brands, Good, goods, moveStock, nameOf } from './goods';
 import { me, people } from './people';
-import { Kept, refusal, scenario } from './scenario';
+import { Kept, refusal, scenario, stripePayment } from './scenario';
 
 /** The orders of the demo, for the pages of the customers and for those of the administration. */
 
@@ -14,6 +14,10 @@ const day = 24 * 60 * minute;
 export interface StoredOrder extends AdminOrder {
   /** The user name. */
   owner: string;
+  /** The checkout that it came from. The same one never gives a second order. */
+  checkoutId: string | null;
+  /** How often somebody tried to pay without success. */
+  failedTries: number;
 }
 
 export function toItem(
@@ -46,6 +50,8 @@ export function newOrder(
   return {
     id: newId(),
     owner,
+    checkoutId: null,
+    failedTries: 0,
     number: 100_000,
     createdAt: new Date(),
     status: 'PendingPayment',
@@ -64,7 +70,7 @@ export function newOrder(
     canCancel: true,
     paymentError: null,
     refunds: [],
-    isDemo: true,
+    isDemo: scenario().payments !== 'Stripe',
     buyer: people.value.find(({ userName }) => userName === owner)?.displayName ?? owner,
     disputes: [],
     history: [newEvent('Created', 'Customer')],
@@ -90,7 +96,7 @@ function firstOrders(): StoredOrder[] {
   return Array.from({ length: 27 }, (_, index) => {
     const isAnnas = index < states.length;
     const status = isAnnas ? states[index] : states[1 + (index % 3)];
-    const chosen = [goods.value[(index * 5 + 1) % 18], goods.value[(index * 7 + 9) % 18]];
+    const chosen = [goods.value[(index * 5 + 1) % 18], goods.value[(index * 7 + 10) % 18]];
     const order = newOrder(
       isAnnas ? 'anna' : buyers[index % buyers.length],
       chosen.slice(0, 1 + (index % 2)).map((good, at) => toItem(good, 1 + at)),
@@ -118,15 +124,41 @@ function firstOrders(): StoredOrder[] {
 
 const book = new Kept<StoredOrder[]>('orders', firstOrders);
 
+/** A bank debit can take days. Until then nobody can pay or cancel the order. */
+export function isAtTheBank({ id, status }: StoredOrder): boolean {
+  return status === 'PendingPayment' && stripePayment(id)?.status === 'processing';
+}
+
+/** What a job of the server does: an order that nobody paid in time gives its goods back. */
+function endLateOrders(): void {
+  const isLate = (order: StoredOrder) =>
+    order.status === 'PendingPayment' &&
+    !['processing', 'succeeded'].includes(stripePayment(order.id)?.status ?? '') &&
+    (order.reservedUntil?.getTime() ?? Infinity) < Date.now();
+  const late = book.value.filter(isLate);
+  if (late.length === 0) return;
+  late.forEach(({ items }) => moveStock(items));
+  book.value = book.value.map((order) =>
+    late.includes(order)
+      ? {
+          ...order,
+          status: 'Canceled',
+          history: [...order.history, newEvent('Canceled', 'Shop', 'The time to pay was over.')],
+        }
+      : order,
+  );
+}
+
 /** Newest first, with what follows from the state. */
 export function orders(): StoredOrder[] {
   if (scenario().empty) return [];
+  endLateOrders();
   return book.value.map((order) => {
-    const isUnpaid = order.status === 'PendingPayment';
+    const isUnpaid = order.status === 'PendingPayment' && !isAtTheBank(order);
     const hasMoney = ['Paid', 'Shipped', 'Delivered'].includes(order.status);
     return {
       ...order,
-      canPay: isUnpaid,
+      canPay: isUnpaid && (order.reservedUntil?.getTime() ?? 0) > Date.now(),
       canCancel: isUnpaid,
       reservedUntil: isUnpaid ? order.reservedUntil : null,
       refundable: hasMoney ? order.total - order.refundedAmount : 0,
@@ -160,9 +192,9 @@ export function changeOrder(
 }
 
 /** The goods come back into stock. */
-export function cancelOrder(id: string, actor: OrderActor): StoredOrder {
+export function cancelOrder(id: string, actor: OrderActor, note?: string): StoredOrder {
   return changeOrder(id, ['PendingPayment'], ({ items, history }) => {
     moveStock(items);
-    return { status: 'Canceled', history: [...history, newEvent('Canceled', actor)] };
+    return { status: 'Canceled', history: [...history, newEvent('Canceled', actor, note)] };
   });
 }

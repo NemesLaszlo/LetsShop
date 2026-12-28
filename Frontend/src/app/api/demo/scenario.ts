@@ -15,6 +15,8 @@ export interface Scenario {
   user?: string;
   /** A new shop: no products, delivery methods, orders or addresses. */
   empty?: boolean;
+  /** How many addresses are saved at the start. */
+  addresses?: number;
   /** What is in the basket at the start, also more than the shop has. */
   basket?: { productId: string; quantity: number }[];
   /** The ids of products that are not sold any more. */
@@ -56,6 +58,21 @@ export class Kept<T> {
     this.current = value;
     write(`${key}.${this.name}`, value);
   }
+}
+
+/** A payment of the browser tests. Their stand-in for Stripe writes it, and the demo reads it as the server asks Stripe. */
+export interface StripePayment {
+  status: 'processing' | 'succeeded' | 'failed';
+  error?: string;
+  /** How often somebody tried. */
+  tries: number;
+}
+
+/** The client secret of the payment for an order. The stand-in knows a payment by it. */
+export const secretOf = (orderId: string) => `demo_${orderId}`;
+
+export function stripePayment(orderId: string): StripePayment | undefined {
+  return read<Record<string, StripePayment>>(`${key}.stripe`)?.[secretOf(orderId)];
 }
 
 const isoTime = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/;

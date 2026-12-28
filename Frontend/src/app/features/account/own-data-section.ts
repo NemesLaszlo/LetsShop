@@ -20,6 +20,7 @@ import { saveFile } from './save-file';
       disabledInteractive
       [showProgress]="loading()"
       [attr.aria-busy]="loading() || null"
+      [attr.aria-label]="loading() ? 'Please wait' : null"
       (click)="download()"
     >
       Download my data
@@ -28,7 +29,7 @@ import { saveFile } from './save-file';
           progressIndicator
           mode="indeterminate"
           diameter="20"
-          aria-label="Please wait"
+          aria-hidden="true"
         />
       }
     </button>

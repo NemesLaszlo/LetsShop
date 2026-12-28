@@ -3,11 +3,17 @@ import { Observable } from 'rxjs';
 import { Order, OrderQuery, OrdersApi } from '../orders-api';
 import { Page } from '../page';
 import { basketLines, setBasketLines, withMore } from './basket';
-import { cancelOrder, changeOrder, findOrder, newEvent, orders } from './order-book';
-import { answerData, pageOf, refusal, scenario } from './scenario';
+import { goods } from './goods';
+import { cancelOrder, findOrder, isAtTheBank, orders } from './order-book';
+import { checkPayment, declineOrder, payOrder } from './payments';
+import { answerData, pageOf, refusal, scenario, secretOf } from './scenario';
 
 /** Anna when nobody is signed in, because the pages of orders need a login anyway. */
 const owner = () => scenario().user ?? 'anna';
+const own = (id: string) => findOrder(id, owner());
+
+/** Stripe takes no smaller payment than 50 cents. */
+const smallestPayment = 50;
 
 @Injectable()
 export class DemoOrdersApi extends OrdersApi {
@@ -22,20 +28,34 @@ export class DemoOrdersApi extends OrdersApi {
   }
 
   order(id: string): Observable<Order> {
-    return answerData(() => findOrder(id, owner()));
+    return answerData(() => own(id));
   }
 
   cancel(id: string): Observable<Order> {
-    return answerData(() => cancelOrder(findOrder(id, owner()).id, 'Customer'));
+    return answerData(() => {
+      // "Stripe" is asked first, so that nobody loses an order that is paid already.
+      const order = checkPayment(own(id).id);
+      if (isAtTheBank(order)) throw refusal(409, 'PaymentInProgress');
+      return cancelOrder(order.id, 'Customer');
+    });
   }
 
   toBasket(id: string): Observable<void> {
     return answerData(() => {
-      const { items } = findOrder(id, owner());
+      const { items } = own(id);
+      const stock = new Map(goods.value.map((one) => [one.id, one.isActive ? one.stock : 0]));
+      const wanted = items
+        .map(({ productId, quantity }) => ({ productId, quantity }))
+        .reduce(withMore, basketLines());
+      const isAgain = (productId: string) => items.some((item) => item.productId === productId);
       setBasketLines(
-        items
-          .map(({ productId, quantity }) => ({ productId, quantity }))
-          .reduce(withMore, basketLines()),
+        wanted
+          .map((line) =>
+            isAgain(line.productId)
+              ? { ...line, quantity: Math.min(line.quantity, stock.get(line.productId) ?? 0) }
+              : line,
+          )
+          .filter(({ quantity }) => quantity > 0),
       );
     });
   }
@@ -43,22 +63,29 @@ export class DemoOrdersApi extends OrdersApi {
   startPayment(id: string): Observable<{ clientSecret: string }> {
     return answerData(() => {
       if (scenario().payments !== 'Stripe') throw refusal(409, 'PaymentsNotConfigured');
-      return { clientSecret: `demo_${findOrder(id, owner()).id}` };
+      const order = checkPayment(own(id).id);
+      if (order.isDemo) throw refusal(409, 'OrderOfOtherMode');
+      if (isAtTheBank(order)) throw refusal(409, 'PaymentInProgress');
+      if (!order.canPay) throw refusal(409, 'OrderWrongStatus');
+      if (order.total < smallestPayment) {
+        cancelOrder(order.id, 'Shop');
+        throw refusal(409, 'AmountTooSmall');
+      }
+      return { clientSecret: secretOf(order.id) };
     });
   }
 
-  /** The stand-in for the form of Stripe in the browser tests always pays. */
   refreshPayment(id: string): Observable<Order> {
-    return this.payDemo(id, 'Succeed');
+    return answerData(() => checkPayment(own(id).id));
   }
 
   payDemo(id: string, outcome: 'Succeed' | 'Decline'): Observable<Order> {
-    return answerData(() =>
-      changeOrder(findOrder(id, owner()).id, ['PendingPayment'], ({ history }) =>
-        outcome === 'Succeed'
-          ? { status: 'Paid', paymentError: null, history: [...history, newEvent('Paid', 'Shop')] }
-          : { paymentError: 'Your card was declined.' },
-      ),
-    );
+    return answerData(() => {
+      if ((scenario().payments ?? 'Demo') !== 'Demo') throw refusal(404, 'NotFound');
+      const order = own(id);
+      return outcome === 'Succeed'
+        ? payOrder(order.id)
+        : declineOrder(order.id, 'Your card was declined.', order.failedTries + 1);
+    });
   }
 }

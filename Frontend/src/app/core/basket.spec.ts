@@ -56,8 +56,31 @@ describe('Basket', () => {
     expect(basket.count()).toBe(0);
   });
 
-  it('keeps the answer to the latest request, whichever arrives last', () => {
+  it('sends a change only after the one before it was answered', () => {
+    const added = vi.fn();
     basket.add('p1').subscribe();
+    basket.add('p2').subscribe(added);
+    expect(answers).toHaveLength(2);
+    answers[1].next(withPieces(1));
+    answers[1].complete();
+    expect(answers).toHaveLength(3);
+    answers[2].next(withPieces(1, 1));
+    expect(added).toHaveBeenCalledExactlyOnceWith(withPieces(1, 1));
+    expect(basket.count()).toBe(2);
+  });
+
+  it('goes on after a change that failed, and tells only who asked for it', () => {
+    const failed = vi.fn();
+    basket.add('p1').subscribe({ error: failed });
+    basket.add('p2').subscribe();
+    answers[1].error(new Error());
+    expect(failed).toHaveBeenCalledOnce();
+    answers[2].next(withPieces(1));
+    expect(basket.count()).toBe(1);
+  });
+
+  it('keeps the answer to the latest request, whichever arrives last', () => {
+    basket.refresh();
     basket.add('p2').subscribe();
     answers[2].next(withPieces(1, 1));
     answers[1].next(withPieces(1));

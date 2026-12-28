@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { PageData } from '../../core/current-page';
 import { links } from '../../core/links';
-import { StubPage } from '../../shared/states/stub-page';
 
 export default [
   {
@@ -10,9 +9,10 @@ export default [
     loadComponent: () => import('./orders-page').then((m) => m.OrdersPage),
   },
   {
+    // The page adds the number of the order to its title.
     path: ':id',
     title: 'Order',
-    component: StubPage,
     data: { parents: [{ label: 'Orders', link: links.orders }] } satisfies PageData,
+    loadComponent: () => import('./order-page').then((m) => m.OrderPage),
   },
 ] satisfies Routes;

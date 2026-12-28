@@ -25,7 +25,8 @@ describe('links', () => {
     const known = await addresses(routes);
     const wanted = Object.values(links)
       .map((link) => (typeof link === 'string' ? link : link(':id')))
-      .map((link) => link.replace('/checkout/payment/:id', '/checkout/payment/:orderId'));
+      .map((link) => link.replace('/checkout/payment/:id', '/checkout/payment/:orderId'))
+      .map((link) => link.replace('/checkout/:id', '/checkout/:step'));
     expect(wanted.filter((link) => !known.includes(link))).toEqual([]);
   });
 });

@@ -1,0 +1,53 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.state,
+.details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: start;
+  gap: 1rem;
+  max-width: 40rem;
+}
+app-payment-form,
+dl {
+  width: 100%;
+}
+.summary {
+  align-self: start;
+  max-width: 40rem;
+  padding: 1rem;
+}
+dl > div {
+  padding: 0.75rem 1rem;
+}
+dl > div + div {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+dd {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1000px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-rows: auto 1fr;
+    column-gap: 3rem;
+  }
+  .summary {
+    grid-area: 1 / 2 / 3 / 3;
+    padding: 1.25rem;
+  }
+  .state,
+  .details {
+    grid-column: 1;
+  }
+}
+@media (min-width: 1280px) {
+  .columns {
+    grid-template-columns: minmax(0, 40rem) 24rem;
+    justify-content: space-between;
+  }
+}

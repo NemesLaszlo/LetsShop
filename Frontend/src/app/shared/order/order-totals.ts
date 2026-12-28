@@ -15,7 +15,7 @@ import { MoneyPipe } from '../money-pipe';
         <dt>Delivery</dt>
         <dd>
           @if (delivery() === null) {
-            <span class="muted">Chosen at checkout</span>
+            <span class="muted">{{ undecided() }}</span>
           } @else if (delivery() === 0) {
             Free
           } @else {
@@ -65,6 +65,8 @@ export class OrderTotals {
   readonly subtotal = input.required<number>();
   /** Null while no delivery method is chosen. The total is then that of the products. */
   readonly delivery = input.required<number | null>();
+  /** Stands there while no delivery method is chosen. */
+  readonly undecided = input('Chosen at checkout');
   /** The total of an order as the server says it. Without it, products and delivery are added. */
   readonly total = input<number>();
   readonly refunded = input(0);

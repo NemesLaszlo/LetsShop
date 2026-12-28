@@ -1,4 +1,5 @@
 import { ComponentType } from '@angular/cdk/portal';
+import { Location } from '@angular/common';
 import { inject, Injectable } from '@angular/core';
 import { MatDialog, MatDialogConfig, MatDialogRef } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
@@ -7,9 +8,11 @@ import { firstValueFrom } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class Dialogs {
   private readonly dialog = inject(MatDialog);
+  private readonly location = inject(Location);
 
   /**
-   * Resolves to the result with which the dialog closes itself, or to nothing after "Cancel", Escape and a click beside it.
+   * Resolves to the result with which the dialog closes itself, or to nothing after "Cancel", Escape, a click beside it and
+   * the back button of the browser.
    * Only the first of them counts: Material would take a second one, during the closing animation, as the new result.
    */
   open<Result, Data = unknown>(
@@ -25,8 +28,10 @@ export class Dialogs {
     };
     const dialog: MatDialogRef<unknown, Result> = this.dialog.open<unknown, Data, Result>(
       component,
-      { ...config, closePredicate },
+      { ...config, closePredicate, closeOnNavigation: false },
     );
-    return firstValueFrom(dialog.afterClosed());
+    // Material would remove the dialog without asking, also one that saves, and nobody would hear how that ended.
+    const back = this.location.subscribe(() => dialog.close());
+    return firstValueFrom(dialog.afterClosed()).finally(() => back.unsubscribe());
   }
 }

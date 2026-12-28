@@ -1,5 +1,5 @@
 import { computed, effect, inject, Injectable, linkedSignal, untracked } from '@angular/core';
-import { defer, Observable, tap } from 'rxjs';
+import { catchError, concatMap, defer, EMPTY, Observable, ReplaySubject, Subject, tap } from 'rxjs';
 import { BasketApi, BasketContent } from '../api/basket-api';
 import { Session } from './session';
 
@@ -16,6 +16,7 @@ export class Basket {
     source: this.session.userId,
     computation: () => undefined,
   });
+  private readonly changes = new Subject<Observable<unknown>>();
   private asked = 0;
   private answered = 0;
 
@@ -27,6 +28,7 @@ export class Basket {
   );
 
   constructor() {
+    this.changes.pipe(concatMap((change) => change.pipe(catchError(() => EMPTY)))).subscribe();
     effect(() => {
       this.session.userId();
       untracked(() => this.refresh());
@@ -43,19 +45,35 @@ export class Basket {
   }
 
   add(productId: string, quantity = 1): Observable<BasketContent> {
-    return this.follow(() => this.api.add(productId, quantity));
+    return this.change(() => this.api.add(productId, quantity));
   }
 
   setQuantity(productId: string, quantity: number): Observable<BasketContent> {
-    return this.follow(() => this.api.setQuantity(productId, quantity));
+    return this.change(() => this.api.setQuantity(productId, quantity));
   }
 
   remove(productId: string): Observable<BasketContent> {
-    return this.follow(() => this.api.remove(productId));
+    return this.change(() => this.api.remove(productId));
   }
 
   clear(): Observable<BasketContent> {
-    return this.follow(() => this.api.clear());
+    return this.change(() => this.api.clear());
+  }
+
+  /**
+   * One after the other. A new visitor gets the cookie of the basket with the first answer: a second change that does not wait
+   * for it would get a basket of its own, and one of the two products would be lost.
+   */
+  private change(request: () => Observable<BasketContent>): Observable<BasketContent> {
+    return defer(() => {
+      const answer = new ReplaySubject<BasketContent>(1);
+      const turn = defer(() => {
+        this.follow(request).subscribe(answer);
+        return answer;
+      });
+      this.changes.next(turn);
+      return answer;
+    });
   }
 
   /** Takes over the answer, unless a later request was answered before, or somebody else is signed in by then. */

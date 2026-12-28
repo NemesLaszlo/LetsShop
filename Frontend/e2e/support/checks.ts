@@ -99,7 +99,7 @@ export async function expectTouchTargets(page: Page): Promise<void> {
         // Something that lies above the page for a moment, such as a toast
         const [above, own] = [hit, element].map((one) => one.closest('.cdk-overlay-container'));
         if (above && !own) return true;
-        const field = element.closest('mat-form-field, mat-checkbox');
+        const field = element.closest('mat-form-field, mat-checkbox, mat-radio-button');
         return element.contains(hit) || (field?.contains(hit) ?? false);
       };
       /** How many pixels belong to the element on the line through this point. */

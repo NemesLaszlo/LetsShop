@@ -95,9 +95,29 @@ currency the shop has and how many digits it has (0, 2 or 3).
 
 ### Payments
 
-`StripeLoader` loads Stripe's script from js.stripe.com, and only the page of the payment form uses it. A browser test fails when another
-page before it asks for the script. Nothing else in the application imports `@stripe/stripe-js` for more than its types. With simulated
-payments the script is not loaded, and the line at the top says that payments are simulated.
+`<app-payment-form [order] [(busy)] (changed)>` in `shared/payment-form/` is the only place where somebody pays. The last step of the
+checkout and the page of an unpaid order use it. It shows the form of Stripe, two buttons while payments are simulated, or why the order
+cannot be paid now.
+
+- **The browser never says "paid".** After every try the form calls `refreshPayment`, the server asks Stripe, and the page shows the order
+  that comes back. What Stripe's script answers, and what the address says after a return from a bank, does not count.
+- Without an answer of the server, the form is gone and "Check again" is there, so nobody pays twice. `busy` stays true meanwhile; a page
+  then does not offer to cancel the order.
+- `OrderWrongStatus`, `PaymentInProgress` and `AmountTooSmall` mean that the order has changed. The form loads it again.
+- `StripeLoader` loads the script from js.stripe.com, and only this form uses it. A browser test fails when another page asks for the
+  script. Nothing else imports `@stripe/stripe-js` for more than its types.
+- After a return from a bank, the address has a secret of the payment. `OrderPage` takes it out, and `returnUrlOf` keeps it out of the login.
+
+### Checkout
+
+`features/checkout/checkout.ts` holds the steps before the payment. One page shows them all, each at its own address
+(`/checkout/delivery`), and nobody can open a step before the ones above it are answered.
+
+- The `checkoutId` is what keeps one order from being placed twice. It stays the same after an error and a reload. There is a new one only when an
+  order came back or the server says `CheckoutUsed`. Do not make a new one anywhere else.
+- When the server refuses the order, addresses, delivery methods, basket and settings are loaded again, and the page shows what has changed.
+- The answers are kept with `keepDraft` (`core/drafts.ts`): in the session storage, for one user, until somebody signs out.
+- "Back to the basket" at the payment cancels the order and puts its products back (`OrderAgain`).
 
 ### Permissions
 
@@ -165,16 +185,21 @@ when a newer generator does not need them any more.
 | `<app-product-picture [pictureId] [alt] [sizes]>`                                                             | a picture in its square, or a drawn box when there is none                                                      |
 | `<app-quantity [name] [value] [max] (changed)>`                                                               | fewer, number, more. It only reports; the page passes the new `value`                                           |
 | `AddToBasket`                                                                                                 | what every "Add to basket" button does, with its message                                                        |
-| `Basket` in `core/`                                                                                           | the basket, once for the whole application. The count in the bar follows it                                     |
+| `Basket` in `core/`                                                                                           | the basket, once for the whole application, for the count in the bar. Sends one change after the other          |
 | `<app-order-totals [subtotal] [delivery] [total] [refunded]>`, `<app-order-status [status]>`                  | the sums and the state of an order                                                                              |
 | `<table appCards label="…">` with `cardTable` in `imports`                                                    | a table that becomes cards on a phone. The top of `shared/card-table.ts` shows how                              |
 | `<app-paginator [page] [pageSize] [total]>`, `showing(page)`                                                  | changes `?page=` by itself, and is hidden when everything fits on one page; "Showing 13 to 18 of 18"            |
+| `<app-order-summary [items] [subtotal] [delivery]>`                                                           | products and sums. `folded`: only the total until it is opened. `linked`: names lead to the products            |
+| `OrderAgain.run(order)`                                                                                       | puts the products of an order into the basket and leads there                                                   |
+| `<app-address [address]>`, `<app-address-fields [fields]>`                                                    | an address as on a parcel; its fields, with `addressRules` and `toPostalAddress` in `address-form.ts`           |
+| `<app-notice [tone]>`                                                                                         | a short text in a box, next to what it is about                                                                 |
+| `<mat-radio-button class="choice-row">`                                                                       | a choice with more than one line, as a row that can be pressed anywhere                                         |
 | `matButton="filled"`                                                                                          | the one main action of a view. Others are `outlined` or plain. Add the class `danger` when something is deleted |
 | `<app-submit-button [busy]="form().submitting()">`                                                            | sends a form; it cannot be pressed twice and keeps the focus. `danger` for deleting                             |
 | `<app-text-field>`, `<app-number-field>`, `<app-money-field>`, `<app-select-field>`, `<app-date-range-field>` | a labeled field with its error text: `label`, `[field]`, and `hint`                                             |
 | `ConfirmService.ask({ title, text, confirm, danger })`                                                        | asks before something is lost; resolves to `true` or `false`                                                    |
 | `Dialogs.open(Component, formDialog)`                                                                         | opens a dialog, gives its result; ESLint refuses `MatDialog`. `formDialog`: one with fields, fills a phone      |
-| `stayOpenWhile(() => busy())`                                                                                 | in the constructor of a dialog that saves: only a result closes it meanwhile                                    |
+| `stayOpenWhile(() => busy())`                                                                                 | in the constructor of a dialog that saves: only a result closes it meanwhile, not even the back button          |
 | `Sheets`                                                                                                      | something that comes from the edge of the screen, such as the menu or the filters on a phone                    |
 | `Toasts.done(text)`, `Toasts.failed(error)`                                                                   | a short message. A success disappears, an error stays until it is closed                                        |
 | `<app-load-state [of]="resource">`                                                                            | loading, offline, not found, no permission and error with "Try again". It shows nothing when there is data      |
@@ -212,7 +237,8 @@ page Users come from the demo data in both cases, because the server does not ha
 
 Any password works for signing in, except `wrong`.
 `sessionStorage['letsshop.demo']` changes the behavior (`Scenario` in `api/demo/scenario.ts`), for example `{"user":"anna","fail":"server"}`,
-`{"payments":"Stripe"}` or `{"options":{"setupNeeded":true}}`. The browser tests use it through `useScenario` in `e2e/support/app.ts`.
+`{"payments":"Stripe"}`, `{"addresses":10}` or `{"options":{"setupNeeded":true}}`. The browser tests use it through `useScenario` in
+`e2e/support/app.ts`.
 
 There is one person for each kind of work, and the user name is the name in lower case:
 
@@ -234,6 +260,9 @@ Rules that the server has to keep:
   of the same price are in the order of their names, also when the highest price comes first.
 - `options().setupNeeded`: the sign-in page shows the form for the first administrator instead of the login, and registration is closed.
 - The permissions of the signed-in user hold the included ones. Those of an account on the page Users are only what was given.
+- An unpaid order holds its goods for 30 minutes. It is canceled then, after ten failed tries, and when the customer places another one.
+- The same `checkoutId` gives back its order while that is unpaid and has the same total. Otherwise it is `CheckoutUsed`.
+- With `{"payments":"Stripe"}`, only the stand-in of the browser tests can pay (`StripePayment` in `api/demo/scenario.ts`).
 - Every change of the basket answers with the whole basket. After a login, the basket of the visitor is part of that of the account.
 
 ## Tests
@@ -244,6 +273,8 @@ Rules that the server has to keep:
   360x740, 768x1024 and 1024x768 with touch, 1440x900 with a mouse. `open` shows a menu or a dialog first.
 - `e2e/support/checks.spec.ts` proves that each of these checks notices a broken page.
 - A page with a form is also tested with `expectReachableWithKeyboard`: the on-screen keyboard leaves half of the screen.
-- No test needs the internet. `standInForStripe` answers in place of Stripe.
+- No test needs the internet, an account or a key. `standInForStripe` answers in place of Stripe. What is typed as the number of the card
+  decides how the payment goes (`cards` in `e2e/support/stripe.ts`). The real form in its frame is not tested.
+- `picture of …` waits until every picture in the window is there.
 - Two rules of axe are switched off while a menu is open (`inMenu` in `e2e/support/pages.ts` says why).
 - Look at the screenshots after a visual change. The tests do not see that something is ugly.

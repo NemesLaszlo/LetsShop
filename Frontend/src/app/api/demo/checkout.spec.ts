@@ -6,6 +6,7 @@ import { setBasketLines } from './basket';
 import { DemoCheckoutApi } from './checkout';
 import { goods } from './goods';
 import { findOrder } from './order-book';
+import { payOrder } from './payments';
 import { changeScenario } from './scenario';
 
 const stock = () => goods.value.find(({ id }) => id === 'p1')?.stock ?? 0;
@@ -51,7 +52,28 @@ describe('DemoCheckoutApi', () => {
     setBasketLines([{ productId: 'p1', quantity: 1 }]);
     await firstValueFrom(api.placeOrder(await request(api)));
     expect(findOrder(first.id).status).toBe('Canceled');
+    expect(findOrder(first.id).history.at(-1)?.actor).toBe('Shop');
     expect(stock()).toBe(before);
+  });
+
+  it('knows an order again after a reload, but gives back only an unpaid one', async () => {
+    const order = await request(api);
+    const first = await firstValueFrom(api.placeOrder(order));
+    const later = new DemoCheckoutApi();
+    expect((await firstValueFrom(later.placeOrder(order))).id).toBe(first.id);
+    payOrder(first.id);
+    await expect(firstValueFrom(later.placeOrder(order))).rejects.toMatchObject({
+      code: 'CheckoutUsed',
+    });
+  });
+
+  it.each<[Partial<NewOrder>, string]>([
+    [{ address: { ...annasAddress, country: 'HU' } }, 'CountryNotServed'],
+    [{ address: null, addressId: 'gone' }, 'AddressNotFound'],
+    [{ deliveryMethodId: 'gone' }, 'DeliveryMethodNotFound'],
+  ])('refuses %o', async (change, code) => {
+    const order = await request(api, change);
+    await expect(firstValueFrom(api.placeOrder(order))).rejects.toMatchObject({ code });
   });
 
   it('refuses a total that is not the current one and changes nothing', async () => {
@@ -61,5 +83,13 @@ describe('DemoCheckoutApi', () => {
       code: 'TotalChanged',
     });
     expect(stock()).toBe(before);
+  });
+
+  it('keeps the unpaid order when the new one is refused for its total', async () => {
+    const first = await firstValueFrom(api.placeOrder(await request(api)));
+    setBasketLines([{ productId: 'p1', quantity: 1 }]);
+    const order = await request(api, { expectedTotal: 1 });
+    await expect(firstValueFrom(api.placeOrder(order))).rejects.toThrow();
+    expect(findOrder(first.id).status).toBe('PendingPayment');
   });
 });

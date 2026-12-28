@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom, Observable } from 'rxjs';
 import { AccountApi, Credentials, NewAccount, SignedInUser } from '../api/account-api';
+import { forgetDrafts } from './drafts';
 import { links } from './links';
 import { holds, Permission } from './permissions';
 
@@ -62,11 +63,13 @@ export class Session {
 
   async signOut(): Promise<void> {
     await firstValueFrom(this.api.signOut(), { defaultValue: undefined });
+    forgetDrafts();
     await this.leave(links.shop);
   }
 
   async deleteAccount(password: string): Promise<void> {
     await firstValueFrom(this.api.deleteAccount(password), { defaultValue: undefined });
+    forgetDrafts();
     await this.leave(links.shop);
   }
 

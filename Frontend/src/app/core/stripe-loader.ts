@@ -18,7 +18,7 @@ export class StripeLoader {
     try {
       // "pure", because the main entry of the package loads the script on every page as soon as it is imported.
       const { loadStripe } = await import('@stripe/stripe-js/pure');
-      const stripe = await loadStripe(key);
+      const stripe = await loadStripe(key, { locale: 'en' });
       if (stripe) return stripe;
     } catch (cause) {
       throw this.notLoaded(cause);

@@ -53,8 +53,7 @@ export const errorTexts: Record<ErrorCode, string | ((details: Details) => strin
     'This order was placed with other payment settings, so its payment cannot be changed.',
   PaymentsNotConfigured: 'Payments are not set up yet.',
   PaymentInProgress: 'The bank is still working on the payment. Look again in a few minutes.',
-  PaymentUnavailable:
-    'The payment service does not answer. Nothing was charged. Try again in a few minutes.',
+  PaymentUnavailable: 'The payment service does not answer. Try again in a few minutes.',
   AmountTooSmall: 'The total is too small to be paid by card.',
   RefundTooHigh: 'This is more than can still be paid back.',
   RefundDisputed: 'The customer disputes this payment, so it cannot be paid back here.',

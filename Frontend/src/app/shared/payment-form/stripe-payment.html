@@ -1,0 +1,47 @@
+@if (unchecked(); as text) {
+  <div class="unchecked">
+    <app-notice tone="error" role="alert">{{ text }}</app-notice>
+    <button
+      matButton="outlined"
+      type="button"
+      [disabled]="isChecking()"
+      disabledInteractive
+      (click)="checkAgain()"
+    >
+      Check again
+    </button>
+  </div>
+}
+<!-- The form of Stripe keeps what was typed, so it is only hidden while nobody should pay again. -->
+<div [hidden]="unchecked()">
+  <app-load-state [of]="payment" />
+  @if (payment.hasValue()) {
+    <form novalidate (submit)="$event.preventDefault(); pay()">
+      @if (isTest) {
+        <app-notice>
+          This shop is in test mode, so no money moves. Pay with the card
+          <span class="number">4242 4242 4242 4242</span>, any date in the future and any security
+          code.
+        </app-notice>
+      }
+      @if (state() === 'loading') {
+        <app-loading />
+      }
+      <div #frame [hidden]="state() === 'broken'"></div>
+      @if (state() === 'broken') {
+        <app-notice tone="error" role="alert">The payment form could not be loaded.</app-notice>
+        <button matButton="outlined" type="button" (click)="loadAgain()">Try again</button>
+      } @else {
+        @if (problem(); as text) {
+          <app-notice tone="error" role="alert">{{ text }}</app-notice>
+        }
+        <app-submit-button [busy]="state() === 'paying'" [disabled]="state() === 'loading'">
+          Pay {{ order().total | money }}
+        </app-submit-button>
+        <p class="muted small">
+          Stripe handles the payment. The shop never sees the number of your card.
+        </p>
+      }
+    </form>
+  }
+</div>
