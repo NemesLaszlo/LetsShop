@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Globalization;
 
 namespace LetsShop.Common.Services.Amounts;
 
@@ -22,4 +23,12 @@ public static class Money
     /// <summary>How many digits stand behind the decimal point: 2 for <c>usd</c>, 0 for <c>jpy</c>.</summary>
     /// <exception cref="KeyNotFoundException">The shop does not take this currency. The start checks the one in the settings.</exception>
     public static int DigitsOf(string currency) => digits[currency];
+
+    /// <summary>For people, such as <c>1,299.00 USD</c>. The same everywhere, whatever language the server has.</summary>
+    public static string Format(long amount, string currency)
+    {
+        var decimals = DigitsOf(currency);
+        var value = amount / (decimal)Math.Pow(10, decimals);
+        return $"{value.ToString($"N{decimals}", CultureInfo.InvariantCulture)} {currency.ToUpperInvariant()}";
+    }
 }

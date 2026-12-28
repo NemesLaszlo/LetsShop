@@ -10,6 +10,7 @@ public sealed class TestCrashPoints : IDisposable
 {
     private readonly TaskCompletionSource _reached = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _end = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly Lock _oneAtATime = new();
     private string? _next;
 
     /// <summary>Ends when a request is dead.</summary>
@@ -24,11 +25,23 @@ public sealed class TestCrashPoints : IDisposable
     /// <summary>Ends the requests that hang.</summary>
     public void Dispose() => _end.TrySetResult();
 
+    // By value: the names in the attribute of a test are other objects than those in the code.
+    private bool takes(string point)
+    {
+        lock (_oneAtATime)
+        {
+            if (_next != point)
+                return false;
+            _next = null;
+            return true;
+        }
+    }
+
     private sealed class CrashPointService(TestCrashPoints points, AppDb db) : ICrashPointService
     {
         public async Task ReachedAsync(string point)
         {
-            if (Interlocked.CompareExchange(ref points._next, null, point) != point)
+            if (!points.takes(point))
                 return;
             // What a database sees of a dead server: its connection is gone, so the transaction is rolled back and its locks are free.
             await db.Database.GetDbConnection().CloseAsync();

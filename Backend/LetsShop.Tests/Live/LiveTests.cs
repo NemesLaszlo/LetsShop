@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using LetsShop.Database;
-using LetsShop.Services.Email.Services;
 using LetsShop.Services.FileStorage.Services;
 using LetsShop.Tests.Harness;
 using LetsShop.Tests.Infrastructure;
@@ -78,11 +77,15 @@ public class LiveTests
     public async Task A_mail_arrives()
     {
         await using var app = new TestApp(("EmailSettings:Host", "127.0.0.1"), ("EmailSettings:Port", "32025"),
-            ("EmailSettings:SenderAddress", "no-reply@example.com"));
-        Assert.That(await app.Services.GetRequiredService<IEmailSender>().SendAsync(new("ada@example.com", _name, "Hello"), CancellationToken.None), Is.True);
+            ("EmailSettings:SenderAddress", "no-reply@example.com"), ("HttpSettings:PublicUrl", "https://shop.example.com"));
+        var order = TestMails.Order(Random.Shared.Next(200_000, 900_000));
+        await TestMails.WriteAsync(app, mails => mails.AddOrderPaidAsync(order, CancellationToken.None));
         using var inbox = new HttpClient { BaseAddress = new Uri("http://127.0.0.1:32080") };
-        Assert.That(async () => (await inbox.GetFromJsonAsync<JsonNode>("/api/messages?pageSize=100"))!["results"]!.AsArray().Select(m => (string?)m!["subject"]),
-            Does.Contain(_name).After(5000, 100));
+        JsonNode? mail = null;
+        Assert.That(async () => mail = (await inbox.GetFromJsonAsync<JsonNode>("/api/messages?pageSize=100"))!["results"]!.AsArray()
+            .FirstOrDefault(m => (string?)m!["subject"] == $"Order {order.Number} is paid"), Is.Not.Null.After(40_000, 200));
+        Assert.That(await inbox.GetStringAsync($"/api/messages/{mail!["id"]}/html"), Does.Contain($"https://shop.example.com/orders/{order.Id}"));
+        Assert.That(await inbox.GetStringAsync($"/api/messages/{mail["id"]}/plaintext"), Does.Contain("Total: 26.98 USD"));
     }
 
     [Test]

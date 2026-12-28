@@ -240,7 +240,6 @@ namespace LetsShop.Database.Migrations.SqlServer
                         .HasColumnType("int");
 
                     b.Property<string>("Body")
-                        .HasMaxLength(20000)
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("ClaimedUntil")

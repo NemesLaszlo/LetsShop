@@ -1,4 +1,5 @@
 using CommonLibraries;
+using LetsShop.Common.Services.Orders;
 using LetsShop.Common.Services.Payments;
 using LetsShop.Services.Orders.Models.Addresses;
 using LetsShop.Services.Orders.Models.DeliveryMethods;
@@ -23,7 +24,7 @@ public class Order : DbModel<Order>
     public const int EmailLength = 255;
     public const int PaymentErrorLength = 500;
     public const int TrackingNumberLength = 100;
-    public const int AttentionLength = 200;
+    public const int AttentionLength = IOrderAttentionService.TextLength;
 
     public Guid Id { get; init; } = Guid.CreateVersion7();
 

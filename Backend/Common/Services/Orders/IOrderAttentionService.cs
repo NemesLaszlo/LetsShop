@@ -7,9 +7,12 @@ namespace LetsShop.Common.Services.Orders;
 /// </remarks>
 public interface IOrderAttentionService
 {
+    /// <summary>How long a text can be.</summary>
+    const int TextLength = 200;
+
     /// <summary>For something that has just changed, such as a refund that failed. Call it in the transaction of that change.</summary>
     /// <param name="orderId">The order.</param>
-    /// <param name="text">What to look at, at most 200 characters. Nothing about the customer: it goes into a mail.</param>
+    /// <param name="text">What to look at, at most <see cref="TextLength"/> characters. Nothing about the customer: it goes into a mail.</param>
     /// <param name="cancelToken">Stops it.</param>
     Task SetAsync(Guid orderId, string text, CancellationToken cancelToken);
 

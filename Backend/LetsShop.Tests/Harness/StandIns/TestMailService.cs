@@ -29,7 +29,8 @@ public sealed class TestMailService : IShopMailService
 
     public Task AddNewOrderToSellerAsync(OrderMail order, CancellationToken cancelToken) => addAsync($"seller: new order {order.Number}");
 
-    public Task AddAttentionToSellerAsync(Guid orderId, long number, string text, CancellationToken cancelToken) => addAsync($"seller: {number} {text}");
+    public Task AddAttentionToSellerAsync(Guid orderId, long number, string text, bool isDemo, CancellationToken cancelToken) =>
+        addAsync($"seller: {number} {text}");
 
     private Task addAsync(string mail)
     {

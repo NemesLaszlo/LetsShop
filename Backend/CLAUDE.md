@@ -21,7 +21,7 @@ The tests with the category `Live` need real servers; `LetsShop.Tests/Live/compo
 | `Database/` | `AppDb` with all tables, a class and a folder of migrations for each engine |
 | `Services.App/` | Health checks, `/api/app`, claims of scheduled jobs, the job that cleans up, the audit |
 | `Services.FileStorage/` | `IFileStore`: files in a folder or in one of six other stores |
-| `Services.Email/` | `IEmailSender`: mail over SMTP. The mails that wait, and those about orders |
+| `Services.Email/` | `IEmailSender`: mail over SMTP. The mails that wait, the job that sends them, and the texts of those about orders |
 | `Services.Catalog/` | Products, their stock and pictures, brands and types |
 | `Services.Baskets/` | The baskets of accounts and visitors |
 | `Services.Orders/` | Addresses, delivery methods, the checkout, orders with their history and refunds |
@@ -84,16 +84,22 @@ name of a class or a library that its project uses: inside the namespace, `Strip
   A refused insert is not logged as an error (`AppDbFactory`).
 - **Changes that two servers can make at once:** `ExecuteUpdateAsync` with the old state in the condition, then check the number of rows.
 - **Scheduled jobs:** an `IHostedJob` of CommonLibraries runs on every server. Its `Run` calls `IJobRunService.RunOnceAsync`, which lets one server
-  work in each interval. The first claim makes the row of the job. A run whose server dies is not repeated, so a job looks for everything that is left, not for "since the last run".
+  work in each interval. Only a job whose rows have a claim of their own, such as the mails, does without. The first claim makes the row of the job. A run whose server dies is not repeated, so a job looks for everything that is left, not for "since the last run".
 - **Old rows:** register an `ICleanUpService`. The job `CleanUp` calls all of them four times a day.
 - **Files:** `IFileStore.SaveAsync` returns the key for the database. A stored file never changes. Files that go together, such as the sizes of
   a picture, get a folder of their own and names from the caller; `DeleteFolderAsync` deletes them all, also when it is repeated. Controllers check who may see it and then
   `return await this.SendFileAsync(files, key, contentType, cancelToken)`. The content type is found out by us, never taken from the uploader.
 - **Settings of the shop:** take `IOptionsMonitor<ShopSettings>` and read `CurrentValue` each time, never once at the start: administrators
   will be able to change some of them while the shop runs. The file itself is read only at the start. The rules for a value are attributes on its property.
+- **Trying again:** `Retries.WaitAfter(failed)` has the waits for everything that another server refused.
 - **Payments:** only `IPaymentModeService` knows whether there are keys. Ask it, not the settings.
-- **Money:** a whole number in the smallest unit, `long`. `Money.DigitsOf(currency)` says where the decimal point goes.
-- **Mail:** `IEmailSender.IsEnabled` is false without a mail server, and every page that needs mail has another way then.
+- **Money:** a whole number in the smallest unit, `long`. `Money.DigitsOf(currency)` says where the decimal point goes,
+  and `Money.Format` writes an amount for people.
+- **Mail about an order:** call `IShopMailService` in the transaction of the change; without one it throws. The mail waits in `OutboxEmails` until the job
+  `SendEmails` sends it, so a change that is rolled back sends none. A new text is a method there, written once with `MailText`, which makes the text
+  and the HTML of it. Links come from `MailLinks`, never from the request. The mails to the seller hold nothing about the customer.
+- **Other mail:** a mail with a link that signs in or sets a password never waits in the database, where others could read it. Send it at once with
+  `IEmailSender`. `IsEnabled` is false without a mail server, and every page that needs mail has another way then.
 - **Readiness:** `AddReadyCheck` only for what a server can do nothing without, which is the database. Everything else that servers share is
   added with `AddOptionalReadyCheck`: if it took a server out, it would take all of them out at once.
 - **Comments** say why, and what goes wrong otherwise. A warning in the log says what is wrong, what can happen and what to do.
@@ -159,6 +165,7 @@ Without the variable, the same test fails when the file is old.
 - `Harness/TestShop` is a shop on any engine with as many servers as a test starts, for what two of them do at once.
   `[TestFixtureSource(typeof(TestEngines), nameof(TestEngines.All))]` runs a class on all four engines.
 - `TestLogin.SignIn(client, accountId, Permission.OrderAdmin)` signs somebody in.
+- `Harness/TestMails` writes mails and sends them to `SmtpStandIn`, a mail server in the process of the test.
 - `Harness/TestRows` has valid rows, and `Harness/StandIns/` a stand-in for each contract in `Common/`.
 - `shop.CrashPoints.DieAt(point)` lets a server die where the code calls `ICrashPointService.ReachedAsync(point)`. Another server then goes on.
 - A key in a test is an obvious fake, such as `sk_test_fake`. Never a real one, not even for test mode.

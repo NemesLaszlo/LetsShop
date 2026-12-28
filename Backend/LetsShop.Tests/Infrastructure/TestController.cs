@@ -1,5 +1,8 @@
 using LetsShop.Common.Authorization;
+using LetsShop.Common.Services.Mail;
+using LetsShop.Database;
 using LetsShop.Services.FileStorage.Services;
+using LetsShop.Tests.Harness;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -37,6 +40,16 @@ public class TestController(IFileStore files) : ControllerBase
 
     [HttpGet("bad"), AllowAnonymous]
     public string FailAsKestrel() => throw new BadHttpRequestException("hidden", StatusCodes.Status400BadRequest);
+
+    /// <returns>The host of the request, as the application sees it.</returns>
+    [HttpPost("mail"), AllowAnonymous]
+    public async Task<string> WriteMail([FromServices] AppDb db, [FromServices] IShopMailService mails, CancellationToken cancelToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancelToken);
+        await mails.AddOrderPaidAsync(TestMails.Order(), cancelToken);
+        await transaction.CommitAsync(cancelToken);
+        return Request.Host.Host;
+    }
 
     [HttpGet("admins"), Authorize(nameof(Permission.SuperAdmin))]
     public string GetForAdmins() => "a secret";

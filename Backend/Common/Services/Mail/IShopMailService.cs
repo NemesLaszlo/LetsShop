@@ -3,8 +3,8 @@ using LetsShop.Common.Settings;
 namespace LetsShop.Common.Services.Mail;
 
 /// <summary>
-/// Writes the mails about orders. They are saved in the transaction of the caller and sent afterwards, so a change that is rolled back
-/// sends none. Without a mail server nothing is written.
+/// Writes the mails about orders. They are saved in the transaction of the caller, who needs to have one, and sent afterwards, so a change
+/// that is rolled back sends none. Without a mail server nothing is written.
 /// </summary>
 public interface IShopMailService
 {
@@ -36,6 +36,7 @@ public interface IShopMailService
     /// <param name="orderId">The order.</param>
     /// <param name="number">Its number.</param>
     /// <param name="text">What to look at.</param>
+    /// <param name="isDemo">The payment of the order is simulated.</param>
     /// <param name="cancelToken">Stops it.</param>
-    Task AddAttentionToSellerAsync(Guid orderId, long number, string text, CancellationToken cancelToken);
+    Task AddAttentionToSellerAsync(Guid orderId, long number, string text, bool isDemo, CancellationToken cancelToken);
 }

@@ -238,7 +238,6 @@ namespace LetsShop.Database.Migrations.MySql
                         .HasColumnType("int");
 
                     b.Property<string>("Body")
-                        .HasMaxLength(20000)
                         .HasColumnType("longtext");
 
                     b.Property<DateTime?>("ClaimedUntil")

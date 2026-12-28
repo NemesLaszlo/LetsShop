@@ -28,7 +28,7 @@ internal static class SettingsCheck
         .. Database.Startup.CheckDatabaseSettings(configuration),
         .. checkCache(configuration),
         .. Services.FileStorage.Startup.CheckFileStorageSettings(configuration),
-        .. Services.Email.Startup.CheckEmailSettings(configuration),
+        .. Services.Email.Startup.CheckEmailSettings(configuration, environment),
         .. Common.Startup.CheckShopSettings(configuration),
         .. Services.Payments.Startup.CheckPaymentSettings(configuration),
         .. checkDemo(configuration, environment)
@@ -38,11 +38,14 @@ internal static class SettingsCheck
     {
         var problems = new List<string>();
         configuration.ReadSection<SecurityHeadersSettings>("SecurityHeaders", problems);
-        foreach (var url in configuration.ReadSection<HttpSettings>("HttpSettings", problems).Urls)
+        var settings = configuration.ReadSection<HttpSettings>("HttpSettings", problems);
+        foreach (var url in settings.Urls)
             // "+" and "*" stand for all addresses of the computer, and are no host names.
             if (!Uri.TryCreate(url.Replace("//+", "//any").Replace("//*", "//any"), UriKind.Absolute, out var parsed)
                 || parsed.Scheme != Uri.UriSchemeHttp && parsed.Scheme != Uri.UriSchemeHttps)
                 problems.Add($"HttpSettings:Urls has \"{url}\", but an address looks like http://localhost:8080.");
+        if (!string.IsNullOrWhiteSpace(settings.PublicUrl) && !isPublicUrl(settings.PublicUrl))
+            problems.Add($"HttpSettings:PublicUrl is \"{settings.PublicUrl}\", but it has to be an address such as https://letsshop.example.com.");
         return problems;
     }
 
@@ -74,6 +77,11 @@ internal static class SettingsCheck
         return problems;
     }
 
+    // Paths are added to it, so nothing may stand behind its own path.
+    private static bool isPublicUrl(string text) =>
+        Uri.TryCreate(text, UriKind.Absolute, out var url) && (url.Scheme == Uri.UriSchemeHttp || url.Scheme == Uri.UriSchemeHttps)
+        && url.Query.Length == 0 && url.Fragment.Length == 0 && url.UserInfo.Length == 0;
+
     private static bool isSize(string text)
     {
         try
@@ -91,6 +99,8 @@ internal static class SettingsCheck
     private sealed class HttpSettings
     {
         public string[] Urls { get; set; } = [];
+
+        public string PublicUrl { get; set; } = "";
 
         public CorsHeaders Cors { get; set; } = new();
     }

@@ -233,7 +233,6 @@ namespace LetsShop.Database.Migrations.Sqlite
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Body")
-                        .HasMaxLength(20000)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("ClaimedUntil")
