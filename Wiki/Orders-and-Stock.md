@@ -232,9 +232,10 @@ A refund of a part changes no state, so it is not a line here. It is in the list
 | Kept | 30 days after the last use |
 | Basket of a guest | belongs to a cookie, `__Host-letsshop-basket` with HTTPS, `letsshop-basket` without |
 
-When a guest signs in, the quantities are added to the basket of the account, each up to 99. More than there is in stock cannot be put into a
-basket. If the stock falls later, the item says `LessInStock`, and the checkout refuses the basket until the customer changes the quantity. A
-product that was switched off says `Unavailable`.
+Nobody can put more into a basket than there is in stock. When a guest signs in, the quantities are added to the basket of the account, each up
+to 99, and the sum can be higher than the stock. The stock can also fall later. In both cases the item says `LessInStock`, and the checkout
+refuses the basket until the customer changes the quantity. A product that was switched off says `Unavailable`. If the two baskets have more
+than 50 different products together, those that the guest added last are left out.
 
 ### Money
 

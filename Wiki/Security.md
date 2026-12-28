@@ -205,7 +205,7 @@ As shipped, no other site is named. LetsShop's own pages need nothing there. A s
 | Cookie | For | Lasts |
 |---|---|---|
 | the session | the sign-in, see [Sessions](Sign-In.md#sessions) | as long as the session |
-| `__Host-letsshop-basket`, without HTTPS `letsshop-basket` | the basket of a visitor without an account | 30 days |
+| `__Host-letsshop-basket`, without HTTPS `letsshop-basket` | the basket of a visitor without an account | 30 days after the last use |
 
 Both hold a random secret. Scripts cannot read them, and with HTTPS they are never sent without. The shop needs both to work and has no others.
 
