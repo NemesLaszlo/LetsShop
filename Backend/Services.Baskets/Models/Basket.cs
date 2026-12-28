@@ -6,6 +6,12 @@ namespace LetsShop.Services.Baskets.Models;
 /// <summary>The basket of an account or of a visitor.</summary>
 public class Basket : DbModel<Basket>
 {
+    /// <summary>The most different products in a basket.</summary>
+    public const int MaxProducts = 50;
+
+    /// <summary>How long after its last use a basket is kept.</summary>
+    public static readonly TimeSpan KeptFor = TimeSpan.FromDays(30);
+
     public Guid Id { get; init; } = Guid.CreateVersion7();
 
     /// <summary>Whose it is. Null for a visitor. Not a foreign key: this feature does not know the table of the accounts.</summary>
@@ -15,9 +21,9 @@ public class Basket : DbModel<Basket>
     /// The SHA-256 of the value in the cookie of a visitor, in hex. Null for an account. The value itself is not here, so nobody who reads
     /// the table can open the basket of somebody else.
     /// </summary>
-    public string? GuestKeyHash { get; set; }
+    public string? GuestKeyHash { get; init; }
 
-    /// <summary>When it was last looked at or changed. Baskets that nobody uses are deleted.</summary>
+    /// <summary>When it was last changed or, to the hour, looked at. See <see cref="KeptFor"/>.</summary>
     public required DateTime LastUsedAt { get; set; }
 
     public List<BasketItem> Items { get; } = [];

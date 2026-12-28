@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using LetsShop.Authorization;
@@ -25,9 +26,15 @@ public class TestLogin(IOptionsMonitor<AuthenticationSchemeOptions> options, ILo
     /// <returns>The same browser.</returns>
     public static HttpClient SignIn(HttpClient client, Guid accountId, params Permission[] permissions)
     {
-        client.DefaultRequestHeaders.Remove(Header);
-        client.DefaultRequestHeaders.Add(Header, $"{accountId} {string.Join(' ', permissions)}");
+        SignIn(client.DefaultRequestHeaders, accountId, permissions);
         return client;
+    }
+
+    /// <summary>Signs in for the requests with these headers.</summary>
+    public static void SignIn(HttpRequestHeaders headers, Guid accountId, params Permission[] permissions)
+    {
+        headers.Remove(Header);
+        headers.Add(Header, $"{accountId} {string.Join(' ', permissions)}");
     }
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()

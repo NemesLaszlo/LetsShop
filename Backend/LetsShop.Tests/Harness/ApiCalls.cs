@@ -16,7 +16,15 @@ public static class ApiCalls
     public static async Task<T> CallAsync<T>(this HttpClient client, HttpMethod method, string path, object? body = null)
     {
         using var response = await client.SendAsync(new(method, path) { Content = contentOf(body) });
-        Assert.That(response.IsSuccessStatusCode, $"{method} {path}: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}");
+        return await ReadAsync<T>(response);
+    }
+
+    /// <summary>Reads the answer to a request that has to succeed.</summary>
+    public static async Task<T> ReadAsync<T>(HttpResponseMessage response)
+    {
+        var request = response.RequestMessage!;
+        Assert.That(response.IsSuccessStatusCode,
+            $"{request.Method} {request.RequestUri}: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}");
         return (await response.Content.ReadFromJsonAsync<T>(json))!;
     }
 

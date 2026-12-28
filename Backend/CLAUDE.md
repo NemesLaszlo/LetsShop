@@ -87,6 +87,10 @@ name of a class or a library that its project uses: inside the namespace, `Strip
   `AppDb`. With the usual collations, each engine has its own order, and some of them find "cafe" in "Café".
 - **Changes that two servers can make at once:** `ExecuteUpdateAsync` with the old state in the condition, then check the number of rows.
   A rule about several rows, such as eight pictures for a product, first changes the row they belong to: others then wait until the commit.
+- **Changing a basket:** a transaction begins with `db.UseAsync(basketId, ...)`, which makes all other changes of this basket wait. It comes before the
+  rows of products and orders, so that no two transactions wait for each other. False means that the basket is gone: look for it again.
+- **Whose basket:** `IBasketService` takes the account, or null for a visitor, whose key it reads from the cookie. The first request after the login
+  adds the visitor's basket to that of the account (`IBasketMergeService`), so the login knows nothing about it. Only the hash of the key is in the table.
 - **What every visitor sees** comes through `ICatalogCacheService.GetAsync` and is at most 60 seconds old. Whoever changes the catalog calls `ClearAsync`
   after the commit. Pages of administrators, baskets and the checkout read the database. The shop also works while the cache is away.
 - **What administrators change** gets a line with `IShopAuditService.Add`, before the last `SaveChangesAsync` of the transaction. A request that changes
@@ -179,6 +183,8 @@ Without the variable, the same test fails when the file is old.
   `[TestFixtureSource(typeof(TestEngines), nameof(TestEngines.All))]` runs a class on all four engines.
 - `TestLogin.SignIn(client, accountId, Permission.OrderAdmin)` signs somebody in.
 - `Harness/TestMails` writes mails and sends them to `SmtpStandIn`, a mail server in the process of the test.
+- `Baskets/TestBrowser` is a browser with the key of a basket. `BasketTests.atOnceAsync` shows how two requests meet at the same moment without luck:
+  the test holds the row until all of them wait for it.
 - `Harness/TestRows` has valid rows, and `Harness/StandIns/` a stand-in for each contract in `Common/`.
 - `shop.CrashPoints.DieAt(point)` lets a server die where the code calls `ICrashPointService.ReachedAsync(point)`. Another server then goes on.
 - A key in a test is an obvious fake, such as `sk_test_fake`. Never a real one, not even for test mode.
