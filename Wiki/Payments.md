@@ -1,8 +1,8 @@
 # Payments
 
 LetsShop takes payments through [Stripe](https://stripe.com), a company that moves money from the customer's card or wallet to the seller. This page
-explains how a payment goes, what happens when something fails on the way, and what an administrator does about refunds, disputes and orders that
-need attention.
+explains how a payment goes, what happens when something fails on the way, and what the team does about refunds, disputes and orders that need
+attention. "The team" is everybody with the permission "Manage orders", see [Permissions](Permissions.md).
 
 To connect the shop with a Stripe account, read [Stripe](Stripe.md). Orders, stock and shipping are on [Orders and stock](Orders-and-Stock.md).
 
@@ -93,7 +93,7 @@ order follows. If the customer was faster, the order is paid.
 ### A payment arrives after the order was canceled
 
 This is rare, but it can happen, for example with a voucher that somebody pays a day later. The goods may be sold to somebody else by then, so the
-shop does not bring the order back to life. It pays the whole amount back and marks the order for the administrator. The customer gets a mail when
+shop does not bring the order back to life. It pays the whole amount back and marks the order for the team. The customer gets a mail when
 the refund has succeeded. To avoid such cases, leave vouchers and bank transfers switched off in the Stripe Dashboard.
 
 ### The amount is not that of the order
@@ -102,8 +102,8 @@ Stripe always gets the amount and the currency from the order, so this should no
 treat the order as paid, and the order asks for attention once. It can be canceled like any unpaid order, and at the latest it is when its time is
 over. Its goods then come back. The buyer gets no mail that the order was not paid in time, because they did pay.
 
-The shop never sends this money back by itself, because it cannot know what went wrong. An administrator looks at the payment and pays it back in
-the Stripe Dashboard.
+The shop never sends this money back by itself, because it cannot know what went wrong. Somebody with access to the Stripe Dashboard looks at the
+payment and pays it back there.
 
 ### Stripe does not answer
 
@@ -112,12 +112,12 @@ paid. When Stripe is back, the shop goes on by itself.
 
 ## Refunds
 
-A refund pays money back to the card or account that it came from. An administrator can pay back an order in full or in part, also in several steps,
+A refund pays money back to the card or account that it came from. The team can pay back an order in full or in part, also in several steps,
 on the page of the order. It takes an amount and a reason. The reason stays inside the shop, and the customer does not see it.
 
 ![Where refunds come from and how they end](diagrams/refund.png)
 
-The amount is counted on the order before anything is sent to Stripe. This is why two administrators who refund the same order at the same moment
+The amount is counted on the order before anything is sent to Stripe. This is why two people who refund the same order at the same moment
 can never pay back more than the customer has paid: the second one is refused when there is not enough left. The request to Stripe carries a key of
 its own, so it pays back once even when the shop has to send it again. How that works is under [Idempotency keys](#idempotency-keys).
 
@@ -289,7 +289,7 @@ The order keeps the reason:
 | `CancelReason` | Meaning | Reason given to Stripe |
 |---|---|---|
 | `Customer` | the customer canceled it or went "Back" | `requested_by_customer` |
-| `Administrator` | an administrator canceled it | none |
+| `Administrator` | the team canceled it | none |
 | `Expired` | its time was over | `abandoned` |
 | `NewCheckout` | the customer started a new checkout | `duplicate` |
 | `TooManyTries` | ten tries failed | none |

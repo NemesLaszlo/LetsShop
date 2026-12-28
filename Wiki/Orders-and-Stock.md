@@ -38,15 +38,17 @@ working on its payment. "Back" in the payment step also cancels the order and pu
 |---|---|---|
 | `PendingPayment` | The order exists, its goods are held, the money is missing. | the customer, with "Place order and pay" |
 | `Paid` | The money is there. Pack it. | Stripe, never a person. In the demo, the button "Pay (demo)". |
-| `Shipped` | On its way, with a tracking number if there is one. | an administrator |
-| `Delivered` | It has arrived. | an administrator |
+| `Shipped` | On its way, with a tracking number if there is one. | the team |
+| `Delivered` | It has arrived. | the team |
 | `Cancelled` | It was not paid, or not with the right amount. The goods are back in stock. | see below |
 | `Refunded` | No money is left. All of it was paid back or lost in a [dispute](Payments.md#disputes). | the shop, when the last part is gone |
+
+"The team" is everybody with the permission "Manage orders", see [Permissions](Permissions.md).
 
 Only an unpaid order can be canceled. That happens when
 
 - the customer cancels it, goes "Back" from the payment step or starts a new checkout,
-- an administrator cancels it,
+- the team cancels it,
 - its time is over,
 - the payment failed ten times,
 - the payment was canceled at Stripe, or Stripe does not know it,
@@ -70,12 +72,12 @@ sends the "shipped" mail again. The other ways to cancel an order send no mail. 
 | The order is paid, shipped or delivered | does not change, it went down before |
 | An unpaid order is canceled, for any reason | goes up again |
 | A paid order is refunded, or lost in a dispute | does not change |
-| An administrator adds or takes away | goes up or down by that number |
+| Somebody with the permission "Manage products" adds or takes away | goes up or down by that number |
 
 A refund does not give goods back, because the shop cannot know whether they came back, and in what condition. When they are on the shelf again,
 open the product and add them.
 
-An administrator never types a new stock number, only a step such as "add 5". Between opening the page and saving it, somebody may buy one. A typed
+Nobody types a new stock number, only a step such as "add 5". Between opening the page and saving it, somebody may buy one. A typed
 number would undo that sale. A step is right in any case.
 
 ## Two people and the last item
@@ -121,8 +123,8 @@ If a price changes while a customer is in the checkout, the shop does not take t
 
 ## Deleting an account
 
-People can delete their own account, and an administrator can delete one too. The basket and the saved addresses go with it. The orders stay,
-without the account, because the shop still has to ship them, pay money back or answer a bank.
+People can delete their own account, and somebody with the permission "Manage users" can delete one too. The basket and the saved addresses go with
+it. The orders stay, without the account, because the shop still has to ship them, pay money back or answer a bank.
 
 An order keeps the name, the email address and the shipping address of the buyer, its goods, amounts, state and history, and the id of the payment.
 The page says so before the person confirms.
@@ -198,15 +200,16 @@ changes only when the refund has succeeded.
 ### The history of an order
 
 Each line of the history has a type, a time and an actor: `Customer`, `Administrator`, `Shop` or `Stripe`. Some have a note.
+`Administrator` stands for the team.
 
 | Type | When |
 |---|---|
 | `Created`, `Paid`, `Cancelled`, `Shipped`, `Delivered`, `Refunded` | the order came into this state |
 | `RefundedUndone` | the order went back from `Refunded` |
-| `TrackingCorrected` | an administrator changed the tracking number |
+| `TrackingCorrected` | the team changed the tracking number |
 | `AttentionSet`, `AttentionCleared` | a text for attention was written; all open ones were cleared |
 | `DisputeChanged` | a dispute is new or has a new state |
-| `Note` | an administrator wrote a note |
+| `Note` | the team wrote a note |
 
 A refund of a part changes no state, so it is not a line here. It is in the list of refunds on the same page.
 
@@ -218,7 +221,7 @@ A refund of a part changes no state, so it is not a line here. It is in the list
 - A rule in the database, `Stock >= 0`, stands behind the code.
 - `POST /admin/products/{id}/stock` takes a `change` and a `note`. A step below zero is refused with 409 `StockWouldBeNegative`.
 - The list of products can be up to 60 seconds behind, because it comes from a cache. Basket and checkout always read the database.
-- With 5 or fewer in stock a product counts as low. Customers then see how many are left, and the overview of the administrator counts it.
+- With 5 or fewer in stock a product counts as low. Customers then see how many are left, and the overview of the shop counts it.
 
 ### Baskets
 
@@ -257,4 +260,4 @@ number.
 All of it happens in the transaction that deletes the account. For a few seconds another server can still trust the session of the deleted account
 and save a basket or an address. A clean-up every 6 hours removes such rows.
 
-The history and the refunds name an administrator by the id of the account. When that account is deleted, the page shows "a former administrator".
+The history and the refunds name a person of the team by the id of the account. When that account is deleted, the page shows "a former administrator".

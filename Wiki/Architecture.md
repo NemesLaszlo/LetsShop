@@ -171,12 +171,12 @@ While no mail server is set, no mails are written. They do not pile up and go ou
 ### Cache
 
 The cache holds pages of products, single products, brands, types and delivery methods for 60 seconds. These are the same for every visitor. Search
-results, baskets, the checkout and everything for administrators come from the database.
+results, baskets, the checkout and the pages of the administration come from the database.
 
 When Redis does not answer, no page fails. The shop reads the database for that request and writes a warning into the log, at most once a minute on
 each server.
 
-When an administrator changes the catalog, the whole cache counts as old from that moment. An order does not do this, so the stock on the list can
+When somebody changes the catalog, the whole cache counts as old from that moment. An order does not do this, so the stock on the list can
 be a minute behind.
 
 ### Tables
@@ -200,7 +200,7 @@ be a minute behind.
 | `EmailMessage` | mails that wait; the text is removed when a mail is sent or given up on | |
 | `JobRun` | when each job was last claimed | |
 
-CommonLibraries adds tables for accounts (`Account`, `AccountLogin`, `AccountRole`, `AccountSession`, `AccountToken`, `AccountState`,
+CommonLibraries adds tables for accounts (`Account`, `AccountLogin`, `AccountPermission`, `AccountSession`, `AccountToken`, `AccountState`,
 `AccountProtectionKey`, `AccountAttempt`) and for administration (`AuditEntries`, `ApiErrors`, `StoredSettings`).
 
 Ids are version 7 UUIDs, which sort by the time they were made. Times are UTC. Amounts are whole numbers in the smallest unit of the currency. A
