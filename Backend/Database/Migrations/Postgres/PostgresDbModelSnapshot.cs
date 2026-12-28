@@ -137,6 +137,26 @@ namespace LetsShop.Database.Migrations.Postgres
                     b.ToTable("ProductTypes");
                 });
 
+            modelBuilder.Entity("LetsShop.Services.Catalog.Models.Products.PictureCleanUp", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Folder")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("PictureCleanUps");
+                });
+
             modelBuilder.Entity("LetsShop.Services.Catalog.Models.Products.Product", b =>
                 {
                     b.Property<Guid>("Id")

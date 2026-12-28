@@ -1,3 +1,4 @@
+using LetsShop.Common.Services.Maintenance;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LetsShop.Services.Catalog.Services.Pictures;
@@ -8,5 +9,7 @@ internal static class PicturesRegistration
     public static IServiceCollection AddPictures(this IServiceCollection services) => services
         .AddSingleton<PictureGate>() // one for the server, because it counts
         .AddSingleton<IPictureProcessor, PictureProcessor>()
+        .AddScoped<PictureCleanUpService>()
+        .AddScoped<ICleanUpService>(s => s.GetRequiredService<PictureCleanUpService>())
         .AddScoped<IPictureService, PictureService>();
 }

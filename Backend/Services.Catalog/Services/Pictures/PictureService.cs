@@ -6,16 +6,15 @@ using LetsShop.Services.Catalog.Models.Products;
 using LetsShop.Services.Catalog.Services.Caching;
 using LetsShop.Services.FileStorage.Services;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace LetsShop.Services.Catalog.Services.Pictures;
 
 /// <summary>
-/// A row names a folder in the file store. The files come before their row and go after it, so a server that dies in between leaves files
-/// that nobody can ask for, and never a row without files.
+/// A row names a folder in the file store. The files come before their row and go after it, so there is never a row without files. While
+/// there are files without a row, a <see cref="PictureCleanUp"/> names them, whatever fails or dies in between.
 /// </summary>
 internal sealed class PictureService(ICatalogDbContext db, IFileStore files, IPictureProcessor processor, IShopAuditService audit,
-    ICatalogCacheService cache, TimeProvider time, ILogger<PictureService> log) : IPictureService
+    ICatalogCacheService cache, PictureCleanUpService cleanUps, TimeProvider time) : IPictureService
 {
     public async Task<string> FindFileAsync(Guid id, int width, CancellationToken cancelToken) =>
         PictureSizes.Widths.Contains(width)
@@ -37,25 +36,19 @@ internal sealed class PictureService(ICatalogDbContext db, IFileStore files, IPi
         var processed = await processor.ProcessAsync(content, cancelToken);
         var id = Guid.CreateVersion7();
         var folder = $"pictures/{id:N}";
-        try
+        db.PictureCleanUps.Add(new() { Id = id, Folder = folder, CreatedAt = time.GetUtcNow().UtcDateTime });
+        await db.SaveChangesAsync(cancelToken);
+        foreach (var (name, file) in processed.Files)
+            await files.SaveAsync(folder, name, new MemoryStream(file), cancelToken);
+        await insertAsync(productId, position => new()
         {
-            foreach (var (name, file) in processed.Files)
-                await files.SaveAsync(folder, name, new MemoryStream(file), cancelToken);
-            await insertAsync(productId, position => new()
-            {
-                Id = id,
-                ProductId = productId,
-                Position = position,
-                FileKey = folder,
-                Width = processed.Width,
-                Height = processed.Height
-            }, cancelToken);
-        }
-        catch (Exception)
-        {
-            await deleteUnusedAsync(id, folder);
-            throw;
-        }
+            Id = id,
+            ProductId = productId,
+            Position = position,
+            FileKey = folder,
+            Width = processed.Width,
+            Height = processed.Height
+        }, cancelToken);
         await cache.ClearAsync();
     }
 
@@ -82,17 +75,19 @@ internal sealed class PictureService(ICatalogDbContext db, IFileStore files, IPi
     public async Task<Guid> DeleteAsync(Guid id, CancellationToken cancelToken)
     {
         var picture = await db.ProductPictures.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id, cancelToken) ?? throw Errors.PictureNotFound();
+        var cleanUp = new PictureCleanUp { Id = id, Folder = picture.FileKey, CreatedAt = time.GetUtcNow().UtcDateTime };
         await using (var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancelToken))
         {
             var product = await holdProductAsync(picture.ProductId, cancelToken);
             if (await db.ProductPictures.Where(p => p.Id == id).ExecuteDeleteAsync(cancelToken) == 0)
                 throw Errors.PictureNotFound(); // somebody else was faster
+            db.PictureCleanUps.Add(cleanUp);
             audit.Add(AuditKind.PictureRemoved, product);
             await db.SaveChangesAsync(cancelToken);
             await transaction.CommitAsync(cancelToken);
         }
         await cache.ClearAsync();
-        await deleteFilesAsync(picture.FileKey);
+        await cleanUps.TryDeleteAsync(cleanUp);
         return picture.ProductId;
     }
 
@@ -104,7 +99,11 @@ internal sealed class PictureService(ICatalogDbContext db, IFileStore files, IPi
         var positions = await db.ProductPictures.Where(p => p.ProductId == productId).Select(p => p.Position).ToArrayAsync(cancelToken);
         if (positions.Length >= PictureLimits.MaxPictures)
             throw Errors.PictureLimitReached();
-        db.ProductPictures.Add(create(positions.DefaultIfEmpty().Max() + 1));
+        var picture = create(positions.DefaultIfEmpty().Max() + 1);
+        db.ProductPictures.Add(picture);
+        // From this commit on the files are needed. Without the row the clean-up has deleted them, because the store took too long.
+        if (await db.PictureCleanUps.Where(c => c.Id == picture.Id).ExecuteDeleteAsync(cancelToken) == 0)
+            throw Errors.FileStoreUnavailable();
         audit.Add(AuditKind.PictureAdded, product);
         await db.SaveChangesAsync(cancelToken);
         await transaction.CommitAsync(cancelToken);
@@ -120,36 +119,5 @@ internal sealed class PictureService(ICatalogDbContext db, IFileStore files, IPi
         var (product, now) = (db.Products.Where(p => p.Id == productId), time.GetUtcNow().UtcDateTime);
         await product.ExecuteUpdateAsync(s => s.SetProperty(p => p.UpdatedAt, now), cancelToken);
         return await product.Select(p => p.Name).SingleOrDefaultAsync(cancelToken) ?? throw Errors.ProductNotFound();
-    }
-
-    // Looks first: when the connection breaks during the commit, nobody knows whether the row is there.
-    private async Task deleteUnusedAsync(Guid id, string folder)
-    {
-        try
-        {
-            if (await db.ProductPictures.AnyAsync(p => p.Id == id, CancellationToken.None))
-                return;
-        }
-        catch (Exception ex)
-        {
-            log.LogWarning(ex, "An upload failed, and the database cannot say whether the picture {Id} exists. Its files stay in the folder {Folder} "
-                + "of the file store. Delete the folder if the table ProductPictures does not have this id", id, folder);
-            return;
-        }
-        await deleteFilesAsync(folder);
-    }
-
-    // Without the token of the request: nothing names the files any more, so nobody would come back for them.
-    private async Task deleteFilesAsync(string folder)
-    {
-        try
-        {
-            await files.DeleteFolderAsync(folder, CancellationToken.None);
-        }
-        catch (Exception ex)
-        {
-            log.LogWarning(ex, "The folder {Folder} could not be deleted from the file store. Nobody can see its pictures, they only take room. "
-                + "Delete the folder there when the store answers again", folder);
-        }
     }
 }

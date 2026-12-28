@@ -7,6 +7,8 @@ namespace LetsShop.Services.Catalog.Models.Products;
 /// <summary>A picture of a product. The file store has it in three sizes.</summary>
 public class ProductPicture : DbModel<ProductPicture>
 {
+    public const int FileKeyLength = 255;
+
     public Guid Id { get; init; } = Guid.CreateVersion7();
 
     public required Guid ProductId { get; init; }
@@ -25,7 +27,7 @@ public class ProductPicture : DbModel<ProductPicture>
     protected override void OnModelCreating(EntityTypeBuilder<ProductPicture> builder)
     {
         builder.Property(p => p.Id).ValueGeneratedNever();
-        builder.Property(p => p.FileKey).HasMaxLength(255);
+        builder.Property(p => p.FileKey).HasMaxLength(FileKeyLength);
         builder.HasOne<Product>().WithMany(p => p.Pictures).HasForeignKey(p => p.ProductId).OnDelete(DeleteBehavior.Cascade);
         // Not unique: while the order changes, two pictures have the same place for a moment.
         builder.HasIndex(p => new { p.ProductId, p.Position });

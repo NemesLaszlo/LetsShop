@@ -15,4 +15,6 @@ public interface ICatalogDbContext : IDbContext
     DbSet<Product> Products { get; }
 
     DbSet<ProductPicture> ProductPictures { get; }
+
+    DbSet<PictureCleanUp> PictureCleanUps { get; }
 }

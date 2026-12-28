@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using LetsShop.Common.Services.Audit;
 using LetsShop.Database;
+using LetsShop.Services.Catalog.Models.Products;
 using LetsShop.Services.Catalog.Models.Products.DTOs;
 using LetsShop.Services.Catalog.Services.Pictures;
 using LetsShop.Tests.Harness;
@@ -111,15 +112,48 @@ public class PictureTests
     }
 
     [Test]
-    public async Task An_upload_that_cannot_be_saved_leaves_no_files()
+    public async Task What_is_removed_while_the_store_is_away_does_not_come_back_with_it()
     {
         using var data = new TempFolder();
+        var clock = new TestClock(TestRows.Now);
+        await using var app = new TestApp(data.Path)
+        {
+            AddServices = services =>
+            {
+                TestLogin.Add(services);
+                services.AddSingleton<TimeProvider>(clock);
+            }
+        };
+        var catalog = new TestCatalog(app);
+        var product = await catalog.AddProductAsync();
+        var (gone, kept) = (await addAsync(), await addAsync());
+        Directory.Move(data.PathOf("files"), data.PathOf("away"));
+        Assert.That(await catalog.Admin.TryAsync(HttpMethod.Delete, $"/api/admin/pictures/{gone}"), Is.EqualTo("200"), "for everybody it is gone");
+        Assert.That(await catalog.TryPictureAsync(product.Id, TestPictures.Png(4, 4)), Is.EqualTo("503 FileStoreUnavailable"));
+        clock.Now += TimeSpan.FromHours(2);
+        Assert.That(await cleanUpAsync(app), Is.Zero, "the rows stay until the files are gone");
+
+        Directory.Move(data.PathOf("away"), data.PathOf("files"));
+        Assert.That(Directory.GetDirectories(data.PathOf("files/pictures")), Has.Length.EqualTo(2));
+        Assert.That(await cleanUpAsync(app), Is.EqualTo(2), "the picture and the upload");
+        Assert.That(Directory.GetDirectories(data.PathOf("files/pictures")).Select(Path.GetFileName), Is.EqualTo(new[] { $"{kept:N}" }));
+        Assert.That(await cleanUpAsync(app), Is.Zero);
+
+        async Task<Guid> addAsync() => (await catalog.AddPictureAsync(product.Id, TestPictures.Png(4, 4))).PictureIds[^1];
+    }
+
+    [Test]
+    public async Task The_files_of_an_upload_that_cannot_be_saved_are_deleted_later()
+    {
+        using var data = new TempFolder();
+        var clock = new TestClock(TestRows.Now);
         await using var app = new TestApp(data.Path)
         {
             AddServices = services =>
             {
                 TestLogin.Add(services);
                 services.AddScoped<IShopAuditService, BrokenAudit>();
+                services.AddSingleton<TimeProvider>(clock);
             }
         };
         await using (var scope = app.Services.CreateAsyncScope())
@@ -131,9 +165,20 @@ public class PictureTests
         var catalog = new TestCatalog(app);
         var product = (await catalog.Visitor.GetAsync<CommonLibraries.PaginationDTO<ProductListItemDTO>>("/api/products")).Items.Single();
         Assert.That(await catalog.TryPictureAsync(product.Id, TestPictures.Png(4, 4)), Is.EqualTo("500 Unexpected"));
+        clock.Now += PictureCleanUp.KeptFor - TimeSpan.FromSeconds(1);
+        Assert.That(await cleanUpAsync(app), Is.Zero, "the upload could still be running");
+        Assert.That(Directory.GetFiles(data.PathOf("files"), "*", SearchOption.AllDirectories), Has.Length.EqualTo(3));
+        clock.Now += TimeSpan.FromSeconds(1);
+        Assert.That(await cleanUpAsync(app), Is.EqualTo(1));
         Assert.That(Directory.GetFiles(data.PathOf("files"), "*", SearchOption.AllDirectories), Is.Empty);
         await using var after = app.Services.CreateAsyncScope();
         Assert.That(await after.ServiceProvider.GetRequiredService<AppDb>().ProductPictures.CountAsync(), Is.Zero);
+    }
+
+    private static async Task<int> cleanUpAsync(TestApp app)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<PictureCleanUpService>().CleanUpAsync(CancellationToken.None);
     }
 
     private sealed class BrokenAudit : IShopAuditService

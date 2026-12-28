@@ -132,6 +132,26 @@ namespace LetsShop.Database.Migrations.Sqlite
                     b.ToTable("ProductTypes");
                 });
 
+            modelBuilder.Entity("LetsShop.Services.Catalog.Models.Products.PictureCleanUp", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Folder")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("PictureCleanUps");
+                });
+
             modelBuilder.Entity("LetsShop.Services.Catalog.Models.Products.Product", b =>
                 {
                     b.Property<Guid>("Id")

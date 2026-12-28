@@ -44,6 +44,8 @@ public abstract partial class AppDb(DbContextOptions options) : AppDbContext(opt
 
     public DbSet<ProductPicture> ProductPictures => Set<ProductPicture>();
 
+    public DbSet<PictureCleanUp> PictureCleanUps => Set<PictureCleanUp>();
+
     public DbSet<Basket> Baskets => Set<Basket>();
 
     public DbSet<BasketItem> BasketItems => Set<BasketItem>();

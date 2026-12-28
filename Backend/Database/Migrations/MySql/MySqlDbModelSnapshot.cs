@@ -137,6 +137,26 @@ namespace LetsShop.Database.Migrations.MySql
                     b.ToTable("ProductTypes");
                 });
 
+            modelBuilder.Entity("LetsShop.Services.Catalog.Models.Products.PictureCleanUp", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Folder")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("PictureCleanUps");
+                });
+
             modelBuilder.Entity("LetsShop.Services.Catalog.Models.Products.Product", b =>
                 {
                     b.Property<Guid>("Id")

@@ -60,13 +60,13 @@ internal partial class FileStore(ICloudFileStorageManager files, ILogger<FileSto
         });
     }
 
-    public Task<bool> DeleteAsync(string key, CancellationToken cancelToken)
+    public virtual Task<bool> DeleteAsync(string key, CancellationToken cancelToken)
     {
         cancelToken.ThrowIfCancellationRequested();
         return askAsync(() => files.DeleteAsync(key));
     }
 
-    public Task<bool> DeleteFolderAsync(string folder, CancellationToken cancelToken)
+    public virtual Task<bool> DeleteFolderAsync(string folder, CancellationToken cancelToken)
     {
         cancelToken.ThrowIfCancellationRequested();
         checkParts(folder, nameof(folder));

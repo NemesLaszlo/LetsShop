@@ -2,6 +2,8 @@ using System.Net;
 using System.Reflection;
 using System.Text;
 using Cloud.File.Storage.Manager.Common;
+using CommonLibraries;
+using LetsShop.Common;
 using LetsShop.Services.FileStorage.Services;
 using LetsShop.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -38,6 +40,23 @@ public class FileStoreTests
         Assert.That(() => app.Services.GetRequiredService<IFileStore>().SaveAsync("pictures", new BrokenStream(), CancellationToken.None),
             Throws.TypeOf<IOException>().With.Message.EqualTo("The connection broke."));
         Assert.That(Directory.GetFiles(data.PathOf("files"), "*", SearchOption.AllDirectories), Is.Empty);
+    }
+
+    [Test]
+    public async Task A_folder_that_is_away_is_not_an_empty_one()
+    {
+        using var data = new TempFolder();
+        await using var app = new TestApp(data.Path);
+        var (files, none) = (app.Services.GetRequiredService<IFileStore>(), CancellationToken.None);
+        var key = await files.SaveAsync("pictures", new MemoryStream([1]), none);
+        Directory.Move(data.PathOf("files"), data.PathOf("away"));
+        foreach (var call in new Func<Task>[]
+        {
+            () => files.SaveAsync("pictures", new MemoryStream([1]), none), () => files.OpenAsync(key, none), () => files.DeleteAsync(key, none),
+            () => files.DeleteFolderAsync("pictures", none)
+        })
+            Assert.That(call, Throws.InstanceOf<AppException<ErrorCode>>().With.Property("Error").EqualTo(ErrorCode.FileStoreUnavailable));
+        Assert.That(Directory.Exists(data.PathOf("files")), Is.False);
     }
 
     [TestCase("../letsshop.db")]
