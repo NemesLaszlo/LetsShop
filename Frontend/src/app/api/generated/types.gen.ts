@@ -125,7 +125,7 @@ export type AdminOrderDto = {
     deliveryTime: string;
     trackingNumber?: null | string;
     /**
-     * Until then an unpaid order holds its goods. Null for all others.
+     * Until then an unpaid order holds its goods. Null for all others, and while a bank works on the payment.
      */
     reservedUntil?: null | string;
     /**
@@ -487,7 +487,7 @@ export type OrderDto = {
     deliveryTime: string;
     trackingNumber?: null | string;
     /**
-     * Until then an unpaid order holds its goods. Null for all others.
+     * Until then an unpaid order holds its goods. Null for all others, and while a bank works on the payment.
      */
     reservedUntil?: null | string;
     /**

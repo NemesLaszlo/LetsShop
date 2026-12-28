@@ -37,7 +37,7 @@ public abstract class OrderDetailsDTO
 
     public string? TrackingNumber { get; init; }
 
-    /// <summary>Until then an unpaid order holds its goods. Null for all others.</summary>
+    /// <summary>Until then an unpaid order holds its goods. Null for all others, and while a bank works on the payment.</summary>
     public DateTime? ReservedUntil { get; init; }
 
     /// <summary>The payment form can be opened now.</summary>

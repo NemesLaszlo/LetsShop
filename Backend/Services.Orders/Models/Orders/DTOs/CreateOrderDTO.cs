@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using LetsShop.Common.Validation;
 using LetsShop.Services.Orders.Models.Addresses.DTOs;
 
 namespace LetsShop.Services.Orders.Models.Orders.DTOs;
@@ -10,7 +11,7 @@ public class CreateOrderDTO
     public required Guid CheckoutId { get; init; }
 
     /// <summary>Where the mails about this order go.</summary>
-    [Required, EmailAddress, StringLength(Order.EmailLength)]
+    [Required, EmailAddress, PlainText, StringLength(Order.EmailLength)]
     public required string Email { get; init; }
 
     /// <summary>A saved address. Null when a new one is in <see cref="Address"/>.</summary>

@@ -80,17 +80,26 @@ name of a class or a library that its project uses: inside the namespace, `Strip
   `LetsShop/RequestLimits.cs` has the numbers.
 - **Errors:** `throw Errors.NotFound("There is no such product.")`. Every error has the same body, also a 404 for an unknown address below `/api`.
   A new code goes to the end of `ErrorCode`.
-- **Unique rows:** insert, and look for the other row when `SaveChangesAsync` throws `DbUpdateException`. Each engine reports it differently.
-  A refused insert is not logged as an error (`AppDbFactory`).
+- **Unique rows:** save them with `db.TrySaveAsync(isTaken, ...)`, outside a transaction. False means that somebody else has the row. It looks for that
+  row, because each engine reports a refused insert differently, and tries again when there is none: MySQL also ends inserts that only wait for each
+  other. A refused insert is not logged as an error (`AppDbFactory`).
 - **Text from people:** `[PlainText]` next to the length refuses characters such as the one with the number 0, which PostgreSQL does not store.
 - **Texts that the database orders or searches:** a column of its own in lower case with `UseCollation(ExactCollation)`, as `Product.SearchName` in
   `AppDb`. With the usual collations, each engine has its own order, and some of them find "cafe" in "Café".
 - **Changes that two servers can make at once:** `ExecuteUpdateAsync` with the old state in the condition, then check the number of rows.
   A rule about several rows, such as eight pictures for a product, first changes the row they belong to: others then wait until the commit.
+- **Order of the locks:** a transaction takes the rows that it needs in this order, so that no two transactions wait for each other: the basket, an
+  order that exists, the products by their ids, the counter of the order numbers, then the rows that it adds. A new order is one of those, because
+  nobody else can have it yet. Whoever needs only one of them, such as the stock step of an administrator, fits in anyway. Several products only
+  through `ProductStock`, which sorts them.
 - **Changing a basket:** a transaction begins with `db.UseAsync(basketId, ...)`, which makes all other changes of this basket wait. It comes before the
-  rows of products and orders, so that no two transactions wait for each other. False means that the basket is gone: look for it again.
+  rows of products and orders, see above. False means that the basket is gone: look for it again. The saved addresses of an account use the same row,
+  because an account has no other one here.
 - **Whose basket:** `IBasketService` takes the account, or null for a visitor, whose key it reads from the cookie. The first request after the login
   adds the visitor's basket to that of the account (`IBasketMergeService`), so the login knows nothing about it. Only the hash of the key is in the table.
+- **Placing an order:** `CheckoutService` looks for an order of this checkout, before and after each refusal, so a request that is sent twice gets the
+  same order. `OrderPlacementService` is the transaction: the row of the basket lets one checkout of an account through at a time, prices come from
+  the database, and `TakeStockAsync` has the price and the stock in its condition. Nothing slow is in it, and nobody asks Stripe there.
 - **What every visitor sees** comes through `ICatalogCacheService.GetAsync` and is at most 60 seconds old. Whoever changes the catalog calls `ClearAsync`
   after the commit. Pages of administrators, baskets and the checkout read the database. The shop also works while the cache is away.
 - **What administrators change** gets a line with `IShopAuditService.Add`, before the last `SaveChangesAsync` of the transaction. A request that changes
@@ -101,7 +110,9 @@ name of a class or a library that its project uses: inside the namespace, `Strip
 - **Files:** `IFileStore.SaveAsync` returns the key for the database. A stored file never changes. Files that go together, such as the sizes of
   a picture, get a folder of their own and names from the caller; `DeleteFolderAsync` deletes them all, also when it is repeated. Controllers check who may see it and then
   `return await this.SendFileAsync(files, key, contentType, cancelToken)`. The content type is found out by us, never taken from the uploader.
-  When the store does not answer, `IFileStore` throws the error 503 `FileStoreUnavailable`.
+  When the store does not answer, `IFileStore` throws the error 503 `FileStoreUnavailable`, also for a delete.
+- **Files without a row:** the store cannot take part in a transaction. So a `PictureCleanUp` names the folder before an upload begins, and the
+  transaction that adds the picture deletes it. Removing a picture adds one. The clean-up deletes the folders that are left, so nobody has to look for them.
 - **Pictures** go through `IPictureProcessor` before they are stored. It paints them anew, so nothing hidden in a file reaches the store. They are for
   everybody and never change, so `SendPublicFileAsync` lets browsers keep them for a year.
 - **Settings of the shop:** take `IOptionsMonitor<ShopSettings>` and read `CurrentValue` each time, never once at the start: administrators
@@ -185,8 +196,11 @@ Without the variable, the same test fails when the file is old.
 - `Harness/TestMails` writes mails and sends them to `SmtpStandIn`, a mail server in the process of the test.
 - `Baskets/TestBrowser` is a browser with the key of a basket. `BasketTests.atOnceAsync` shows how two requests meet at the same moment without luck:
   the test holds the row until all of them wait for it.
+- `Orders/OrderShop` is a shop with two servers and stand-ins for payments, names and the clock, and `Orders/TestBuyer` a customer with a basket.
+  `OrderShop.WhileAsync` lets requests run into a change that is not committed yet.
 - `Harness/TestRows` has valid rows, and `Harness/StandIns/` a stand-in for each contract in `Common/`.
 - `shop.CrashPoints.DieAt(point)` lets a server die where the code calls `ICrashPointService.ReachedAsync(point)`. Another server then goes on.
+  `DoAt(point, action)` lets something happen there instead, while the transaction is open.
 - A key in a test is an obvious fake, such as `sk_test_fake`. Never a real one, not even for test mode.
 
 ## Public endpoints

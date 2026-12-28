@@ -3002,7 +3002,7 @@
               "null",
               "string"
             ],
-            "description": "Until then an unpaid order holds its goods. Null for all others.",
+            "description": "Until then an unpaid order holds its goods. Null for all others, and while a bank works on the payment.",
             "format": "date-time"
           },
           "canPay": {
@@ -3832,7 +3832,7 @@
               "null",
               "string"
             ],
-            "description": "Until then an unpaid order holds its goods. Null for all others.",
+            "description": "Until then an unpaid order holds its goods. Null for all others, and while a bank works on the payment.",
             "format": "date-time"
           },
           "canPay": {

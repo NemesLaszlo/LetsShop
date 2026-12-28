@@ -39,6 +39,9 @@ public class ShopSettings
     /// <summary>The codes in <see cref="Countries"/>, in capital letters.</summary>
     public IReadOnlyList<string> GetCountries() => split(Countries);
 
+    /// <param name="country">A code of two capital letters.</param>
+    public bool ShipsTo(string country) => GetCountries().Contains(country);
+
     // The attribute above only finds public methods.
     public static ValidationResult? CheckCurrency(string? currency) => Money.Currencies.Contains(currency)
         ? ValidationResult.Success

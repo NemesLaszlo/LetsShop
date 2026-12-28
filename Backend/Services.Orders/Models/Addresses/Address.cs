@@ -14,6 +14,9 @@ public class Address : DbModel<Address>
     public const int PostalCodeLength = 20;
     public const int CountryLength = 2;
 
+    /// <summary>How many a customer can save.</summary>
+    public const int MaxPerAccount = 10;
+
     public Guid Id { get; init; } = Guid.CreateVersion7();
 
     public required Guid AccountId { get; init; }

@@ -21,10 +21,14 @@ namespace LetsShop.Services.Orders.Models.Orders;
 /// </remarks>
 public class Order : DbModel<Order>
 {
+    public const int BuyerNameLength = 100;
     public const int EmailLength = 255;
     public const int PaymentErrorLength = 500;
     public const int TrackingNumberLength = 100;
     public const int AttentionLength = IOrderAttentionService.TextLength;
+
+    /// <summary>After so many tries nobody can pay the order any more.</summary>
+    public const int MaxFailedPayments = 10;
 
     public Guid Id { get; init; } = Guid.CreateVersion7();
 
@@ -147,7 +151,7 @@ public class Order : DbModel<Order>
             table.HasCheckConstraint("CK_Orders_MoneyBack", "[RefundedAmount] + [LostAmount] <= [Total]");
         });
         builder.Property(o => o.Id).ValueGeneratedNever();
-        builder.Property(o => o.BuyerName).HasMaxLength(100);
+        builder.Property(o => o.BuyerName).HasMaxLength(BuyerNameLength);
         builder.Property(o => o.BuyerEmail).HasMaxLength(EmailLength);
         builder.Property(o => o.Status).HasMaxLength(20);
         builder.Property(o => o.CancelReason).HasMaxLength(20);
