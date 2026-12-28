@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { answerData, Kept, refusal, scenario } from '@services/api/demo/data/scenario';
 import { newId } from '../../core/new-id';
 import { AddressesApi, maxAddresses, NewAddress, SavedAddress } from '../addresses-api';
 import { countries } from './app';
-import { answerData, Kept, refusal, scenario } from './scenario';
 
 export const annasAddress: SavedAddress = {
   id: 'a1',

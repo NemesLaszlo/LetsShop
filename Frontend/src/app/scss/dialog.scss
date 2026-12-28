@@ -1,0 +1,66 @@
+// Dialogs and sheets lie in the layer of the overlays, outside of every component, so their look is global.
+
+// A panel from an edge of the screen (see `openSheet` in services/dialog/dialog.service.ts)
+.app-sheet {
+  overflow: hidden;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  box-shadow: var(--app-popup-shadow);
+  animation: slide 0.18s ease-out;
+
+  cdk-dialog-container {
+    display: block;
+    width: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: none;
+  }
+  &.from-left,
+  &.from-right {
+    width: min(20rem, 100vw - 3.5rem);
+    height: 100dvh;
+  }
+  &.from-left {
+    --slide: translateX(-2rem);
+  }
+  &.from-right {
+    --slide: translateX(2rem);
+  }
+  &.from-bottom {
+    --slide: translateY(2rem);
+
+    width: 100%;
+    max-width: 35rem;
+    max-height: calc(var(--app-visible-height) - 3rem);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 16px 16px 0 0;
+  }
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: var(--slide);
+  }
+}
+// A dialog with fields (see shared/dialog/form-dialog.ts). Material writes its size into the element, so only "important"
+// changes it.
+@media (max-width: 719.98px) {
+  .form-dialog {
+    --mat-dialog-container-shape: 0;
+
+    position: fixed !important;
+    top: var(--app-visible-top);
+    left: 0;
+    width: 100vw !important;
+    max-width: none !important;
+    height: var(--app-visible-height);
+
+    // The buttons come after the fields and scroll with them, so that they never lie over a field.
+    .mat-mdc-dialog-surface {
+      overflow-y: auto;
+    }
+    .mat-mdc-dialog-content {
+      max-height: none;
+    }
+  }
+}

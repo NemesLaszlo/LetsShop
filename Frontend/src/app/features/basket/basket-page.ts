@@ -4,42 +4,42 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { Observable, tap } from 'rxjs';
+import { EmptyStateComponent } from '@components/common/empty-state/empty-state.component';
+import { PageStatusComponent } from '@components/common/page-status/page-status.component';
+import { ProductPictureComponent } from '@components/common/product-picture/product-picture.component';
+import { QuantityComponent } from '@components/common/quantity/quantity.component';
+import { links } from '@constants/links';
+import { MoneyPipe } from '@pipes/money.pipe';
+import { BasketService } from '@services/basket/basket.service';
+import { PageFocusService } from '@services/page-focus/page-focus.service';
+import { ScreenService } from '@services/screen/screen.service';
+import { ToastService } from '@services/toast/toast.service';
 import { BasketItem } from '../../api/basket-api';
-import { Basket } from '../../core/basket';
-import { links } from '../../core/links';
 import { OneAtATime } from '../../core/one-at-a-time';
-import { PageFocus } from '../../core/page-focus';
-import { Screen } from '../../core/screen';
-import { MoneyPipe } from '../../shared/money-pipe';
 import { OrderTotals } from '../../shared/order/order-totals';
-import { ProductPicture } from '../../shared/product/product-picture';
-import { Quantity } from '../../shared/product/quantity';
-import { LoadState } from '../../shared/states/load-state';
-import { StatePanel } from '../../shared/states/state-panel';
-import { Toasts } from '../../shared/toasts';
 
 @Component({
   selector: 'app-basket-page',
   imports: [
-    LoadState,
+    PageStatusComponent,
     MatButton,
     MatIcon,
     MatIconButton,
     MoneyPipe,
     OrderTotals,
-    ProductPicture,
-    Quantity,
+    ProductPictureComponent,
+    QuantityComponent,
     RouterLink,
-    StatePanel,
+    EmptyStateComponent,
   ],
   templateUrl: './basket-page.html',
   styleUrl: './basket-page.scss',
 })
 export class BasketPage {
-  protected readonly basket = inject(Basket);
-  protected readonly screen = inject(Screen);
-  private readonly pageFocus = inject(PageFocus);
-  private readonly toasts = inject(Toasts);
+  protected readonly basket = inject(BasketService);
+  protected readonly screen = inject(ScreenService);
+  private readonly pageFocus = inject(PageFocusService);
+  private readonly toasts = inject(ToastService);
   private readonly once = new OneAtATime();
   protected readonly links = links;
   /** Only whether it could be loaded. The content is in `basket`, which every change updates. */

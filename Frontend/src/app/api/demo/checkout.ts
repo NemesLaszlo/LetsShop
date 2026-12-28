@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { goods, moveStock } from '@services/api/demo/data/goods';
+import { answerData, refusal, scenario } from '@services/api/demo/data/scenario';
 import { newId } from '../../core/new-id';
 import { maxAddresses } from '../addresses-api';
 import { CheckoutApi, DeliveryMethod, NewOrder } from '../checkout-api';
@@ -8,10 +10,8 @@ import { addresses, findAddress, saveAddress } from './addresses';
 import { countries } from './app';
 import { basketContent, setBasketLines } from './basket';
 import { deliveryMethods } from './delivery-methods';
-import { goods, moveStock } from './goods';
 import { addOrder, cancelOrder, isAtTheBank, newOrder, orders, toItem } from './order-book';
 import { checkPayment } from './payments';
-import { answerData, refusal, scenario } from './scenario';
 
 @Injectable()
 export class DemoCheckoutApi extends CheckoutApi {

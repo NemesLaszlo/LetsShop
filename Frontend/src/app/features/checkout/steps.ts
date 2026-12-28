@@ -1,8 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { links } from '../../core/links';
-import { Screen } from '../../core/screen';
+import { links } from '@constants/links';
+import { ScreenService } from '@services/screen/screen.service';
 
 /** What is asked before the order. The payment comes after it and has an address of its own. */
 export const steps = ['address', 'delivery', 'review'] as const;
@@ -106,7 +106,7 @@ export const stepNames = {
   `,
 })
 export class CheckoutSteps {
-  protected readonly screen = inject(Screen);
+  protected readonly screen = inject(ScreenService);
   protected readonly links = links;
   protected readonly all = Object.entries(stepNames).map(([key, name]) => ({ key, name }));
 

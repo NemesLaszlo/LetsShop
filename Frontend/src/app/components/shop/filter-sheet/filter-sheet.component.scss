@@ -1,0 +1,21 @@
+:host {
+  display: grid;
+  gap: 1.25rem;
+  padding: 0.375rem 1rem 0;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -0.625rem -0.75rem 0;
+}
+// Always in view, however many brands there are.
+.end {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  margin: 0 -1rem;
+  padding: 0.75rem 1rem 1rem;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+}

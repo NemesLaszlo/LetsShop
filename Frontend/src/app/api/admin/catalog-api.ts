@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
-import { CatalogName, ProductQuery } from '../catalog-api';
-import { Page } from '../page';
+import { Page } from '@services/api/page';
+import { CatalogName, ProductQuery } from '@services/api/products-api.service';
 
 export interface AdminProduct {
   id: string;

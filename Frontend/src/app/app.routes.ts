@@ -1,12 +1,11 @@
 import { Route, Routes, UrlSegment } from '@angular/router';
+import { links } from '@constants/links';
 import { signedInGuard, startGuard } from './core/guards';
-import { links } from './core/links';
 import { PageData } from './core/current-page';
 import { signedOutRoutes } from './features/account/routes';
 import { ServerErrorPage } from './features/errors/server-error-page';
-import { shopRoutes } from './features/shop/routes';
 
-/** Which feature is at which address, and who may go there. The pages of a feature are in its own routes.ts. */
+/** Which page is at which address, and who may go there. The pages of a folder in `features/` are in its own routes.ts. */
 export const routes: Routes = [
   {
     path: links.serverError.slice(1),
@@ -27,7 +26,19 @@ export const routes: Routes = [
     canActivate: [startGuard],
     loadComponent: () => import('./layout/shell').then((m) => m.Shell),
     children: [
-      ...shopRoutes,
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'Shop',
+        loadComponent: () => import('@components/shop/shop.component').then((m) => m.ShopComponent),
+      },
+      {
+        // The page sets the name of the product as its title.
+        path: 'products/:id',
+        data: { parents: [{ label: 'Shop', link: links.shop }] } satisfies PageData,
+        loadComponent: () =>
+          import('@components/shop/product/product.component').then((m) => m.ProductComponent),
+      },
       { path: 'basket', loadChildren: () => import('./features/basket/routes') },
       {
         path: 'checkout',

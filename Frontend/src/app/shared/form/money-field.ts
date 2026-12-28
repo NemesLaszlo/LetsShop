@@ -2,7 +2,8 @@ import { Component, computed, inject, input } from '@angular/core';
 import { FieldTree, FormField, SchemaPath, validate } from '@angular/forms/signals';
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { maxAmount, Money } from '../../core/money';
+import { maxAmount } from '@helpers/money';
+import { MoneyService } from '@services/money/money.service';
 import { errorText } from './error-text';
 
 /**
@@ -12,7 +13,7 @@ import { errorText } from './error-text';
  */
 export function amount(
   path: SchemaPath<string>,
-  money: Money,
+  money: MoneyService,
   { min = 0, max = maxAmount }: { min?: number; max?: number } = {},
 ): void {
   validate(path, ({ value }) => {
@@ -27,8 +28,8 @@ export function amount(
 }
 
 /**
- * An amount of money as it is typed. The model has the text, such as "12.5"; `Money.parse` makes the whole number for the
- * server and `Money.text` the text of an amount. The rule is `amount`.
+ * An amount of money as it is typed. The model has the text, such as "12.5"; `MoneyService.parse` makes the whole number for the
+ * server and `MoneyService.text` the text of an amount. The rule is `amount`.
  */
 @Component({
   selector: 'app-money-field',
@@ -45,7 +46,7 @@ export function amount(
   `,
 })
 export class MoneyField {
-  private readonly money = inject(Money);
+  private readonly money = inject(MoneyService);
   readonly field = input.required<FieldTree<string>>();
   readonly label = input.required<string>();
   readonly hint = input<string>();

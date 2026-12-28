@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
+import { links } from '@constants/links';
 import { PageData } from '../../../core/current-page';
 import { needs } from '../../../core/guards';
-import { links } from '../../../core/links';
 import { StubPage } from '../../../shared/states/stub-page';
 
 // To change an order needs OrderAdmin: show those buttons only with `session.has('OrderAdmin')`.

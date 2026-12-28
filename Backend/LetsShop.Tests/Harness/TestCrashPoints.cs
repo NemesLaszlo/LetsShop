@@ -1,6 +1,8 @@
+using System.Data.Common;
 using LetsShop.Common.Services.Maintenance;
 using LetsShop.Database;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LetsShop.Tests.Harness;
@@ -8,6 +10,12 @@ namespace LetsShop.Tests.Harness;
 /// <summary>Lets a server die at a named point, as far as the database and the other servers can tell, or lets something happen there.</summary>
 public sealed class TestCrashPoints : IDisposable
 {
+    /// <summary>A transaction is about to begin, and has no lock yet.</summary>
+    public const string BeforeTransaction = "database: before a transaction";
+
+    /// <summary>Everything in a transaction is done but its commit.</summary>
+    public const string BeforeCommit = "database: before a commit";
+
     private readonly TaskCompletionSource _reached = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _end = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Lock _oneAtATime = new();
@@ -35,11 +43,18 @@ public sealed class TestCrashPoints : IDisposable
         Assert.Fail($"The request was over without coming to \"{point}\".");
     }
 
-    /// <summary>The next request that comes to this point does something first, while its transaction is open.</summary>
+    /// <summary>The next request that comes to this point does something first.</summary>
     public void DoAt(string point, Func<Task> action) => (_action, _next) = (action, point);
 
-    public void Add(IServiceCollection services) =>
+    public void Add(IServiceCollection services)
+    {
         services.AddScoped<ICrashPointService>(s => new CrashPointService(this, s.GetRequiredService<AppDb>()));
+        var transactions = new TransactionPoints(this);
+        services.ConfigureDbContext<SqliteDb>(options => options.AddInterceptors(transactions))
+            .ConfigureDbContext<PostgresDb>(options => options.AddInterceptors(transactions))
+            .ConfigureDbContext<SqlServerDb>(options => options.AddInterceptors(transactions))
+            .ConfigureDbContext<MySqlDb>(options => options.AddInterceptors(transactions));
+    }
 
     /// <summary>Ends the requests that hang.</summary>
     public void Dispose() => _end.TrySetResult();
@@ -56,23 +71,42 @@ public sealed class TestCrashPoints : IDisposable
         }
     }
 
+    private async Task reachedAsync(string point, DbConnection connection)
+    {
+        if (!takes(point))
+            return;
+        if (_action != null)
+        {
+            await _action();
+            return;
+        }
+        // What a database sees of a dead server: its connection is gone, so the transaction is rolled back and its locks are free.
+        await connection.CloseAsync();
+        _reached.SetResult();
+        // An exception here would run the catch blocks, which a dead server does not do.
+        await _end.Task;
+        throw new OperationCanceledException($"The test is over. The request died at \"{point}\".");
+    }
+
     private sealed class CrashPointService(TestCrashPoints points, AppDb db) : ICrashPointService
     {
-        public async Task ReachedAsync(string point)
+        public Task ReachedAsync(string point) => points.reachedAsync(point, db.Database.GetDbConnection());
+    }
+
+    private sealed class TransactionPoints(TestCrashPoints points) : DbTransactionInterceptor
+    {
+        public override async ValueTask<InterceptionResult<DbTransaction>> TransactionStartingAsync(DbConnection connection,
+            TransactionStartingEventData eventData, InterceptionResult<DbTransaction> result, CancellationToken cancellationToken = default)
         {
-            if (!points.takes(point))
-                return;
-            if (points._action is { } action)
-            {
-                await action();
-                return;
-            }
-            // What a database sees of a dead server: its connection is gone, so the transaction is rolled back and its locks are free.
-            await db.Database.GetDbConnection().CloseAsync();
-            points._reached.SetResult();
-            // An exception here would run the catch blocks, which a dead server does not do.
-            await points._end.Task;
-            throw new OperationCanceledException($"The test is over. The request died at \"{point}\".");
+            await points.reachedAsync(BeforeTransaction, connection);
+            return result;
+        }
+
+        public override async ValueTask<InterceptionResult> TransactionCommittingAsync(DbTransaction transaction, TransactionEventData eventData,
+            InterceptionResult result, CancellationToken cancellationToken = default)
+        {
+            await points.reachedAsync(BeforeCommit, transaction.Connection!);
+            return result;
         }
     }
 }

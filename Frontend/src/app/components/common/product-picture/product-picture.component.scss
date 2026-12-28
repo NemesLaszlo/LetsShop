@@ -1,0 +1,30 @@
+:host {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: var(--app-tile-corner, 12px);
+  background: var(--app-tile);
+}
+img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+svg {
+  width: 36%;
+  max-width: 96px;
+  fill: none;
+  stroke: var(--app-on-tile);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+// Pictures bring a light background. In the dark theme it would be the brightest thing on the page.
+:host::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--app-tile-shade);
+  pointer-events: none;
+}

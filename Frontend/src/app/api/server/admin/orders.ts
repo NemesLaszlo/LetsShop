@@ -1,16 +1,9 @@
 import { HttpRequest } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import {
-  AdminOrder,
-  AdminOrderQuery,
-  AdminOrdersApi,
-  Dispute,
-  MoneyQuery,
-  NewRefund,
-  RefundLine,
-} from '../../admin/orders-api';
-import { AdminOrderDto, AdminRefundDto, DisputeDto } from '../../generated';
+import { ApiService } from '@services/api/api.service';
+import { dateOrNull, part, toPage } from '@services/api/convert';
+import { AdminOrderDto, AdminRefundDto, DisputeDto } from '@services/api/generated';
 import {
   adminDisputesSearchRequest,
   adminOrdersAddNoteRequest,
@@ -23,12 +16,19 @@ import {
   adminPaymentsSyncRequest,
   adminRefundsCreateRequest,
   adminRefundsSearchRequest,
-} from '../../generated/@angular/common.gen';
+} from '@services/api/generated/@angular/common.gen';
+import { Page } from '@services/api/page';
+import {
+  AdminOrder,
+  AdminOrderQuery,
+  AdminOrdersApi,
+  Dispute,
+  MoneyQuery,
+  NewRefund,
+  RefundLine,
+} from '../../admin/orders-api';
 import { RefundStatus } from '../../orders-api';
-import { Page } from '../../page';
-import { dateOrNull, part, toPage } from '../convert';
 import { toOrder } from '../orders';
-import { Server } from '../server';
 
 /** Keeps what else a refund has, such as the number of its order in a list. */
 function toRefund<T extends AdminRefundDto>(dto: T) {
@@ -67,7 +67,7 @@ function toAdminOrder(dto: AdminOrderDto): AdminOrder {
 
 @Injectable()
 export class ServerAdminOrdersApi extends AdminOrdersApi {
-  private readonly server = inject(Server);
+  private readonly server = inject(ApiService);
 
   search(query: AdminOrderQuery): Observable<Page<AdminOrder>> {
     const { status: Status, attention: Attention, search: Search } = query;

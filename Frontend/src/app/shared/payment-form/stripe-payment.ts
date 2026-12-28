@@ -16,18 +16,18 @@ import {
 import { MatButton } from '@angular/material/button';
 import type { Stripe, StripeElements, StripeError } from '@stripe/stripe-js';
 import { firstValueFrom } from 'rxjs';
+import { LoadingComponent } from '@components/common/loading/loading.component';
+import { PageStatusComponent } from '@components/common/page-status/page-status.component';
+import { links } from '@constants/links';
+import { MoneyPipe } from '@pipes/money.pipe';
+import { ToastService } from '@services/toast/toast.service';
 import { Order, OrdersApi } from '../../api/orders-api';
 import { AppInfo } from '../../core/app-info';
 import { toAppError } from '../../core/http/app-error';
-import { links } from '../../core/links';
 import { StripeLoader } from '../../core/stripe-loader';
 import { Theme } from '../../core/theme';
-import { MoneyPipe } from '../money-pipe';
 import { Notice } from '../notice';
-import { Loading } from '../states/loading';
-import { LoadState } from '../states/load-state';
 import { SubmitButton } from '../submit-button';
-import { Toasts } from '../toasts';
 import { LastTry, PaymentAnswers } from './payment-answers';
 import { stripeLook } from './stripe-look';
 
@@ -58,7 +58,7 @@ function isUnsure({ type, code }: Refusal): boolean {
  */
 @Component({
   selector: 'app-stripe-payment',
-  imports: [Loading, LoadState, MatButton, MoneyPipe, Notice, SubmitButton],
+  imports: [LoadingComponent, PageStatusComponent, MatButton, MoneyPipe, Notice, SubmitButton],
   providers: [PaymentAnswers],
   templateUrl: './stripe-payment.html',
   styles: `
@@ -83,7 +83,7 @@ export class StripePayment {
   private readonly loader = inject(StripeLoader);
   private readonly answers = inject(PaymentAnswers);
   private readonly errors = inject(ErrorHandler);
-  private readonly toasts = inject(Toasts);
+  private readonly toasts = inject(ToastService);
   private readonly theme = inject(Theme);
 
   readonly order = input.required<Order>();

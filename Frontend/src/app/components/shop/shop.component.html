@@ -1,0 +1,82 @@
+<div class="page-head">
+  <h1>{{ heading() }}</h1>
+  <p class="muted small" role="status">{{ count() }}</p>
+</div>
+
+<div class="layout" [class.with-filters]="!isEmptyShop()">
+  @if (!isEmptyShop()) {
+    @if (screenService.isWide()) {
+      <section class="filters" aria-label="Filter">
+        <app-filter-links
+          label="Brand"
+          part="brand"
+          [choices]="choices().brands"
+          [chosen]="query().brand"
+        />
+        <app-filter-links
+          label="Type"
+          part="type"
+          [choices]="choices().types"
+          [chosen]="query().type"
+        />
+      </section>
+    }
+    <div class="tools">
+      @if (screenService.isPhone()) {
+        <button class="open" matButton="outlined" type="button" (click)="openFilters()">
+          <mat-icon svgIcon="filter" />
+          {{ filterLabel() }}
+        </button>
+      } @else {
+        <app-filter-fields
+          [onlySort]="screenService.isWide()"
+          [query]="query()"
+          [choices]="choices()"
+          (changed)="changeFilter($event)"
+        />
+      }
+      @if (isFiltered()) {
+        <app-active-filters
+          [query]="query()"
+          [choices]="choices()"
+          (removed)="removeFilter($event)"
+        />
+      }
+      @if (areOnlyNamesMissing()) {
+        <p class="failed small" role="alert">
+          The brands and types could not be loaded.
+          <button matButton type="button" (click)="names.reload()">Try again</button>
+        </p>
+      }
+    </div>
+  }
+
+  <div class="list">
+    @if (isWaitingForNames()) {
+      <app-loading />
+    }
+    <app-page-status [of]="products" [hasOld]="!!list()" (retried)="loadMissingNames()" />
+    @if (list(); as shown) {
+      @if (shown.items.length > 0) {
+        <ul role="list" [class.waiting]="products.isLoading()">
+          @for (product of shown.items; track product.id) {
+            <li><app-product-card [product]="product" [first]="$index < 4" /></li>
+          }
+        </ul>
+      } @else if (isFiltered()) {
+        <app-empty-state icon="search" heading="Nothing found" [text]="nothingFoundText()">
+          <button matButton="outlined" type="button" (click)="removeFilter(noFilters)">
+            Show all products
+          </button>
+        </app-empty-state>
+      } @else if (isEmptyShop()) {
+        <app-empty-state
+          icon="shop"
+          heading="The shop has no products yet"
+          text="Come back soon."
+        />
+      }
+      <app-paginator [page]="query().page" [pageSize]="shown.pageSize" [total]="shown.total" />
+    }
+  </div>
+</div>

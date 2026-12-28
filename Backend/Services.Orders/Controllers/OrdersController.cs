@@ -7,6 +7,7 @@ using LetsShop.Services.Baskets.Models.DTOs;
 using LetsShop.Services.Orders.Models.Orders.DTOs;
 using LetsShop.Services.Orders.Services.Checkout;
 using LetsShop.Services.Orders.Services.Orders;
+using LetsShop.Services.Orders.Services.States;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -19,7 +20,7 @@ namespace LetsShop.Services.Orders.Controllers;
 [Authorize(nameof(Permission.Public))]
 // The address is the same for everybody: a proxy must not give what one customer sees to the next.
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public class OrdersController(IOrderService orders, ICheckoutService checkout) : ControllerBase
+public class OrdersController(IOrderService orders, ICheckoutService checkout, IOrderCancelService cancellation) : ControllerBase
 {
     /// <summary>One page of the own orders, newest first.</summary>
     [HttpGet]
@@ -38,7 +39,11 @@ public class OrdersController(IOrderService orders, ICheckoutService checkout) :
 
     /// <summary>Cancels an order that is not paid yet.</summary>
     [HttpPost("{id:guid}/cancel")]
-    public Task<OrderDTO> Cancel(Guid id, CancellationToken cancelToken) => throw Errors.NotBuiltYet();
+    public async Task<OrderDTO> Cancel(Guid id, CancellationToken cancelToken)
+    {
+        await cancellation.CancelOwnAsync(User.GetAccountId(), id, cancelToken);
+        return await orders.GetAsync(User.GetAccountId(), id, cancelToken);
+    }
 
     /// <summary>Puts the items into the basket again, as far as they are in stock.</summary>
     [HttpPost("{id:guid}/to-basket")]

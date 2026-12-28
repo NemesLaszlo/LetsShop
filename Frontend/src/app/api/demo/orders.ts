@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { goods } from '@services/api/demo/data/goods';
+import { answerData, pageOf, refusal, scenario, secretOf } from '@services/api/demo/data/scenario';
+import { Page } from '@services/api/page';
 import { Order, OrderQuery, OrdersApi } from '../orders-api';
-import { Page } from '../page';
 import { basketLines, setBasketLines, withMore } from './basket';
-import { goods } from './goods';
 import { cancelOrder, findOrder, isAtTheBank, orders } from './order-book';
 import { checkPayment, declineOrder, payOrder } from './payments';
-import { answerData, pageOf, refusal, scenario, secretOf } from './scenario';
 
 /** Anna when nobody is signed in, because the pages of orders need a login anyway. */
 const owner = () => scenario().user ?? 'anna';

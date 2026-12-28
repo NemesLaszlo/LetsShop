@@ -5,7 +5,7 @@
   }
 </div>
 
-<app-load-state [of]="order" />
+<app-page-status [of]="order" />
 @if (order.hasValue()) {
   @let shown = order.value();
   <div class="columns">

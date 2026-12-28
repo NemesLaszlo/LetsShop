@@ -85,6 +85,7 @@ public abstract partial class AppDb(DbContextOptions options) : AppDbContext(opt
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.Entity<Product>().Property(p => p.SearchName).UseCollation(ExactCollation);
+        modelBuilder.Entity<Order>().Property(o => o.SearchEmail).UseCollation(ExactCollation);
         // The tables write their rules as "[Price] > 0". Entity Framework hands such a text to the database as it is, and each engine has
         // its own marks around a name.
         var sql = Database.GetService<ISqlGenerationHelper>();

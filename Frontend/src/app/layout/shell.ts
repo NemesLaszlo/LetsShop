@@ -2,16 +2,16 @@ import { Component, computed, inject } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { links } from '@constants/links';
+import { BasketService } from '@services/basket/basket.service';
+import { DialogService } from '@services/dialog/dialog.service';
+import { PageFocusService } from '@services/page-focus/page-focus.service';
+import { ScreenService } from '@services/screen/screen.service';
 import { AppInfo } from '../core/app-info';
-import { Basket } from '../core/basket';
 import { CurrentPage } from '../core/current-page';
-import { links } from '../core/links';
-import { PageFocus } from '../core/page-focus';
-import { Screen } from '../core/screen';
 import { Badge } from '../shared/badge';
 import { Breadcrumbs } from '../shared/breadcrumbs';
 import { ConnectionStatus } from '../shared/connection-status';
-import { Sheets } from '../shared/sheets';
 import { Brand } from './brand';
 import { DemoLine } from './demo-line';
 import { Drawer } from './drawer';
@@ -44,11 +44,11 @@ import { UserMenu } from './user-menu';
 })
 export class Shell {
   private readonly page = inject(CurrentPage);
-  private readonly pageFocus = inject(PageFocus);
-  private readonly sheets = inject(Sheets);
-  protected readonly basket = inject(Basket);
+  private readonly pageFocus = inject(PageFocusService);
+  private readonly dialogService = inject(DialogService);
+  protected readonly basket = inject(BasketService);
   protected readonly info = inject(AppInfo);
-  protected readonly screen = inject(Screen);
+  protected readonly screen = inject(ScreenService);
 
   protected readonly links = links;
   protected readonly navigation = shopNavigation;
@@ -63,7 +63,7 @@ export class Shell {
   });
 
   protected openMenu(): void {
-    this.sheets.open(Drawer, { label: 'Menu', from: 'right' });
+    this.dialogService.openSheet(Drawer, { label: 'Menu', from: 'right' });
   }
 
   protected skip(event: Event): void {

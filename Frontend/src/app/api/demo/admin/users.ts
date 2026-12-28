@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { answerData, pageOf } from '@services/api/demo/data/scenario';
+import { Page } from '@services/api/page';
 import { PermissionInfo, UserAccount, UserQuery, UsersApi } from '../../admin/users-api';
-import { Page } from '../../page';
 import { allPermissions, changePerson, people } from '../people';
-import { answerData, pageOf } from '../scenario';
 
 @Injectable()
 export class DemoUsersApi extends UsersApi {

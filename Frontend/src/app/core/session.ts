@@ -1,9 +1,9 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom, Observable } from 'rxjs';
+import { links } from '@constants/links';
 import { AccountApi, Credentials, NewAccount, SignedInUser } from '../api/account-api';
 import { forgetDrafts } from './drafts';
-import { links } from './links';
 import { holds, Permission } from './permissions';
 
 /** Who is signed in. The session itself is a cookie that scripts cannot read. */

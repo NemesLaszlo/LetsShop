@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { PageFocus } from './core/page-focus';
+import { PageFocusService } from '@services/page-focus/page-focus.service';
 import { Theme } from './core/theme';
 import { VisibleArea } from './core/visible-area';
 import { registerIcons } from './shared/icons';
@@ -15,7 +15,7 @@ export class App {
     registerIcons();
     // Applies the chosen colors, also on the pages without the footer that offers the choice.
     inject(Theme);
-    inject(PageFocus).start();
+    inject(PageFocusService).start();
     inject(VisibleArea);
   }
 }

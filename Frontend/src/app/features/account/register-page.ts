@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { form, FormRoot } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
+import { links } from '@constants/links';
 import { NewAccount } from '../../api/account-api';
-import { links } from '../../core/links';
 import { Session } from '../../core/session';
 import { FormError } from '../../shared/form/form-error';
 import { submission } from '../../shared/form/submission';

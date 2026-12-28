@@ -2,17 +2,17 @@ import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { firstValueFrom, forkJoin } from 'rxjs';
+import { links } from '@constants/links';
+import { BasketService } from '@services/basket/basket.service';
+import { ToastService } from '@services/toast/toast.service';
 import { AddressesApi, PostalAddress } from '../../api/addresses-api';
 import { CheckoutApi } from '../../api/checkout-api';
 import { AppInfo } from '../../core/app-info';
-import { Basket } from '../../core/basket';
 import { keepDraft, readDraft } from '../../core/drafts';
 import { AppError, toAppError } from '../../core/http/app-error';
-import { links } from '../../core/links';
 import { newId } from '../../core/new-id';
 import { Session } from '../../core/session';
 import { AddressForm, toPostalAddress } from '../../shared/address/address-form';
-import { Toasts } from '../../shared/toasts';
 import type { Step } from './steps';
 
 /** The choice "Another address" */
@@ -49,10 +49,10 @@ const draftName = 'checkout';
 export class Checkout {
   private readonly api = inject(CheckoutApi);
   private readonly addressesApi = inject(AddressesApi);
-  private readonly basket = inject(Basket);
+  private readonly basket = inject(BasketService);
   private readonly info = inject(AppInfo);
   private readonly router = inject(Router);
-  private readonly toasts = inject(Toasts);
+  private readonly toasts = inject(ToastService);
   private readonly page = inject(DestroyRef);
   private readonly userId = inject(Session).userId() ?? '';
 

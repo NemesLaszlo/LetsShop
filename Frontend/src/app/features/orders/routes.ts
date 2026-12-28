@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
+import { links } from '@constants/links';
 import { PageData } from '../../core/current-page';
-import { links } from '../../core/links';
 
 export default [
   {

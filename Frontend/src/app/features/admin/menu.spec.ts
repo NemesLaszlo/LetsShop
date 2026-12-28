@@ -3,13 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
+import { links } from '@constants/links';
 import { AccountApi } from '../../api/account-api';
 import { signedInGuard } from '../../core/guards';
-import { links } from '../../core/links';
 import { Permission } from '../../core/permissions';
-import adminRoutes from './routes';
 import { AdminMenu } from '../../layout/admin-menu';
 import { adminNavigation } from '../../layout/navigation';
+import adminRoutes from './routes';
 
 /** What each permission opens, written down a second time on purpose: a change of one side alone fails here. */
 const opens: Record<Exclude<Permission, 'SuperAdmin'>, string[]> = {

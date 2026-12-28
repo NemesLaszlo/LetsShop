@@ -1,6 +1,6 @@
+import { stripePayment } from '@services/api/demo/data/scenario';
 import { newId } from '../../core/new-id';
-import { changeOrder, cancelOrder, findOrder, newEvent, StoredOrder } from './order-book';
-import { stripePayment } from './scenario';
+import { cancelOrder, changeOrder, findOrder, newEvent, StoredOrder } from './order-book';
 
 /** What the server does about the payment of an order, for simulated payments and for those at the stand-in for Stripe. */
 

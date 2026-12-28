@@ -46,25 +46,29 @@ public static class TestRows
     public static Basket Basket(Guid? accountId = null, string? guestKeyHash = null) =>
         new() { AccountId = accountId, GuestKeyHash = guestKeyHash, LastUsedAt = Now };
 
-    /// <summary>Not paid yet, over 15.99, with one line.</summary>
+    /// <summary>Not paid yet, with one line. It is 15.99 when nothing else is said.</summary>
     /// <param name="product">What was ordered. It has to be in the database.</param>
     /// <param name="accountId">Whose it is. Null: the account was deleted.</param>
     /// <param name="number">Its number. Null: one that no other test has.</param>
     /// <param name="checkoutId">The checkout. Null: a new one.</param>
     /// <param name="currency">The currency of the shop when it was placed.</param>
-    public static Order Order(Product product, Guid? accountId = null, long? number = null, Guid? checkoutId = null, string currency = "usd")
+    /// <param name="email">Where its mails go.</param>
+    /// <param name="quantity">How many of the product.</param>
+    public static Order Order(Product product, Guid? accountId = null, long? number = null, Guid? checkoutId = null, string currency = "usd",
+        string email = "ada@example.com", int quantity = 1)
     {
         var order = new Order
         {
             Number = number ?? Interlocked.Increment(ref lastNumber),
             AccountId = accountId,
             BuyerName = "Ada Example",
-            BuyerEmail = "ada@example.com",
+            BuyerEmail = email,
+            SearchEmail = email.ToLowerInvariant(),
             CheckoutId = checkoutId ?? Guid.NewGuid(),
             Currency = currency,
-            Subtotal = product.Price,
+            Subtotal = product.Price * quantity,
             DeliveryPrice = 500,
-            Total = product.Price + 500,
+            Total = product.Price * quantity + 500,
             DeliveryMethodName = "Standard",
             DeliveryTime = "3 to 5 days",
             ShipFirstName = "Ada",
@@ -86,7 +90,7 @@ public static class TestRows
             BrandName = "Peak",
             TypeName = "Gloves",
             UnitPrice = product.Price,
-            Quantity = 1,
+            Quantity = quantity,
             Position = 1
         });
         return order;

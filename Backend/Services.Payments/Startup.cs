@@ -1,3 +1,4 @@
+using CommonLibraries;
 using LetsShop.Common;
 using LetsShop.Common.Services.Payments;
 using LetsShop.Common.Settings;
@@ -27,18 +28,22 @@ public static class Startup
     /// </summary>
     /// <typeparam name="TDb">The context of the application.</typeparam>
     public static IServiceCollection AddPayments<TDb>(this IServiceCollection services, IConfiguration configuration)
-        where TDb : IPaymentsDbContext, IOrdersDbContext =>
-        services.AddSingleton(configuration.ReadSection<StripeSettings>(StripeSettings.Section, []))
+        where TDb : IPaymentsDbContext, IOrdersDbContext
+    {
+        // Finds what neither the browser nor an event of Stripe told the shop.
+        services.Common().AddHostedJob<PaymentUpkeepJob, PaymentUpkeepJobSettings>();
+
+        return services.AddSingleton(configuration.ReadSection<StripeSettings>(StripeSettings.Section, []))
             .AddSingleton<IPaymentModeService, PaymentModeService>()
             .AddScoped<IPaymentsDbContext>(s => s.GetRequiredService<TDb>())
             .AddStripeGateway()
             .AddPaymentFlow()
             .AddDemoPayment()
             .AddStripeWebhook()
-            .AddPaymentJobs()
             .AddRefunds()
             .AddDisputes()
             .AddOverview();
+    }
 
     /// <summary>Writes into the log how the shop takes payments, and what is unusual about it.</summary>
     public static void LogPaymentMode(this IServiceProvider services, ILogger log)

@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
+import { ToastService } from '@services/toast/toast.service';
 import { Download, OwnDataApi } from '../../api/own-data-api';
 import { AppError } from '../../core/http/app-error';
-import { Toasts } from '../../shared/toasts';
 import { OwnDataSection } from './own-data-section';
 
 describe('OwnDataSection', () => {
@@ -27,7 +27,7 @@ describe('OwnDataSection', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: OwnDataApi, useValue: { download } },
-        { provide: Toasts, useValue: { failed } },
+        { provide: ToastService, useValue: { failed } },
       ],
     });
     const fixture = TestBed.createComponent(OwnDataSection);

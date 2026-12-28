@@ -25,7 +25,7 @@ export const maxQuantity = 99;
 /** The most different products in a basket. */
 export const maxProducts = 50;
 
-/** The basket of the session or of the visitor. Pages use `Basket` in core/basket.ts, which keeps the count in the bar right. */
+/** The basket of the session or of the visitor. Pages use `BasketService`, which keeps the count in the bar right. */
 export abstract class BasketApi {
   abstract content(): Observable<BasketContent>;
   /** Adds to what is there. */

@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, Observable } from 'rxjs';
+import { goods } from '@services/api/demo/data/goods';
+import { changeScenario, StripePayment } from '@services/api/demo/data/scenario';
 import { basketLines, setBasketLines } from './basket';
-import { goods } from './goods';
 import { changeOrder, findOrder, orders } from './order-book';
 import { DemoOrdersApi } from './orders';
-import { changeScenario, StripePayment } from './scenario';
 
 const refusalOf = (request: Observable<unknown>) =>
   firstValueFrom(request).then(

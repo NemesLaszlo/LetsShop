@@ -8,13 +8,13 @@ import {
   MatDialogRef,
   MatDialogTitle,
 } from '@angular/material/dialog';
+import { ToastService } from '@services/toast/toast.service';
 import { Session } from '../../core/session';
 import { stayOpenWhile } from '../../shared/dialog/stay-open';
 import { FormError } from '../../shared/form/form-error';
 import { submission } from '../../shared/form/submission';
 import { TextField } from '../../shared/form/text-field';
 import { SubmitButton } from '../../shared/submit-button';
-import { Toasts } from '../../shared/toasts';
 
 /** Asks for the password, so that nobody deletes the account of somebody who left the screen. */
 @Component({
@@ -60,7 +60,7 @@ import { Toasts } from '../../shared/toasts';
 })
 export class DeleteAccountDialog {
   private readonly session = inject(Session);
-  private readonly toasts = inject(Toasts);
+  private readonly toasts = inject(ToastService);
   private readonly dialog = inject<MatDialogRef<DeleteAccountDialog, boolean>>(MatDialogRef);
 
   private readonly model = signal({ password: '' });

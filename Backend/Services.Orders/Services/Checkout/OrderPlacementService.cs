@@ -135,6 +135,7 @@ internal sealed class OrderPlacementService(IOrdersDbContext db, IBasketDbContex
             AccountId = order.AccountId,
             BuyerName = order.BuyerName,
             BuyerEmail = order.Input.Email.Trim(),
+            SearchEmail = order.Input.Email.Trim().ToLowerInvariant(),
             CheckoutId = order.Input.CheckoutId,
             Status = OrderStatus.PendingPayment,
             Currency = shop.Currency,

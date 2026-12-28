@@ -2,13 +2,13 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { ProductsApiService } from '@services/api/products-api.service';
+import { BasketService } from '@services/basket/basket.service';
+import { ToastService } from '@services/toast/toast.service';
 import { BasketContent, BasketItem } from '../../api/basket-api';
-import { CatalogApi } from '../../api/catalog-api';
 import { AppInfo } from '../../core/app-info';
-import { Basket } from '../../core/basket';
 import { AppError } from '../../core/http/app-error';
 import { registerIcons } from '../../shared/icons';
-import { Toasts } from '../../shared/toasts';
 import { BasketPage } from './basket-page';
 
 const cap: BasketItem = {
@@ -35,9 +35,9 @@ describe('BasketPage', () => {
       providers: [
         provideRouter([]),
         { provide: AppInfo, useValue: { shop } },
-        { provide: Basket, useValue: { content, setQuantity, load: () => of(content()) } },
-        { provide: CatalogApi, useValue: {} },
-        { provide: Toasts, useValue: { failed } },
+        { provide: BasketService, useValue: { content, setQuantity, load: () => of(content()) } },
+        { provide: ProductsApiService, useValue: {} },
+        { provide: ToastService, useValue: { failed } },
       ],
     });
     TestBed.runInInjectionContext(registerIcons);

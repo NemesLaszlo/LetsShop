@@ -4,10 +4,10 @@ import { join, relative } from 'node:path';
 import config from './openapi-ts.config.mts';
 
 /*
- * `npm run api:check` fails when the client in src/app/api/generated is not the one that Backend/openapi.json gives today:
+ * `npm run api:check` fails when the client in src/app/services/api/generated is not the one that Backend/openapi.json gives today:
  * the API has changed, or somebody has edited the client by hand. It needs no git, so it also works before a commit.
  */
-const folder = join(import.meta.dirname, 'src/app/api/generated');
+const folder = join(import.meta.dirname, 'src/app/services/api/generated');
 
 function read(): Map<string, string> {
   const files = readdirSync(folder, { recursive: true, withFileTypes: true })

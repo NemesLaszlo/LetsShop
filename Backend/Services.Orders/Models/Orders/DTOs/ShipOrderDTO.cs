@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using LetsShop.Common.Validation;
 
 namespace LetsShop.Services.Orders.Models.Orders.DTOs;
 
@@ -6,6 +7,6 @@ namespace LetsShop.Services.Orders.Models.Orders.DTOs;
 public class ShipOrderDTO
 {
     /// <summary>Null when the carrier gives none.</summary>
-    [StringLength(Order.TrackingNumberLength)]
+    [StringLength(Order.TrackingNumberLength), PlainText]
     public string? TrackingNumber { get; init; }
 }

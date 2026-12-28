@@ -1,0 +1,14 @@
+@if (problem(); as failed) {
+  <app-empty-state
+    role="alert"
+    [heading]="failed.heading"
+    [text]="failed.text"
+    [icon]="failed.icon"
+  >
+    @if (failed.canRetry) {
+      <button matButton="outlined" type="button" (click)="retry()">Try again</button>
+    }
+  </app-empty-state>
+} @else if (isLoading()) {
+  <app-loading />
+}

@@ -546,6 +546,12 @@ namespace LetsShop.Database.Migrations.SqlServer
                     b.Property<DateTime?>("ReservedUntil")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("SearchEmail")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
                     b.Property<string>("ShipCity")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -620,9 +626,11 @@ namespace LetsShop.Database.Migrations.SqlServer
 
                     b.HasIndex("AccountId", "CreatedAt");
 
-                    b.HasIndex("Status", "CreatedAt");
+                    b.HasIndex("Status", "Number");
 
                     b.HasIndex("Status", "ReservedUntil");
+
+                    b.HasIndex("Number", "SearchEmail", "Status");
 
                     b.ToTable("Orders", t =>
                         {

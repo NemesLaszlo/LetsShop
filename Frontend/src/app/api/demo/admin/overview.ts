@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { goods, lowStock } from '@services/api/demo/data/goods';
+import { answerData, scenario } from '@services/api/demo/data/scenario';
 import { OverviewApi, SellingRequirement, ShopOverview } from '../../admin/overview-api';
-import { goods, lowStock } from '../goods';
 import { orders } from '../order-book';
-import { answerData, scenario } from '../scenario';
 
 @Injectable()
 export class DemoOverviewApi extends OverviewApi {

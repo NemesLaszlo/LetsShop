@@ -3,10 +3,10 @@ import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { Router, RouterLink } from '@angular/router';
-import { links } from '../../core/links';
+import { EmptyStateComponent } from '@components/common/empty-state/empty-state.component';
+import { links } from '@constants/links';
+import { MoneyPipe } from '@pipes/money.pipe';
 import { submission } from '../../shared/form/submission';
-import { MoneyPipe } from '../../shared/money-pipe';
-import { StatePanel } from '../../shared/states/state-panel';
 import { SubmitButton } from '../../shared/submit-button';
 import { Checkout } from './checkout';
 
@@ -20,12 +20,12 @@ import { Checkout } from './checkout';
     MatRadioGroup,
     MoneyPipe,
     RouterLink,
-    StatePanel,
+    EmptyStateComponent,
     SubmitButton,
   ],
   template: `
     @if (checkout.methods().length === 0) {
-      <app-state-panel
+      <app-empty-state
         icon="error"
         heading="The shop cannot deliver yet"
         text="It has no way to deliver at the moment. Your basket stays as it is."

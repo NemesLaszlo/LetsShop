@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
+import { Page } from '@services/api/page';
 import { PostalAddress } from './addresses-api';
-import { Page } from './page';
 
 export type OrderStatus =
   'PendingPayment' | 'Paid' | 'Shipped' | 'Delivered' | 'Canceled' | 'Refunded';

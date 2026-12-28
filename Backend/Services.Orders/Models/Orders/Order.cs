@@ -44,6 +44,9 @@ public class Order : DbModel<Order>
     /// <summary>Where the mails about this order go.</summary>
     public required string BuyerEmail { get; init; }
 
+    /// <summary>The same in lower case, for the search of the administrators.</summary>
+    public required string SearchEmail { get; init; }
+
     /// <summary>Chosen by the browser for one checkout, so a request that is sent twice places one order.</summary>
     public required Guid CheckoutId { get; init; }
 
@@ -153,6 +156,7 @@ public class Order : DbModel<Order>
         builder.Property(o => o.Id).ValueGeneratedNever();
         builder.Property(o => o.BuyerName).HasMaxLength(BuyerNameLength);
         builder.Property(o => o.BuyerEmail).HasMaxLength(EmailLength);
+        builder.Property(o => o.SearchEmail).HasMaxLength(EmailLength);
         builder.Property(o => o.Status).HasMaxLength(20);
         builder.Property(o => o.CancelReason).HasMaxLength(20);
         builder.Property(o => o.Currency).HasMaxLength(3);
@@ -178,6 +182,9 @@ public class Order : DbModel<Order>
         // The orders of a customer, those whose time is over, and the list of the administrators.
         builder.HasIndex(o => new { o.AccountId, o.CreatedAt });
         builder.HasIndex(o => new { o.Status, o.ReservedUntil });
-        builder.HasIndex(o => new { o.Status, o.CreatedAt });
+        builder.HasIndex(o => new { o.Status, o.Number });
+        // The search for a part of an email looks at each order. This index has the email and the state, so it reads whole orders only for
+        // those that match.
+        builder.HasIndex(o => new { o.Number, o.SearchEmail, o.Status });
     }
 }

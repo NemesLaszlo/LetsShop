@@ -4,19 +4,19 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, firstValueFrom, Observable, tap } from 'rxjs';
+import { PageStatusComponent } from '@components/common/page-status/page-status.component';
+import { MoneyPipe } from '@pipes/money.pipe';
+import { PageTitleService } from '@services/app/page-title.service';
+import { DialogService } from '@services/dialog/dialog.service';
+import { ToastService } from '@services/toast/toast.service';
 import { Order, OrdersApi, OrderStatus, RefundStatus } from '../../api/orders-api';
 import { AppInfo } from '../../core/app-info';
-import { PageTitle } from '../../core/page-title';
 import { AddressText } from '../../shared/address/address-text';
-import { ConfirmService } from '../../shared/dialog/confirm.service';
-import { MoneyPipe } from '../../shared/money-pipe';
 import { OrderAgain } from '../../shared/order/order-again';
 import { OrderStatusText } from '../../shared/order/order-status';
 import { OrderSummary } from '../../shared/order/order-summary';
 import { LastTry } from '../../shared/payment-form/payment-answers';
 import { PaymentForm } from '../../shared/payment-form/payment-form';
-import { LoadState } from '../../shared/states/load-state';
-import { Toasts } from '../../shared/toasts';
 
 /** What Stripe adds to the address when it leads back from a payment. */
 const added = ['payment_intent', 'payment_intent_client_secret', 'redirect_status'];
@@ -27,7 +27,7 @@ const added = ['payment_intent', 'payment_intent_client_secret', 'redirect_statu
   imports: [
     AddressText,
     DatePipe,
-    LoadState,
+    PageStatusComponent,
     MatButton,
     MoneyPipe,
     OrderStatusText,
@@ -39,9 +39,9 @@ const added = ['payment_intent', 'payment_intent_client_secret', 'redirect_statu
 })
 export class OrderPage {
   private readonly api = inject(OrdersApi);
-  private readonly confirm = inject(ConfirmService);
+  private readonly dialogService = inject(DialogService);
   private readonly again = inject(OrderAgain);
-  private readonly toasts = inject(Toasts);
+  private readonly toasts = inject(ToastService);
   private readonly comesBack = inject(ActivatedRoute).snapshot.queryParamMap.has(added[0]);
 
   /** From the address */
@@ -76,7 +76,7 @@ export class OrderPage {
   };
 
   constructor() {
-    const pageTitle = inject(PageTitle);
+    const pageTitle = inject(PageTitleService);
     const router = inject(Router);
     effect(() => pageTitle.set(this.title()));
     if (this.comesBack) {
@@ -97,7 +97,7 @@ export class OrderPage {
   }
 
   protected async cancel({ id }: Order): Promise<void> {
-    const isSure = await this.confirm.ask({
+    const isSure = await this.dialogService.confirm({
       title: 'Cancel this order?',
       text: 'You are not charged, and the products go back to the shop.',
       confirm: 'Cancel order',

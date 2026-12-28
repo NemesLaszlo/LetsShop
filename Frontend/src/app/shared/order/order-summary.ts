@@ -1,9 +1,9 @@
 import { booleanAttribute, Component, computed, input, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { links } from '../../core/links';
-import { MoneyPipe } from '../money-pipe';
-import { ProductPicture } from '../product/product-picture';
+import { ProductPictureComponent } from '@components/common/product-picture/product-picture.component';
+import { links } from '@constants/links';
+import { MoneyPipe } from '@pipes/money.pipe';
 import { OrderTotals } from './order-totals';
 
 /** What both an item of the basket and one of an order have. */
@@ -18,7 +18,7 @@ export interface SummaryItem {
 /** What is ordered and what it costs. `folded` is for a phone, where only the total stands there until somebody opens it. */
 @Component({
   selector: 'app-order-summary',
-  imports: [MatIcon, MoneyPipe, OrderTotals, ProductPicture, RouterLink],
+  imports: [MatIcon, MoneyPipe, OrderTotals, ProductPictureComponent, RouterLink],
   template: `
     @if (folded()) {
       <button

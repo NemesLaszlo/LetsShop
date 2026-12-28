@@ -3,16 +3,16 @@ import { Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
+import { EmptyStateComponent } from '@components/common/empty-state/empty-state.component';
+import { PageStatusComponent } from '@components/common/page-status/page-status.component';
+import { PaginatorComponent } from '@components/common/paginator/paginator.component';
+import { links } from '@constants/links';
+import { lastValue } from '@helpers/last-value';
+import { numberIn } from '@helpers/number-in';
+import { MoneyPipe } from '@pipes/money.pipe';
 import { OrdersApi } from '../../api/orders-api';
-import { links } from '../../core/links';
-import { numberIn } from '../../core/number-in';
 import { cardTable } from '../../shared/card-table';
-import { lastValue } from '../../shared/last-value';
-import { MoneyPipe } from '../../shared/money-pipe';
 import { OrderStatusText } from '../../shared/order/order-status';
-import { Paginator } from '../../shared/paginator';
-import { LoadState } from '../../shared/states/load-state';
-import { StatePanel } from '../../shared/states/state-panel';
 
 const pageSize = 10;
 
@@ -22,17 +22,17 @@ const pageSize = 10;
   imports: [
     ...cardTable,
     DatePipe,
-    LoadState,
+    PageStatusComponent,
     MatButton,
     MoneyPipe,
     OrderStatusText,
-    Paginator,
+    PaginatorComponent,
     RouterLink,
-    StatePanel,
+    EmptyStateComponent,
   ],
   template: `
     <div class="page-head"><h1>Orders</h1></div>
-    <app-load-state [of]="orders" [hasOld]="!!list()" />
+    <app-page-status [of]="orders" [hasOld]="!!list()" />
     @if (list(); as shown) {
       @if (shown.items.length > 0) {
         <table appCards label="Your orders">
@@ -58,9 +58,9 @@ const pageSize = 10;
           </tbody>
         </table>
       } @else if (shown.total === 0) {
-        <app-state-panel icon="orders" heading="No orders yet">
+        <app-empty-state icon="orders" heading="No orders yet">
           <a matButton="outlined" [routerLink]="links.shop">Go to the shop</a>
-        </app-state-panel>
+        </app-empty-state>
       }
       <app-paginator [page]="pageNumber()" [pageSize]="pageSize" [total]="shown.total" />
     }

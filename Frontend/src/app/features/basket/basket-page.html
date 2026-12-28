@@ -1,11 +1,11 @@
 <div class="page-head"><h1>Basket</h1></div>
 
-<app-load-state [of]="loaded" [hasOld]="!!basket.content()" />
+<app-page-status [of]="loaded" [hasOld]="!!basket.content()" />
 @if (basket.content(); as content) {
   @if (content.items.length === 0) {
-    <app-state-panel icon="basket" heading="Your basket is empty">
+    <app-empty-state icon="basket" heading="Your basket is empty">
       <a matButton="outlined" [routerLink]="links.shop">Go to the shop</a>
-    </app-state-panel>
+    </app-empty-state>
   } @else {
     <div class="columns">
       <ul role="list">

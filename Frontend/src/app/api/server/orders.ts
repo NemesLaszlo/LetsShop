@@ -1,7 +1,9 @@
 import { HttpRequest } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { OrderDto } from '../generated';
+import { ApiService } from '@services/api/api.service';
+import { dateOrNull, part, toPage } from '@services/api/convert';
+import { OrderDto } from '@services/api/generated';
 import {
   ordersCancelRequest,
   ordersGetRequest,
@@ -10,12 +12,10 @@ import {
   paymentsPayDemoRequest,
   paymentsRefreshRequest,
   paymentsStartRequest,
-} from '../generated/@angular/common.gen';
+} from '@services/api/generated/@angular/common.gen';
+import { Page } from '@services/api/page';
 import { Order, OrderQuery, OrdersApi } from '../orders-api';
-import { Page } from '../page';
 import { toPostalAddress } from './addresses';
-import { dateOrNull, part, toPage } from './convert';
-import { Server } from './server';
 
 export function toOrder(dto: OrderDto): Order {
   return {
@@ -32,7 +32,7 @@ export function toOrder(dto: OrderDto): Order {
 
 @Injectable()
 export class ServerOrdersApi extends OrdersApi {
-  private readonly server = inject(Server);
+  private readonly server = inject(ApiService);
 
   list(query: OrderQuery): Observable<Page<Order>> {
     return this.server

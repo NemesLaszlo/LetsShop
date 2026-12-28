@@ -3,24 +3,24 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { PageStatusComponent } from '@components/common/page-status/page-status.component';
+import { links } from '@constants/links';
+import { ScreenService } from '@services/screen/screen.service';
+import { ToastService } from '@services/toast/toast.service';
 import { Order, OrdersApi } from '../../api/orders-api';
-import { links } from '../../core/links';
-import { Screen } from '../../core/screen';
 import { OrderAgain } from '../../shared/order/order-again';
 import { OrderSummary } from '../../shared/order/order-summary';
 import { PaymentForm } from '../../shared/payment-form/payment-form';
-import { LoadState } from '../../shared/states/load-state';
-import { Toasts } from '../../shared/toasts';
 import { CheckoutSteps } from './steps';
 
 /** The last step. An order that does not wait for its payment any more, for example because it is paid, has its own page. */
 @Component({
   selector: 'app-payment-page',
-  imports: [CheckoutSteps, LoadState, MatButton, OrderSummary, PaymentForm],
+  imports: [CheckoutSteps, PageStatusComponent, MatButton, OrderSummary, PaymentForm],
   template: `
     <app-checkout-steps current="payment" />
     <div class="page-head"><h1>Payment</h1></div>
-    <app-load-state [of]="order" />
+    <app-page-status [of]="order" />
     @if (order.hasValue() && order.value().status === 'PendingPayment') {
       @let shown = order.value();
       @if (screen.isPhone()) {
@@ -85,9 +85,9 @@ import { CheckoutSteps } from './steps';
 export class PaymentPage {
   private readonly api = inject(OrdersApi);
   private readonly again = inject(OrderAgain);
-  private readonly toasts = inject(Toasts);
+  private readonly toasts = inject(ToastService);
   private readonly router = inject(Router);
-  protected readonly screen = inject(Screen);
+  protected readonly screen = inject(ScreenService);
 
   /** From the address */
   readonly orderId = input.required<string>();

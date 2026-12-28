@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { links } from '@constants/links';
 import { AccountApi, SignInOptions } from '../../api/account-api';
 import { AppApi } from '../../api/app-api';
 import { AppError } from '../../core/http/app-error';
-import { links } from '../../core/links';
 import { registerIcons } from '../../shared/icons';
 import { SignInPage } from './sign-in-page';
 

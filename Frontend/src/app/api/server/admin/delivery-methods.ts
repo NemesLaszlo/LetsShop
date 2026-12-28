@@ -1,20 +1,20 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { ApiService } from '@services/api/api.service';
+import {
+  adminDeliveryMethodsChangeRequest,
+  adminDeliveryMethodsCreateRequest,
+  adminDeliveryMethodsListRequest,
+} from '@services/api/generated/@angular/common.gen';
 import {
   AdminDeliveryMethod,
   AdminDeliveryMethodsApi,
   DeliveryMethodChange,
 } from '../../admin/delivery-methods-api';
-import {
-  adminDeliveryMethodsChangeRequest,
-  adminDeliveryMethodsCreateRequest,
-  adminDeliveryMethodsListRequest,
-} from '../../generated/@angular/common.gen';
-import { Server } from '../server';
 
 @Injectable()
 export class ServerAdminDeliveryMethodsApi extends AdminDeliveryMethodsApi {
-  private readonly server = inject(Server);
+  private readonly server = inject(ApiService);
 
   list(): Observable<AdminDeliveryMethod[]> {
     return this.server.send(adminDeliveryMethodsListRequest());

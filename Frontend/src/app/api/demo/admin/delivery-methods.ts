@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { answerData, refusal, scenario } from '@services/api/demo/data/scenario';
 import { newId } from '../../../core/new-id';
 import {
   AdminDeliveryMethod,
@@ -7,7 +8,6 @@ import {
   DeliveryMethodChange,
 } from '../../admin/delivery-methods-api';
 import { deliveryMethods } from '../delivery-methods';
-import { answerData, refusal, scenario } from '../scenario';
 
 @Injectable()
 export class DemoAdminDeliveryMethodsApi extends AdminDeliveryMethodsApi {

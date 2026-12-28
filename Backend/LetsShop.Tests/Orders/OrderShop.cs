@@ -1,11 +1,17 @@
+using LetsShop.Common.Authorization;
 using LetsShop.Common.Services.Accounts;
 using LetsShop.Common.Services.Audit;
+using LetsShop.Common.Services.Mail;
 using LetsShop.Common.Services.Payments;
+using LetsShop.Common.Services.Saving;
 using LetsShop.Common.Settings;
 using LetsShop.Database;
+using LetsShop.Services.App.Settings;
 using LetsShop.Services.Catalog.Models.Products;
+using LetsShop.Services.Email.Settings;
 using LetsShop.Services.Orders.Models.DeliveryMethods;
 using LetsShop.Services.Orders.Models.Orders;
+using LetsShop.Services.Payments.Settings;
 using LetsShop.Tests.Harness;
 using LetsShop.Tests.Harness.StandIns;
 using LetsShop.Tests.Infrastructure;
@@ -20,14 +26,22 @@ namespace LetsShop.Tests.Orders;
 /// </summary>
 internal sealed class OrderShop : IAsyncDisposable
 {
-    public OrderShop(InternalDbType type)
+    public OrderShop(InternalDbType type, bool hasRealMails = false, params (string Name, string Value)[] settings)
     {
-        Shop = new(type)
+        Shop = new(type, settings)
         {
-            AddServices = services => services.AddSingleton<IOrderPaymentService>(Payments).AddSingleton<IPaymentModeService>(Mode)
-                .AddSingleton<IAccountNameService>(Names).AddSingleton<IShopAuditService>(Audit).AddSingleton<TimeProvider>(Clock)
+            AddServices = services =>
+            {
+                Payments.Add(services);
+                services.AddSingleton<IPaymentModeService>(Mode).AddSingleton<IOrderDisputeService>(Disputes).AddSingleton<IAccountNameService>(Names)
+                    .AddSingleton<IShopAuditService>(Audit).AddSingleton<TimeProvider>(Clock);
+                if (!hasRealMails)
+                    services.AddSingleton<IShopMailService>(Mails);
+                // The tests move the clock, so a job would cancel orders in the middle of another test.
+                services.Configure<PaymentUpkeepJobSettings>(job => job.Enabled = false).Configure<SendEmailsJobSettings>(job => job.Enabled = false)
+                    .Configure<CleanUpJobSettings>(job => job.Enabled = false);
+            }
         };
-        Payments.WhenClosed = cancelAsync;
         (One, Two) = (Shop.StartServer(), Shop.StartServer());
     }
 
@@ -37,9 +51,13 @@ internal sealed class OrderShop : IAsyncDisposable
 
     public TestApp Two { get; }
 
-    public TestOrderPaymentService Payments { get; } = new();
+    public TestOrderPayments Payments { get; } = new();
 
     public TestPaymentModeService Mode { get; } = new();
+
+    public TestDisputeService Disputes { get; } = new();
+
+    public TestMailService Mails { get; } = new();
 
     public TestAccountNameService Names { get; } = new();
 
@@ -73,6 +91,47 @@ internal sealed class OrderShop : IAsyncDisposable
         return buyer;
     }
 
+    public async Task<Order> AddOrderAsync(Order order)
+    {
+        await saveAsync(order);
+        return order;
+    }
+
+    /// <summary>A browser in which an administrator of the orders is signed in.</summary>
+    public static HttpClient AdministratorOn(TestApp server, Guid accountId) => TestShop.SignIn(server, accountId, Permission.OrderAdmin);
+
+    public string[] MailsOf(Order order) => [.. Mails.Mails.Where(m => m.Contains($"{order.Number}", StringComparison.Ordinal))];
+
+    public TestAuditService.Entry[] AuditOf(Order order) => [.. Audit.Entries.Where(e => e.Target == $"{order.Number}")];
+
+    /// <summary>Calls a service on a server, as a job or an event of Stripe does.</summary>
+    public static async Task<T> UseAsync<TService, T>(TestApp server, Func<TService, Task<T>> use) where TService : notnull
+    {
+        await using var scope = server.Services.CreateAsyncScope();
+        return await use(scope.ServiceProvider.GetRequiredService<TService>());
+    }
+
+    /// <inheritdoc cref="UseAsync{TService, T}"/>
+    public static async Task UseAsync<TService>(TestApp server, Func<TService, Task> use) where TService : notnull
+    {
+        await using var scope = server.Services.CreateAsyncScope();
+        await use(scope.ServiceProvider.GetRequiredService<TService>());
+    }
+
+    /// <summary>Calls a service that has to be part of a transaction.</summary>
+    public static async Task<T> InTransactionAsync<TService, T>(TestApp server, Func<TService, Task<T>> use) where TService : notnull
+    {
+        await using var scope = server.Services.CreateAsyncScope();
+        await using var transaction = await scope.ServiceProvider.GetRequiredService<AppDb>().BeginAsync(default);
+        var result = await use(scope.ServiceProvider.GetRequiredService<TService>());
+        await transaction.CommitAsync();
+        return result;
+    }
+
+    /// <summary>Holds the row of an order without changing the order. For <see cref="WhileAsync"/>.</summary>
+    public static Task TouchAsync(AppDb db, Guid orderId) =>
+        db.Orders.Where(o => o.Id == orderId).ExecuteUpdateAsync(s => s.SetProperty(o => o.Version, o => o.Version + 1));
+
     public async Task<Order> OrderAsync(Guid id)
     {
         await using var db = Open();
@@ -89,9 +148,10 @@ internal sealed class OrderShop : IAsyncDisposable
     public async Task<T[]> WhileAsync<T>(Func<AppDb, Task> change, params Func<Task<T>>[] requests)
     {
         await using var db = Open();
-        await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
+        await using var transaction = await db.BeginAsync(default);
         await change(db);
-        var running = requests.Select(request => request()).ToArray();
+        // Each on a thread of its own: SQLite waits for a lock without giving its thread back, also when it is called with "await".
+        var running = requests.Select(Task.Run).ToArray();
         await Task.Delay(TimeSpan.FromSeconds(1));
         Assert.That(running.Any(r => r.IsCompleted), Is.False, "nobody waited for the change");
         await transaction.CommitAsync();
@@ -99,19 +159,6 @@ internal sealed class OrderShop : IAsyncDisposable
     }
 
     public ValueTask DisposeAsync() => Shop.DisposeAsync();
-
-    // What the payments do: the order is canceled, and its goods are in stock again.
-    private async Task cancelAsync(Guid orderId)
-    {
-        await using var db = Open();
-        await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
-        if (await db.Orders.Where(o => o.Id == orderId && o.Status == OrderStatus.PendingPayment)
-            .ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, OrderStatus.Canceled).SetProperty(o => o.Version, o => o.Version + 1)) == 0)
-            return;
-        foreach (var item in await db.OrderItems.AsNoTracking().Where(i => i.OrderId == orderId).ToArrayAsync())
-            await db.Products.Where(p => p.Id == item.ProductId).ExecuteUpdateAsync(s => s.SetProperty(p => p.Stock, p => p.Stock + item.Quantity));
-        await transaction.CommitAsync();
-    }
 
     private async Task saveAsync(object row)
     {

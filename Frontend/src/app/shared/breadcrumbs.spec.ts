@@ -2,15 +2,15 @@ import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, TitleStrategy } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { PageTitleService } from '@services/app/page-title.service';
 import { AppApi } from '../api/app-api';
-import { PageTitle } from '../core/page-title';
 import { Breadcrumbs } from './breadcrumbs';
 import { registerIcons } from './icons';
 
 @Component({ imports: [Breadcrumbs], template: '<app-breadcrumbs />' })
 class OrderPage {
   constructor() {
-    inject(PageTitle).set('Order 7');
+    inject(PageTitleService).set('Order 7');
   }
 }
 @Component({ imports: [Breadcrumbs], template: '<app-breadcrumbs />' })
@@ -27,7 +27,7 @@ it('leads back to the pages above', async () => {
           data: { parents: [{ label: 'Orders', link: '/orders' }] },
         },
       ]),
-      { provide: TitleStrategy, useExisting: PageTitle },
+      { provide: TitleStrategy, useExisting: PageTitleService },
       { provide: AppApi, useValue: {} },
     ],
   });

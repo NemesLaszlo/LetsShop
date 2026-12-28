@@ -1,0 +1,14 @@
+@if (files(); as file) {
+  <img
+    [attr.sizes]="sizes()"
+    [attr.srcset]="file.all"
+    [src]="file.small"
+    [alt]="alt()"
+    [attr.loading]="first() ? null : 'lazy'"
+    decoding="async"
+  />
+} @else {
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M12 22l20-9 20 9v21l-20 9-20-9zM12 22l20 9 20-9M32 31v21M22 17.5l20 9v7" />
+  </svg>
+}

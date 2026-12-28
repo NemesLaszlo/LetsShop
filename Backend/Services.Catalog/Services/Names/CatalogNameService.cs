@@ -1,5 +1,4 @@
 using System.Data;
-using System.Data.Common;
 using System.Linq.Expressions;
 using CommonLibraries;
 using LetsShop.Common;
@@ -73,30 +72,38 @@ internal abstract class CatalogNameService<T>(ICatalogDbContext db, IShopAuditSe
 
     public async Task DeleteAsync(Guid id, CancellationToken cancelToken)
     {
-        await using (var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancelToken))
+        var isDeleted = false;
+        for (var tries = 1; !isDeleted; tries++)
         {
-            var row = Rows.Where(r => r.Id == id);
-            var name = await row.Select(r => r.Name).SingleOrDefaultAsync(cancelToken) ?? throw NotFound();
-            int deleted;
             try
             {
-                deleted = await row.Where(IsUnused).ExecuteDeleteAsync(cancelToken);
+                await deleteRowAsync(id, cancelToken);
+                isDeleted = true;
             }
-            catch (DbException)
+            catch (Exception ex) when (ex.IsForeignKeyViolation() || ex.IsDeadlock())
             {
-                // A new product took it in the same moment, and the database refuses. Each engine has its own error for it, so look.
-                await transaction.RollbackAsync(CancellationToken.None);
-                if (await row.Where(IsUnused).AnyAsync(cancelToken))
-                    throw;
-                deleted = 0;
+                // A product took it at the same moment. The next try sees that product, or deletes the row when the product was not saved.
+                db.ForgetChanges();
+                if (tries == ConcurrentChanges.MostTries)
+                    throw InUse();
             }
-            if (deleted == 0)
-                throw await row.AnyAsync(cancelToken) ? InUse() : NotFound();
-            audit.Add(Deleted, name);
-            await db.SaveChangesAsync(cancelToken);
-            await transaction.CommitAsync(cancelToken);
         }
         await cache.ClearAsync();
+    }
+
+    private async Task deleteRowAsync(Guid id, CancellationToken cancelToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancelToken);
+        var row = Rows.Where(r => r.Id == id);
+        var name = await row.Select(r => r.Name).SingleOrDefaultAsync(cancelToken) ?? throw NotFound();
+
+        var deleted = await row.Where(IsUnused).ExecuteDeleteAsync(cancelToken);
+        if (deleted == 0)
+            throw await row.AnyAsync(cancelToken) ? InUse() : NotFound();
+
+        audit.Add(Deleted, name);
+        await db.SaveChangesAsync(cancelToken);
+        await transaction.CommitAsync(cancelToken);
     }
 
     private async Task saveAsync(T row, CancellationToken cancelToken)

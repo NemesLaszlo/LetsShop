@@ -1,4 +1,4 @@
-import { links } from './links';
+import { links } from '@constants/links';
 import { safeReturnUrl } from './return-url';
 
 describe('safeReturnUrl', () => {

@@ -1,0 +1,26 @@
+<app-product-picture
+  sizes="(min-width: 1280px) 280px, (min-width: 720px) 33vw, 50vw"
+  [class.gone]="isSoldOut()"
+  [pictureId]="product().pictureId"
+  [first]="first()"
+/>
+<p class="brand small muted">{{ product().brand }}</p>
+<h2>
+  <a [routerLink]="link()">{{ product().name }}</a>
+</h2>
+<p class="price">{{ product().price | money }}</p>
+@if (isSoldOut()) {
+  <p class="stock small muted">Sold out</p>
+} @else {
+  @if (product().availability === 'LowStock') {
+    <p class="stock small">Only a few left</p>
+  }
+  <button
+    matIconButton
+    type="button"
+    [attr.aria-label]="'Add ' + product().name + ' to basket'"
+    (click)="addToBasket()"
+  >
+    <mat-icon svgIcon="add-to-basket" />
+  </button>
+}

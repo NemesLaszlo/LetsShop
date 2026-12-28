@@ -1,12 +1,12 @@
 import { expect, Page, test } from '@playwright/test';
-import type { Scenario } from '../../src/app/api/demo/scenario';
+import type { Scenario } from '../../src/app/services/api/demo/data/scenario';
 
 /** Starts the page with this behavior of the demo data. Without a user, nobody is signed in. */
 export async function useScenario(page: Page, scenario: Scenario): Promise<void> {
   await page.addInitScript((value) => {
     // Only at the start, so that a reload in the test keeps what the application changed.
     sessionStorage['letsshop.demo'] ??= value;
-    // The messages of `Toasts` disappear after some seconds. A slow computer may look for them later than that.
+    // The messages of `ToastService` disappear after some seconds. A slow computer may look for them later than that.
     const start = window.setTimeout.bind(window);
     window.setTimeout = ((run: () => void, wait = 0) =>
       start(run, [4000, 6000].includes(wait) ? 60_000 : wait)) as typeof window.setTimeout;

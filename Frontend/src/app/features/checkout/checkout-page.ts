@@ -1,12 +1,12 @@
 import { Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
-import { links } from '../../core/links';
-import { PageTitle } from '../../core/page-title';
-import { Screen } from '../../core/screen';
+import { EmptyStateComponent } from '@components/common/empty-state/empty-state.component';
+import { PageStatusComponent } from '@components/common/page-status/page-status.component';
+import { links } from '@constants/links';
+import { PageTitleService } from '@services/app/page-title.service';
+import { ScreenService } from '@services/screen/screen.service';
 import { OrderSummary } from '../../shared/order/order-summary';
-import { LoadState } from '../../shared/states/load-state';
-import { StatePanel } from '../../shared/states/state-panel';
 import { AddressStep } from './address-step';
 import { Checkout } from './checkout';
 import { DeliveryStep } from './delivery-step';
@@ -20,12 +20,12 @@ import { CheckoutSteps, Step, stepNames, steps } from './steps';
     AddressStep,
     CheckoutSteps,
     DeliveryStep,
-    LoadState,
+    PageStatusComponent,
     MatButton,
     OrderSummary,
     ReviewStep,
     RouterLink,
-    StatePanel,
+    EmptyStateComponent,
   ],
   providers: [Checkout],
   templateUrl: './checkout-page.html',
@@ -33,7 +33,7 @@ import { CheckoutSteps, Step, stepNames, steps } from './steps';
 })
 export class CheckoutPage {
   protected readonly checkout = inject(Checkout);
-  protected readonly screen = inject(Screen);
+  protected readonly screen = inject(ScreenService);
   protected readonly links = links;
 
   /** From the address */
@@ -52,7 +52,7 @@ export class CheckoutPage {
 
   constructor() {
     const router = inject(Router);
-    const pageTitle = inject(PageTitle);
+    const pageTitle = inject(PageTitleService);
     effect(() => pageTitle.set(this.heading()));
     effect(() => {
       if (!this.checkout.data.hasValue() || this.checkout.obstacle() || this.shown()) return;

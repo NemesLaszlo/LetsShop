@@ -5,6 +5,7 @@ using CommonLibraries.Core.Pagination;
 using LetsShop.Common;
 using LetsShop.Common.Services.Amounts;
 using LetsShop.Common.Services.Audit;
+using LetsShop.Common.Services.Saving;
 using LetsShop.Common.Settings;
 using LetsShop.Services.Catalog.Models.Products;
 using LetsShop.Services.Catalog.Models.Products.DTOs;
@@ -149,7 +150,7 @@ internal sealed class AdminProductService(ICatalogDbContext db, IShopAuditServic
     {
         try
         {
-            await db.SaveChangesAsync(cancelToken);
+            await db.SaveDespiteDeadlocksAsync(cancelToken);
         }
         catch (DbUpdateException)
         {

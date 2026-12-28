@@ -1,4 +1,4 @@
-import type { ErrorResponseDto } from './generated';
+import type { ErrorResponseDto } from '@services/api/generated';
 
 /** Of the accounts, which the description of the API does not have yet. */
 type AccountErrorCode =
