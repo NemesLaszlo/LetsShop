@@ -156,14 +156,14 @@ stripe:
   # (Optional) The name of a Secret with the three values of Stripe. You create it, the chart only names it. Default: empty, no payments.
   # Example: letsshop-stripe
   # 1. Choose "publicUrl", because Stripe has to know the address of the shop.
-  # 2. Stripe Dashboard > Developers > Workbench > Webhooks: create one for the address https://<your address>/api/webhooks/stripe
-  #   Wiki/Payments.md has the list of its events, under "The webhook".
+  # 2. https://dashboard.stripe.com/webhooks: create one for the address https://<your address>/api/webhooks/stripe
+  #   with the payload format "Snapshot". Wiki/Payments.md has the list of its events, under "The webhook".
   # 3. Write a file stripe.env with these three lines. All of them are needed, and both keys have to be of the same mode, test or live:
-  #   StripeSettings__SecretKey=sk_...
+  #   StripeSettings__SecretKey=rk_...
   #   StripeSettings__PublishableKey=pk_...
   #   StripeSettings__WebhookSecret=whsec_...
-  #   The first two are under Developers > API keys. The first may also be a restricted key (rk_...). The third is on the page of the webhook
-  #   under "Reveal secret".
+  #   The first two are on https://dashboard.stripe.com/apikeys. Wiki/Stripe.md has the four permissions that the first one needs; a key with
+  #   full access (sk_...) works too. The third is on the page of the webhook, under "Reveal secret".
   # 4. Make the Secret, and delete the file:
   #   kubectl create secret generic letsshop-stripe --namespace letsshop --from-env-file=stripe.env
   # NOTE: The servers do not start while one of the three is missing in the Secret. "kubectl describe pods" then names it.
