@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { Page } from '../page';
+import { Page } from '@services/api/page';
 
 /** An account, as the page Users shows it. */
 export interface UserAccount {

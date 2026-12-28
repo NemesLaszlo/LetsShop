@@ -1,15 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { BasketApi, BasketContent } from '../basket-api';
-import { BasketDto } from '../generated';
+import { ApiService } from '@services/api/api.service';
+import { BasketDto } from '@services/api/generated';
 import {
   basketAddItemRequest,
   basketChangeItemRequest,
   basketClearRequest,
   basketGetRequest,
   basketRemoveItemRequest,
-} from '../generated/@angular/common.gen';
-import { Server } from './server';
+} from '@services/api/generated/@angular/common.gen';
+import { BasketApi, BasketContent } from '../basket-api';
 
 function toContent({ items, subtotal }: BasketDto): BasketContent {
   return {
@@ -24,7 +24,7 @@ function toContent({ items, subtotal }: BasketDto): BasketContent {
 
 @Injectable()
 export class ServerBasketApi extends BasketApi {
-  private readonly server = inject(Server);
+  private readonly server = inject(ApiService);
 
   content(): Observable<BasketContent> {
     return this.server.send(basketGetRequest()).pipe(map(toContent));

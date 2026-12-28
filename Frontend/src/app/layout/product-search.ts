@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIcon } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
-import { links } from '../core/links';
+import { links } from '@constants/links';
 
 const shortest = 2;
 const longest = 50;

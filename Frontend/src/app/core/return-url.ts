@@ -1,4 +1,4 @@
-import { links } from './links';
+import { links } from '@constants/links';
 
 /**
  * The address of this page for the way back after signing in. Stripe adds a secret when it leads back from a payment, and

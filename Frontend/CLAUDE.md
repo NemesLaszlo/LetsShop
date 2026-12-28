@@ -13,7 +13,7 @@ Node `^24.15` or `>=26`. Run them in this folder.
 | `npm start`                            | development server on http://localhost:4220; `/api` goes to http://localhost:5200 (`proxy.conf.json`). Another port: `npm start -- --port 4230`           |
 | `npm run start:server`                 | the same with the data of the server on http://localhost:5200 instead of the demo data. For a build: `npm run build -- --configuration production,server` |
 | `npm run build`                        | production build in `dist/`; it must not print a warning                                                                                                  |
-| `npm run api`                          | writes the client in `src/app/api/generated/` from `../Backend/openapi.json`                                                                              |
+| `npm run api`                          | writes the client in `src/app/services/api/generated/` from `../Backend/openapi.json`                                                                     |
 | `npm run api:check`                    | the same, and fails when that changed anything                                                                                                            |
 | `npm test`                             | unit tests (Vitest, `src/**/*.spec.ts`)                                                                                                                   |
 | `npm run lint`, `npm run format:check` | ESLint without a single warning, Prettier (`npm run format` writes)                                                                                       |
@@ -24,26 +24,40 @@ Playwright needs its browser once: `npx playwright install chromium`.
 
 ## Where things are
 
-| Folder in `src/app/` | What                                                                                                                                                                                                   |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `api/`               | the data: for each area one file with its abstract class and its types, and `providers.ts`, which says who implements it. `api/admin/` is the same for the administration and is loaded with its pages |
-| `api/demo/`          | demo data in the memory of the page, one file for each area                                                                                                                                            |
-| `api/server/`        | the same areas from the server: each class sends requests of the generated client and turns the answer into the types of the pages                                                                     |
-| `api/generated/`     | the client that `npm run api` writes. Nobody edits it by hand, and only `api/` uses it                                                                                                                 |
-| `core/`              | one of each: name of the application, session, permissions, guards, errors, money, basket, Stripe's script, theme, title, focus, size of the screen                                                    |
-| `layout/`            | the frame with bar, drawer and footer, the frame of the administration, the frame of the pages without a login                                                                                         |
-| `shared/`            | parts that more than one feature uses                                                                                                                                                                  |
-| `features/`          | the pages, one folder for each feature, with its `routes.ts`                                                                                                                                           |
+The application is moving to a layout with one folder for each component. The shop and what it uses are there already:
 
-ESLint keeps the borders: a feature does not import from another one, and nothing outside imports from a feature except `app.routes.ts`.
-What two features need goes to `shared/`.
+| Folder in `src/app/` | What                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `components/<area>/` | the pages of an area. Its main page lies directly in it, every other component in a folder of its own                    |
+| `components/common/` | components that more than one area uses                                                                                  |
+| `services/api/`      | `ApiService`, which sends, and a class with the calls of each area. `generated/` is the client that `npm run api` writes |
+| `services/api/demo/` | the demo classes, `demo.providers.ts`, which names them, and in `data/` what they answer with                            |
+| `services/app/`      | the state of the whole application                                                                                       |
+| `services/<name>/`   | everything else that holds state or does work                                                                            |
+| `pipes/`, `helpers/` | pipes; plain functions, named after what they do                                                                         |
+| `constants/`         | addresses, texts and lists                                                                                               |
+| `scss/`              | `colors.scss` with all colors, `dialog.scss` with the look of dialogs and sheets                                         |
 
-Each feature has its own routes, its own demo data and its own browser tests, so that several people can work at the same time. The
+The rest is still in the old layout and moves area by area:
+
+| Folder in `src/app/` | What                                                                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `api/`               | for each area an abstract class with its types, its class for the server in `server/`, its demo class in `demo/`, and `providers.ts` |
+| `core/`              | one of each: name of the application, session, permissions, guards, errors, Stripe's script, theme                                   |
+| `layout/`            | the frame with bar, drawer and footer, the frame of the administration, the frame of the pages without a login                       |
+| `shared/`            | parts that more than one feature uses                                                                                                |
+| `features/`          | the pages, one folder for each feature, with its `routes.ts`                                                                         |
+
+A new component has its HTML and its styles in files of their own: `<name>.component.ts`, `.html`, `.scss`. `ng generate` makes these names.
+Between folders, import with the alias, such as `@components/` or `@services/`; inside a folder with `./`. ESLint keeps the borders: an area
+does not import from another one, and only `services/api/` uses the generated client and the demo data.
+
+Each area has its own demo data and its own browser tests, so that several people can work at the same time. The
 folders of `features/admin/` are features of their own in this sense:
 
 | Feature                                      | Pages                                          | Demo data in `api/demo/`      | Browser tests in `e2e/`                                    |
 | -------------------------------------------- | ---------------------------------------------- | ----------------------------- | ---------------------------------------------------------- |
-| `shop/`                                      | list, product                                  | `catalog.ts`, `goods.ts`      | `shop/`                                                    |
+| `components/shop/`                           | list, product                                  | in `services/api/demo/`       | `shop/`                                                    |
 | `basket/`                                    | basket                                         | `basket.ts`                   | `basket/`                                                  |
 | `checkout/`                                  | checkout, payment                              | `checkout.ts`                 | `checkout/`                                                |
 | `orders/`                                    | own orders, one order                          | `orders.ts`                   | `orders/`                                                  |
@@ -57,7 +71,7 @@ folders of `features/admin/` are features of their own in this sense:
 | `admin/administration/`                      | audit, API errors, log files, status, settings | none yet                      | `administration/`                                          |
 
 The name, the logo and the start page are in `core/app-info.ts` and nowhere else, except the `<title>` in `index.html`.
-`src/theme/_tokens.scss` has the colors, `src/styles.scss` the Material theme and the few global classes.
+`src/app/scss/colors.scss` has the colors, `src/styles.scss` the Material theme and the few global classes.
 
 ## Patterns
 
@@ -65,20 +79,20 @@ The name, the logo and the start page are in `core/app-info.ts` and nowhere else
 - Data for a page comes from `rxResource`. A `hasValue()` check comes before every `value()`, which throws after an error.
   `lastValue(resource)` keeps the old list on the page while the next one loads.
 - Every page has a `title` in its route and one `<h1>`, which is there from the start, because the focus goes to it. A page with a name of
-  its own, such as a product, calls `PageTitle.set`. Filters, page numbers and tabs live in the address, so that a reload and the back
-  button work. `features/shop/shop-query.ts` shows how a list does it: one function reads the address and takes nonsense as the default,
+  its own, such as a product, calls `PageTitleService.set`. Filters, page numbers and tabs live in the address, so that a reload and the back
+  button work. `components/shop/shop-filter.ts` shows how a list does it: one function reads the address and takes nonsense as the default,
   another one writes a change and goes back to the first page.
-- Addresses come from `core/links.ts` when more than one place leads there. A test checks that each has a route.
+- Addresses come from `constants/links.ts` when more than one place leads there. A test checks that each has a route.
 - What the frame has to know about a page is in the `data` of its route (`PageData` in `core/current-page.ts`): the pages above it for the
   breadcrumbs, and whether the search is hidden.
 - Forms are Signal Forms: `form(model, rules, { submission: submission(send) })` with `[formRoot]`. `submission` puts the errors of
   the server at their fields and the others into `<app-form-error>`. Afterwards the same values can be sent again.
 - Pages see one kind of error, `AppError` (`core/http/app-error.ts`). The interceptor makes it out of every failed request and ends the
-  session after a 401. Show it with `<app-load-state>` or `toasts.failed(error)`; do not write `catch` blocks that show their own text.
+  session after a 401. Show it with `<app-page-status>` or `ToastService.failed(error)`; do not write `catch` blocks that show their own text.
   The texts are in `core/http/error-texts.ts`, one for each `ErrorCode` of the server; the compiler asks for a missing one.
-- A click that changes something runs through `OneAtATime.run(id, …)`, which ignores further clicks for the same item until the answer is
-  there. Forms do not need it.
-- When a button disappears with what it did, such as "Remove", the page calls `PageFocus.focusPage()`. Otherwise the keyboard starts again
+- A click that changes something is one `async` method: ask, send, tell, reload. A signal such as `isAdding` ignores a second click until
+  the answer is there. Forms do not need it. The basket page still uses `OneAtATime`.
+- When a button disappears with what it did, such as "Remove", the page calls `PageFocusService.focusPage()`. Otherwise the keyboard starts again
   at the top of the document.
 - Ids that the browser makes come from `newId()`. `crypto.randomUUID` is missing without HTTPS.
 - Only `Session` leads somewhere after the end of a session: to the shop after signing out and after deleting the account, to the login
@@ -90,7 +104,7 @@ An amount is a whole number in the smallest unit of the currency, everywhere: 10
 currency the shop has and how many digits it has (0, 2 or 3).
 
 - Show it with the pipe `money`. Read what somebody typed with `<app-money-field>` and the rule `amount`.
-- Never divide by 100 and never use `parseFloat`. `Money.parse` works on the text, so nothing is rounded.
+- Never divide by 100 and never use `parseFloat`. `MoneyService.parse` works on the text, so nothing is rounded.
 - The server adds up a basket and an order. The pages show its numbers and do not calculate a total.
 
 ### Payments
@@ -144,9 +158,8 @@ add it to `tree` in `api/demo/people.ts` and give it to somebody there.
 
 ## Add a page
 
-1. Write the component in `features/<name>/`, with one `<h1>`. The pages that are only planned show `StubPage`; replace it in the route.
-2. Add its route with a `title` to the `routes.ts` of the feature. For a new feature, create this file and add one line with `loadChildren`
-   and its guard to `app.routes.ts`.
+1. Write the component in `components/<area>/`, with one `<h1>`. The pages that are only planned show `StubPage`; replace it in the route.
+2. Add its route with a `title` to `app.routes.ts`, or to the `routes.ts` of its folder in `features/` while the area is still there.
 3. A page of the administration needs `needs(…)` in its route and an entry in `adminNavigation` with the same permission.
 4. An icon that only this feature uses goes to `provideIcons({ … })` in its `routes.ts`, one for everybody to `shared/icons.ts`.
 5. Add the page to the list in the browser test of the feature. It is then checked and photographed at all sizes.
@@ -154,14 +167,18 @@ add it to `tree` in `api/demo/people.ts` and give it to somebody there.
 
 ## Add an area of data
 
-1. Write `api/<name>-api.ts`: the types, and an abstract class whose methods return an `Observable`.
-2. Write `api/demo/<name>.ts` with a class that extends it and answers with `answerData(…)`, so that a test can let it fail.
-3. Write `api/server/<name>.ts` with a class that sends requests: `server.send(ordersGetRequest({ path: { id } }))`. The functions are in
-   `api/generated/@angular/common.gen.ts`. Do not write an address or a type of the server by hand.
-4. Name both in `api/providers.ts`, or in `api/admin/providers.ts` when only the administration needs it.
-5. Inject the abstract class in the page.
+1. Write `services/api/<name>-api.service.ts`: the types, and a class whose methods return an `Observable`. They send requests of the
+   generated client: `this.apiService.send(productsGetRequest({ path: { id } }))`. The functions are in
+   `services/api/generated/@angular/common.gen.ts`. Do not write an address or a type of the server by hand.
+2. Write `services/api/demo/demo-<name>-api.service.ts`. Its class `implements Pick<ProductsApiService, keyof ProductsApiService>`, so the
+   build fails when a call is missing, and answers with `answerData(…)`, so that a test can let it fail.
+3. Name the demo class in `services/api/demo/demo.providers.ts`. The server needs no entry.
+4. Inject the class of step 1 in the page.
 
-What the classes in `api/server/` convert, so that no page has to:
+The older areas have an abstract class in `api/`. Their classes for the server are named in `api/providers.ts`, their demo classes in
+`demo.providers.ts`, and both of the administration in `api/admin/providers.ts`.
+
+What these classes convert, so that no page has to:
 
 - **Pages.** The server skips a number of items, the pages count from 1: `part(query)` and `toPage(…)` in `convert.ts`.
 - **Dates.** They arrive as text and leave as `Date`. The compiler refuses a text where the page expects a date.
@@ -179,35 +196,34 @@ when a newer generator does not need them any more.
 
 ## Shared parts
 
-| Part                                                                                                          | Use                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `<app-product-card [product] [first]>`                                                                        | a product in a list. `first` for those that are visible at once, so that their pictures load first              |
-| `<app-product-picture [pictureId] [alt] [sizes]>`                                                             | a picture in its square, or a drawn box when there is none                                                      |
-| `<app-quantity [name] [value] [max] (changed)>`                                                               | fewer, number, more. It only reports; the page passes the new `value`                                           |
-| `AddToBasket`                                                                                                 | what every "Add to basket" button does, with its message                                                        |
-| `Basket` in `core/`                                                                                           | the basket, once for the whole application, for the count in the bar. Sends one change after the other          |
-| `<app-order-totals [subtotal] [delivery] [total] [refunded]>`, `<app-order-status [status]>`                  | the sums and the state of an order                                                                              |
-| `<table appCards label="…">` with `cardTable` in `imports`                                                    | a table that becomes cards on a phone. The top of `shared/card-table.ts` shows how                              |
-| `<app-paginator [page] [pageSize] [total]>`, `showing(page)`                                                  | changes `?page=` by itself, and is hidden when everything fits on one page; "Showing 13 to 18 of 18"            |
-| `<app-order-summary [items] [subtotal] [delivery]>`                                                           | products and sums. `folded`: only the total until it is opened. `linked`: names lead to the products            |
-| `OrderAgain.run(order)`                                                                                       | puts the products of an order into the basket and leads there                                                   |
-| `<app-address [address]>`, `<app-address-fields [fields]>`                                                    | an address as on a parcel; its fields, with `addressRules` and `toPostalAddress` in `address-form.ts`           |
-| `<app-notice [tone]>`                                                                                         | a short text in a box, next to what it is about                                                                 |
-| `<mat-radio-button class="choice-row">`                                                                       | a choice with more than one line, as a row that can be pressed anywhere                                         |
-| `matButton="filled"`                                                                                          | the one main action of a view. Others are `outlined` or plain. Add the class `danger` when something is deleted |
-| `<app-submit-button [busy]="form().submitting()">`                                                            | sends a form; it cannot be pressed twice and keeps the focus. `danger` for deleting                             |
-| `<app-text-field>`, `<app-number-field>`, `<app-money-field>`, `<app-select-field>`, `<app-date-range-field>` | a labeled field with its error text: `label`, `[field]`, and `hint`                                             |
-| `ConfirmService.ask({ title, text, confirm, danger })`                                                        | asks before something is lost; resolves to `true` or `false`                                                    |
-| `Dialogs.open(Component, formDialog)`                                                                         | opens a dialog, gives its result; ESLint refuses `MatDialog`. `formDialog`: one with fields, fills a phone      |
-| `stayOpenWhile(() => busy())`                                                                                 | in the constructor of a dialog that saves: only a result closes it meanwhile, not even the back button          |
-| `Sheets`                                                                                                      | something that comes from the edge of the screen, such as the menu or the filters on a phone                    |
-| `Toasts.done(text)`, `Toasts.failed(error)`                                                                   | a short message. A success disappears, an error stays until it is closed                                        |
-| `<app-load-state [of]="resource">`                                                                            | loading, offline, not found, no permission and error with "Try again". It shows nothing when there is data      |
-| `<app-state-panel heading text icon>`                                                                         | an empty state, with a button inside when there is something to do                                              |
-| `<app-tab-bar label [tabs] [selected]>`                                                                       | tabs in the query parameter `tab`; `tabOrFirst` reads it                                                        |
-| `<app-avatar [name]>`, `<app-badge [count]>`                                                                  | the first letter of a name; a number that wants attention                                                       |
-| `<button mat-menu-item appChoice [chosen]>`                                                                   | one of several choices in a menu, with a check mark                                                             |
-| `<mat-icon svgIcon="name">`                                                                                   | an icon from the list in `shared/icons.ts`, or from the `routes.ts` of the feature                              |
+| Part                                                                                                          | Use                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `<app-product-card [product] [first]>`                                                                        | a product in a list. `first` for those that are visible at once, so that their pictures load first                               |
+| `<app-product-picture [pictureId] [alt] [sizes]>`                                                             | a picture in its square, or a drawn box when there is none                                                                       |
+| `<app-quantity [name] [value] [max] (changed)>`                                                               | fewer, number, more. It only reports; the page passes the new `value`                                                            |
+| `BasketService`                                                                                               | the basket, once for the whole application. `add(product, quantity)` is what every "Add to basket" button does, with its message |
+| `<app-order-totals [subtotal] [delivery] [total] [refunded]>`, `<app-order-status [status]>`                  | the sums and the state of an order                                                                                               |
+| `<table appCards label="…">` with `cardTable` in `imports`                                                    | a table that becomes cards on a phone. The top of `shared/card-table.ts` shows how                                               |
+| `<app-paginator [page] [pageSize] [total]>`                                                                   | changes `?page=` by itself, and is hidden when everything fits on one page                                                       |
+| `<app-order-summary [items] [subtotal] [delivery]>`                                                           | products and sums. `folded`: only the total until it is opened. `linked`: names lead to the products                             |
+| `OrderAgain.run(order)`                                                                                       | puts the products of an order into the basket and leads there                                                                    |
+| `<app-address [address]>`, `<app-address-fields [fields]>`                                                    | an address as on a parcel; its fields, with `addressRules` and `toPostalAddress` in `address-form.ts`                            |
+| `<app-notice [tone]>`                                                                                         | a short text in a box, next to what it is about                                                                                  |
+| `<mat-radio-button class="choice-row">`                                                                       | a choice with more than one line, as a row that can be pressed anywhere                                                          |
+| `matButton="filled"`                                                                                          | the one main action of a view. Others are `outlined` or plain. Add the class `danger` when something is deleted                  |
+| `<app-submit-button [busy]="form().submitting()">`                                                            | sends a form; it cannot be pressed twice and keeps the focus. `danger` for deleting                                              |
+| `<app-text-field>`, `<app-number-field>`, `<app-money-field>`, `<app-select-field>`, `<app-date-range-field>` | a labeled field with its error text: `label`, `[field]`, and `hint`                                                              |
+| `DialogService.confirm({ title, text, confirm, danger })`                                                     | asks before something is lost; resolves to `true` or `false`                                                                     |
+| `DialogService.open(Component, formDialog)`                                                                   | opens a dialog, gives its result; ESLint refuses `MatDialog`. `formDialog`: one with fields, fills a phone                       |
+| `stayOpenWhile(() => busy())`                                                                                 | in the constructor of a dialog that saves: only a result closes it meanwhile, not even the back button                           |
+| `DialogService.openSheet(Component, { label, from, data })`                                                   | something that comes from the edge of the screen, such as the menu or the filters on a phone                                     |
+| `ToastService.done(text)`, `ToastService.failed(error)`                                                       | a short message. A success disappears, an error stays until it is closed                                                         |
+| `<app-page-status [of]="resource">`                                                                           | loading, offline, not found, no permission and error with "Try again". It shows nothing when there is data                       |
+| `<app-empty-state heading text icon>`                                                                         | an empty state, with a button inside when there is something to do                                                               |
+| `<app-tab-bar label [tabs] [selected]>`                                                                       | tabs in the query parameter `tab`; `tabOrFirst` reads it                                                                         |
+| `<app-avatar [name]>`, `<app-badge [count]>`                                                                  | the first letter of a name; a number that wants attention                                                                        |
+| `<button mat-menu-item appChoice [chosen]>`                                                                   | one of several choices in a menu, with a check mark                                                                              |
+| `<mat-icon svgIcon="name">`                                                                                   | an icon from the list in `shared/icons.ts`, or from the `routes.ts` of the feature                                               |
 
 The breadcrumbs, the title of the window and the focus after a change of the page belong to the frame. A page does nothing for them.
 
@@ -215,7 +231,7 @@ The breadcrumbs, the title of the window and the focus after a change of the pag
 
 - Gray surfaces, orange only for the main action and small marks. No other colors, decoration or banners. The products bring the color.
 - Colors come from the tokens `--mat-sys-*` and `--app-*`, never as a value in a component. Each has a light and a dark side.
-- Layouts start at 360 pixels and grow with `min-width` at 720, 1000 and 1280 pixels (`core/screen.ts` has the same numbers). Nothing
+- Layouts start at 360 pixels and grow with `min-width` at 720, 1000 and 1280 pixels (`services/screen/screen.service.ts` has the same numbers). Nothing
   scrolls sideways.
 - Everything that can be pressed is at least 44 x 44 pixels, and nothing needs a mouse over it. The theme does this for the Material parts,
   and the browser tests measure it. Links inside a sentence are the exception.
@@ -231,12 +247,14 @@ The breadcrumbs, the title of the window and the focus after a change of the pag
 
 ## Demo data
 
-`DEMO_DATA` in `angular.json` chooses between `api/demo/` and `api/server/`, and the build leaves the other one out. That works only while
-`package.json` says `"sideEffects": false`. The demo data is the default at the moment, **also in the production build**. The accounts and the
-page Users come from the demo data in both cases, because the server does not have them yet.
+`src/environments/environment.ts` loads the demo classes before the start, and the configuration `server` takes `environment.server.ts`, which
+has none. They are a file of their own in the build, so the budget of the first download measures only the application. For the pages of the
+administration, `DEMO_DATA` in `angular.json` still chooses between `api/demo/admin/` and `api/server/admin/`; that works only while
+`package.json` says `"sideEffects": false`. The demo data is the default at the moment, **also in the production build**. The accounts and
+the page Users come from the demo data in both cases, because the server does not have them yet.
 
 Any password works for signing in, except `wrong`.
-`sessionStorage['letsshop.demo']` changes the behavior (`Scenario` in `api/demo/scenario.ts`), for example `{"user":"anna","fail":"server"}`,
+`sessionStorage['letsshop.demo']` changes the behavior (`Scenario` in `services/api/demo/data/scenario.ts`), for example `{"user":"anna","fail":"server"}`,
 `{"payments":"Stripe"}`, `{"addresses":10}` or `{"options":{"setupNeeded":true}}`. The browser tests use it through `useScenario` in
 `e2e/support/app.ts`.
 
@@ -252,7 +270,7 @@ There is one person for each kind of work, and the user name is the name in lowe
 | Ines         | read the audit                            |
 | Lucas        | read API errors, log files and the status |
 
-The products, brands and pictures are invented. The pictures are drawn in `api/demo/drawings.ts`.
+The products, brands and pictures are invented. The pictures are drawn in `services/api/demo/data/drawings.ts`.
 
 Rules that the server has to keep:
 
@@ -262,7 +280,7 @@ Rules that the server has to keep:
 - The permissions of the signed-in user hold the included ones. Those of an account on the page Users are only what was given.
 - An unpaid order holds its goods for 30 minutes. It is canceled then, after ten failed tries, and when the customer places another one.
 - The same `checkoutId` gives back its order while that is unpaid and has the same total. Otherwise it is `CheckoutUsed`.
-- With `{"payments":"Stripe"}`, only the stand-in of the browser tests can pay (`StripePayment` in `api/demo/scenario.ts`).
+- With `{"payments":"Stripe"}`, only the stand-in of the browser tests can pay (`StripePayment` in `services/api/demo/data/scenario.ts`).
 - Every change of the basket answers with the whole basket. After a login, the basket of the visitor is part of that of the account.
 
 ## Tests

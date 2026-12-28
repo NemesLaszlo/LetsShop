@@ -2,16 +2,16 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { Observable, of, Subject, throwError } from 'rxjs';
+import { BasketService } from '@services/basket/basket.service';
+import { ToastService } from '@services/toast/toast.service';
 import { AddressesApi } from '../../api/addresses-api';
 import { BasketContent } from '../../api/basket-api';
 import { CheckoutApi, NewOrder } from '../../api/checkout-api';
 import { ErrorCode } from '../../api/error-code';
 import { AppInfo } from '../../core/app-info';
-import { Basket } from '../../core/basket';
 import { AppError } from '../../core/http/app-error';
 import { Session } from '../../core/session';
 import { emptyAddress } from '../../shared/address/address-form';
-import { Toasts } from '../../shared/toasts';
 import { Checkout, Destination, newAddress } from './checkout';
 
 const saved = {
@@ -67,9 +67,12 @@ describe('Checkout', () => {
         Checkout,
         { provide: CheckoutApi, useValue: { placeOrder, deliveryMethods: () => of(methods) } },
         { provide: AddressesApi, useValue: { list: () => of(addresses) } },
-        { provide: Basket, useValue: { content, load: () => of(content()), refresh: vi.fn() } },
+        {
+          provide: BasketService,
+          useValue: { content, load: () => of(content()), refresh: vi.fn() },
+        },
         { provide: Session, useValue: { userId: () => 'u1' } },
-        { provide: Toasts, useValue: { failed, done } },
+        { provide: ToastService, useValue: { failed, done } },
         {
           provide: AppInfo,
           useValue: {

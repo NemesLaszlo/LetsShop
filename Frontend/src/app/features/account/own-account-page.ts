@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { DialogService } from '@services/dialog/dialog.service';
 import { Session } from '../../core/session';
-import { Dialogs } from '../../shared/dialog/dialogs';
 import { formDialog } from '../../shared/dialog/form-dialog';
 import { AddressesSection } from './addresses/addresses-section';
 import { DeleteAccountDialog } from './delete-account-dialog';
@@ -72,9 +72,9 @@ import { OwnDataSection } from './own-data-section';
 })
 export class OwnAccountPage {
   protected readonly session = inject(Session);
-  private readonly dialogs = inject(Dialogs);
+  private readonly dialogService = inject(DialogService);
 
   protected deleteAccount(): void {
-    void this.dialogs.open(DeleteAccountDialog, formDialog);
+    void this.dialogService.open(DeleteAccountDialog, formDialog);
   }
 }

@@ -1,8 +1,8 @@
 import { Component, computed, DOCUMENT, inject, input, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { EmptyStateComponent } from '@components/common/empty-state/empty-state.component';
 import { Connection } from '../../core/connection';
 import { safeReturnUrl } from '../../core/return-url';
-import { StatePanel } from '../../shared/states/state-panel';
 
 /**
  * Shown when the application cannot start, because the server does not answer, or when the files of a page cannot be loaded.
@@ -10,11 +10,11 @@ import { StatePanel } from '../../shared/states/state-panel';
  */
 @Component({
   selector: 'app-server-error-page',
-  imports: [MatButton, StatePanel],
+  imports: [MatButton, EmptyStateComponent],
   template: `
     <main id="main" tabindex="-1">
       <h1 class="visually-hidden">Something went wrong</h1>
-      <app-state-panel
+      <app-empty-state
         [icon]="connection.online() ? 'error' : 'offline'"
         [heading]="heading()"
         [text]="text()"
@@ -22,7 +22,7 @@ import { StatePanel } from '../../shared/states/state-panel';
         <button matButton="outlined" type="button" [disabled]="trying()" (click)="retry()">
           Try again
         </button>
-      </app-state-panel>
+      </app-empty-state>
     </main>
   `,
   styles: `

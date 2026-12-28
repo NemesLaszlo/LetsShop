@@ -1,8 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import { PageTitleService } from '@services/app/page-title.service';
 import { CurrentPage } from '../core/current-page';
-import { PageTitle } from '../core/page-title';
 
 /**
  * The way back up: "Orders / Order 100027". The pages above come from the route (`data: { parents: [...] }`), the last part
@@ -89,6 +89,6 @@ import { PageTitle } from '../core/page-title';
 })
 export class Breadcrumbs {
   private readonly page = inject(CurrentPage);
-  protected readonly title = inject(PageTitle).current;
+  protected readonly title = inject(PageTitleService).current;
   protected readonly parents = computed(() => this.page.data().parents ?? []);
 }

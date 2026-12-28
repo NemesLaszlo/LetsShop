@@ -1,0 +1,23 @@
+:host:empty {
+  display: none;
+}
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+.number {
+  min-width: 44px;
+  padding: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+.number.current {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+.gap {
+  min-width: 1rem;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}

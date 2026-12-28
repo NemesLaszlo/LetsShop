@@ -2,11 +2,11 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, model, output, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { firstValueFrom } from 'rxjs';
+import { ToastService } from '@services/toast/toast.service';
 import { Order, OrdersApi } from '../../api/orders-api';
 import { AppInfo } from '../../core/app-info';
 import { errorTexts } from '../../core/http/error-texts';
 import { Notice } from '../notice';
-import { Toasts } from '../toasts';
 import { DemoPayment } from './demo-payment';
 import { LastTry, PaymentAnswers } from './payment-answers';
 import { StripePayment } from './stripe-payment';
@@ -79,7 +79,7 @@ export class PaymentForm {
   private readonly orders = inject(OrdersApi);
   private readonly info = inject(AppInfo);
   private readonly answers = inject(PaymentAnswers);
-  private readonly toasts = inject(Toasts);
+  private readonly toasts = inject(ToastService);
 
   readonly order = input.required<Order>();
   readonly lastTry = input<LastTry>('none');

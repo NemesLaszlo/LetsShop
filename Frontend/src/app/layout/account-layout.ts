@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { links } from '../core/links';
+import { links } from '@constants/links';
 import { Brand } from './brand';
 import { DemoLine } from './demo-line';
 import { Footer } from './footer';

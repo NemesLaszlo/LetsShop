@@ -1,6 +1,6 @@
+import { Kept, scenario } from '@services/api/demo/data/scenario';
 import { Permission } from '../../core/permissions';
 import { PermissionInfo, UserAccount } from '../admin/users-api';
-import { Kept, scenario } from './scenario';
 
 /** What the server knows: which permissions each one includes directly. */
 const tree: Record<Exclude<Permission, 'SuperAdmin'>, Permission[]> = {

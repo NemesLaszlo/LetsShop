@@ -4,8 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { form } from '@angular/forms/signals';
 import { MatFormFieldHarness } from '@angular/material/form-field/testing';
 import { MatInputHarness } from '@angular/material/input/testing';
+import { MoneyService } from '@services/money/money.service';
 import { AppInfo } from '../../core/app-info';
-import { Money } from '../../core/money';
 import { amount, MoneyField } from './money-field';
 
 @Component({
@@ -13,7 +13,7 @@ import { amount, MoneyField } from './money-field';
   template: `<app-money-field label="Refund" [field]="form.refund" />`,
 })
 class Page {
-  private readonly money = inject(Money);
+  private readonly money = inject(MoneyService);
   readonly model = signal({ refund: '' });
   readonly form = form(this.model, (path) =>
     amount(path.refund, this.money, { min: 1, max: 5000 }),

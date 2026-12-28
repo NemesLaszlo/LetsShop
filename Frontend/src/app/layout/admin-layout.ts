@@ -2,9 +2,9 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { RouterOutlet } from '@angular/router';
-import { Screen } from '../core/screen';
+import { DialogService } from '@services/dialog/dialog.service';
+import { ScreenService } from '@services/screen/screen.service';
 import { Breadcrumbs } from '../shared/breadcrumbs';
-import { Sheets } from '../shared/sheets';
 import { AdminMenu } from './admin-menu';
 import { Drawer } from './drawer';
 import { NavLinks } from './nav-links';
@@ -91,8 +91,8 @@ const key = 'letsshop.admin-menu';
   `,
 })
 export class AdminLayout {
-  private readonly sheets = inject(Sheets);
-  protected readonly screen = inject(Screen);
+  private readonly dialogService = inject(DialogService);
+  protected readonly screen = inject(ScreenService);
   protected readonly groups = inject(AdminMenu).groups;
 
   private readonly closed = signal(this.read());
@@ -102,7 +102,7 @@ export class AdminLayout {
   );
 
   protected openNames(): void {
-    this.sheets.open(Drawer, { label: 'Menu', from: 'left' });
+    this.dialogService.openSheet(Drawer, { label: 'Menu', from: 'left' });
   }
 
   protected toggle(): void {

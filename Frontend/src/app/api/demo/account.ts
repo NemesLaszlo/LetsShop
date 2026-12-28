@@ -1,6 +1,14 @@
 import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  answer,
+  answerData,
+  changeScenario,
+  Kept,
+  refusal,
+  scenario,
+} from '@services/api/demo/data/scenario';
+import {
   AccountApi,
   Credentials,
   NewAccount,
@@ -10,7 +18,6 @@ import {
   SignInSession,
 } from '../account-api';
 import { changePerson, me, people, withIncluded } from './people';
-import { answer, answerData, changeScenario, Kept, refusal, scenario } from './scenario';
 
 const sessions = new Kept<SignInSession[]>('sessions', () => {
   const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000);

@@ -1,0 +1,15 @@
+<h2 [id]="headingId()">{{ label() }}</h2>
+<ul role="list" [attr.aria-labelledby]="headingId()">
+  @for (entry of entries(); track entry.value) {
+    <li>
+      <a
+        [routerLink]="links.shop"
+        [queryParams]="entry.queryParams"
+        queryParamsHandling="merge"
+        [attr.aria-current]="entry.isChosen || null"
+      >
+        {{ entry.label }}
+      </a>
+    </li>
+  }
+</ul>

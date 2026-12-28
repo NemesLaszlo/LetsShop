@@ -8,9 +8,9 @@ import {
   UrlTree,
 } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { links } from '@constants/links';
 import { AccountApi, SignedInUser } from '../api/account-api';
 import { AppInfo } from './app-info';
-import { links } from './links';
 import { holds, Permission } from './permissions';
 import { returnUrlOf } from './return-url';
 import { Session } from './session';

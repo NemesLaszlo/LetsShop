@@ -2,7 +2,25 @@
 import eslint from '@eslint/js';
 import angular from 'angular-eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import { readdirSync } from 'node:fs';
 import tseslint from 'typescript-eslint';
+
+// The application moves from core/, shared/, layout/, api/ and features/ to components/, services/ and the folders next to
+// them. Until every area has moved, there are rules for both.
+
+const fromArea = {
+  regex: '^@components/(?!common/)',
+  message:
+    'An area does not import from another one. What two of them need goes to components/common/ or services/.',
+};
+const upwards = {
+  regex: '^\\.\\./(?!(\\.\\./)*(api/|core/|shared/|app\\.))',
+  message: 'Use the alias of the folder, such as @components/ or @services/. Only ./ is relative.',
+};
+const fromData = {
+  regex: 'services/api/(generated|demo)',
+  message: 'Use the class of the area in services/api/, which converts dates and pages.',
+};
 
 const betweenFeatures =
   'A feature does not import from another one. What two of them need goes to shared/.';
@@ -20,7 +38,7 @@ const fromServer = {
 const noMatDialog = {
   regex: '^@angular/material/dialog$',
   importNames: ['MatDialog'],
-  message: 'Open it with Dialogs from shared/dialog/, which never loses the result.',
+  message: 'Open it with DialogService, which never loses the result.',
 };
 
 /** @returns {import('eslint').Linter.RulesRecord} */
@@ -29,7 +47,13 @@ function noImport(...patterns) {
 }
 
 export default defineConfig([
-  globalIgnores(['dist', '.angular', 'test-results', 'playwright-report', 'src/app/api/generated']),
+  globalIgnores([
+    'dist',
+    '.angular',
+    'test-results',
+    'playwright-report',
+    'src/app/services/api/generated',
+  ]),
   {
     files: ['**/*.ts'],
     extends: [
@@ -54,23 +78,57 @@ export default defineConfig([
       'no-console': 'error',
     },
   },
-  // Features do not know each other, so that each can be built, changed or removed alone.
+  // The HTML and the styles of a component have files of their own.
+  {
+    files: ['src/app/components/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      '@angular-eslint/component-max-inline-declarations': [
+        'error',
+        { template: 0, styles: 0, animations: 0 },
+      ],
+    },
+  },
+  // Areas do not know each other, so that each can be built, changed or removed alone. Each knows its own folder.
+  ...readdirSync(new URL('src/app/components', import.meta.url)).map((area) => ({
+    files: [`src/app/components/${area}/**/*.ts`],
+    rules: noImport(
+      { ...fromArea, regex: `^@components/(?!(common|${area})/)` },
+      upwards,
+      fromFeature,
+      fromData,
+    ),
+  })),
+  {
+    files: ['src/app/{constants,directives,guards,helpers,pipes,services}/**/*.ts'],
+    ignores: ['src/app/services/api/**'],
+    rules: noImport(fromArea, upwards, fromFeature, fromData),
+  },
+  {
+    files: ['src/app/services/api/**/*.ts'],
+    rules: noImport(fromArea, upwards, fromFeature),
+  },
+  {
+    files: ['src/app/services/dialog/dialog.service.ts'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+  // Features do not know each other either.
   {
     files: ['src/app/features/**/*.ts'],
     rules: noImport(
       { regex: '^(\\.\\./)+(?!\\.\\./|api/|core/|layout/|shared/)', message: betweenFeatures },
+      fromArea,
       fromServer,
     ),
   },
   {
     files: ['src/app/api/**/*.ts'],
-    rules: noImport(fromFeature),
+    rules: noImport(fromArea, fromFeature),
   },
   {
     files: ['src/app/{core,layout,shared}/**/*.ts'],
-    rules: noImport(fromFeature, fromServer),
+    rules: noImport(fromArea, fromFeature, fromServer),
   },
-  { files: ['src/app/shared/dialog/dialogs.ts'], rules: { 'no-restricted-imports': 'off' } },
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],

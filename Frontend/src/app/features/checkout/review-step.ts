@@ -2,13 +2,13 @@ import { Component, inject, signal } from '@angular/core';
 import { form, FormRoot } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
+import { links } from '@constants/links';
+import { MoneyPipe } from '@pipes/money.pipe';
+import { ScreenService } from '@services/screen/screen.service';
 import { AppInfo } from '../../core/app-info';
-import { links } from '../../core/links';
-import { Screen } from '../../core/screen';
 import { AddressText } from '../../shared/address/address-text';
 import { FormError } from '../../shared/form/form-error';
 import { submission } from '../../shared/form/submission';
-import { MoneyPipe } from '../../shared/money-pipe';
 import { OrderSummary } from '../../shared/order/order-summary';
 import { SubmitButton } from '../../shared/submit-button';
 import { Checkout } from './checkout';
@@ -140,7 +140,7 @@ import { Checkout } from './checkout';
 })
 export class ReviewStep {
   protected readonly checkout = inject(Checkout);
-  protected readonly screen = inject(Screen);
+  protected readonly screen = inject(ScreenService);
   protected readonly links = links;
   protected readonly shop = inject(AppInfo).shop().links;
   protected readonly form = form(signal({}), {

@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
+import { Page } from '@services/api/page';
 import { Order, OrderRefund, OrderStatus, RefundStatus } from '../orders-api';
-import { Page } from '../page';
 
 export type OrderActor = 'Customer' | 'Administrator' | 'Shop' | 'Stripe';
 

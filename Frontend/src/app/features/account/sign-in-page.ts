@@ -2,15 +2,15 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { form, FormRoot, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
+import { PageStatusComponent } from '@components/common/page-status/page-status.component';
+import { links } from '@constants/links';
 import { AccountApi, Credentials, SignInMethod, SignInProvider } from '../../api/account-api';
 import { AppInfo } from '../../core/app-info';
-import { links } from '../../core/links';
 import { safeReturnUrl } from '../../core/return-url';
 import { Session } from '../../core/session';
 import { FormError } from '../../shared/form/form-error';
 import { submission } from '../../shared/form/submission';
 import { TextField } from '../../shared/form/text-field';
-import { LoadState } from '../../shared/states/load-state';
 import { SubmitButton } from '../../shared/submit-button';
 import { ProviderButton } from './provider-button';
 import { SetupForm } from './setup-form';
@@ -26,7 +26,7 @@ const allProviders: readonly SignInProvider[] = ['microsoft', 'google'];
   imports: [
     FormError,
     FormRoot,
-    LoadState,
+    PageStatusComponent,
     ProviderButton,
     RouterLink,
     SetupForm,

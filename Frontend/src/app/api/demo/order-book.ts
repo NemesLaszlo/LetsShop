@@ -1,10 +1,10 @@
+import { brands, Good, goods, moveStock, nameOf } from '@services/api/demo/data/goods';
+import { Kept, refusal, scenario, stripePayment } from '@services/api/demo/data/scenario';
 import { AdminOrder, OrderActor, OrderEventType } from '../admin/orders-api';
 import { OrderItem, OrderStatus } from '../orders-api';
 import { newId } from '../../core/new-id';
 import { annasAddress } from './addresses';
-import { brands, Good, goods, moveStock, nameOf } from './goods';
 import { me, people } from './people';
-import { Kept, refusal, scenario, stripePayment } from './scenario';
 
 /** The orders of the demo, for the pages of the customers and for those of the administration. */
 

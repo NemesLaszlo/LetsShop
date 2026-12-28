@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Dialogs } from '../../shared/dialog/dialogs';
+import { DialogService } from '@services/dialog/dialog.service';
 import { registerIcons } from '../../shared/icons';
 import { Session } from '../../core/session';
 import { DeleteAccountDialog } from './delete-account-dialog';
@@ -12,7 +12,7 @@ it('cannot be closed while the account is deleted', async () => {
   });
   TestBed.runInInjectionContext(registerIcons);
   const closed = vi.fn();
-  void TestBed.inject(Dialogs).open<boolean>(DeleteAccountDialog, {}).then(closed);
+  void TestBed.inject(DialogService).open<boolean>(DeleteAccountDialog, {}).then(closed);
   const settle = async () => {
     TestBed.tick();
     await new Promise((done) => setTimeout(done, 20));

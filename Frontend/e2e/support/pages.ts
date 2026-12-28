@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 import { join } from 'node:path';
-import type { Scenario } from '../../src/app/api/demo/scenario';
+import type { Scenario } from '../../src/app/services/api/demo/data/scenario';
 import { collectErrors, customer, ready, settled, useScenario } from './app';
 import {
   expectAccessible,

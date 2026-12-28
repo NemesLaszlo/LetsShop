@@ -5,7 +5,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 export type ThemeChoice = 'system' | 'light' | 'dark';
 const key = 'letsshop.theme';
 
-/** Light or dark: as the system says, or as chosen here. The colors are in src/theme/_tokens.scss. */
+/** Light or dark: as the system says, or as chosen here. The colors are in src/app/scss/colors.scss. */
 @Injectable({ providedIn: 'root' })
 export class Theme {
   private readonly document = inject(DOCUMENT);

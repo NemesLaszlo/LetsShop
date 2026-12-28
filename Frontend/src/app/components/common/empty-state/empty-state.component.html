@@ -1,0 +1,8 @@
+@if (icon(); as name) {
+  <mat-icon [svgIcon]="name" />
+}
+<h2>{{ heading() }}</h2>
+@if (text()) {
+  <p class="muted">{{ text() }}</p>
+}
+<div class="more"><ng-content /></div>

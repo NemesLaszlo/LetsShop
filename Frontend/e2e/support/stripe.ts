@@ -18,7 +18,7 @@ export const cards = {
 
 /**
  * Answers in place of js.stripe.com, so that no test needs the internet or an account. Its payment form is one field for the
- * card. The payments are kept where the demo data looks for them (`StripePayment` in api/demo/scenario.ts), as the server
+ * card. The payments are kept where the demo data looks for them (`StripePayment` in services/api/demo/data/scenario.ts), as the server
  * would ask Stripe.
  */
 export async function standInForStripe(page: Page): Promise<{ requests: string[] }> {

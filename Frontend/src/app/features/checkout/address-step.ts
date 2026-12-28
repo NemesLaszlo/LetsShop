@@ -11,9 +11,9 @@ import {
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { Router } from '@angular/router';
+import { links } from '@constants/links';
 import { maxAddresses } from '../../api/addresses-api';
 import { AppInfo } from '../../core/app-info';
-import { links } from '../../core/links';
 import { Session } from '../../core/session';
 import { AddressFields } from '../../shared/address/address-fields';
 import { addressRules, emptyAddress } from '../../shared/address/address-form';

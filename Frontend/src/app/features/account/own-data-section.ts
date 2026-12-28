@@ -2,8 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { finalize } from 'rxjs';
+import { ToastService } from '@services/toast/toast.service';
 import { OwnDataApi } from '../../api/own-data-api';
-import { Toasts } from '../../shared/toasts';
 import { saveFile } from './save-file';
 
 /** Everything that the shop knows about the customer, as a file. */
@@ -48,7 +48,7 @@ import { saveFile } from './save-file';
 })
 export class OwnDataSection {
   private readonly api = inject(OwnDataApi);
-  private readonly toasts = inject(Toasts);
+  private readonly toasts = inject(ToastService);
   protected readonly loading = signal(false);
 
   protected download(): void {

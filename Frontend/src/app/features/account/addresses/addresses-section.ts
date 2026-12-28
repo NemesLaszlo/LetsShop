@@ -2,24 +2,23 @@ import { Component, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { firstValueFrom } from 'rxjs';
+import { PageStatusComponent } from '@components/common/page-status/page-status.component';
+import { lastValue } from '@helpers/last-value';
+import { DialogService } from '@services/dialog/dialog.service';
+import { PageFocusService } from '@services/page-focus/page-focus.service';
+import { ToastService } from '@services/toast/toast.service';
 import { AddressesApi, maxAddresses, SavedAddress } from '../../../api/addresses-api';
-import { PageFocus } from '../../../core/page-focus';
 import { AddressText } from '../../../shared/address/address-text';
-import { ConfirmService } from '../../../shared/dialog/confirm.service';
-import { Dialogs } from '../../../shared/dialog/dialogs';
 import { formDialog } from '../../../shared/dialog/form-dialog';
-import { lastValue } from '../../../shared/last-value';
-import { LoadState } from '../../../shared/states/load-state';
-import { Toasts } from '../../../shared/toasts';
 import { AddressDialog } from './address-dialog';
 
 /** The part of the account page with the saved addresses. */
 @Component({
   selector: 'app-addresses-section',
-  imports: [AddressText, LoadState, MatButton],
+  imports: [AddressText, PageStatusComponent, MatButton],
   template: `
     <h2>Addresses</h2>
-    <app-load-state [of]="addresses" [hasOld]="!!list()" />
+    <app-page-status [of]="addresses" [hasOld]="!!list()" />
     @if (list(); as saved) {
       @if (saved.length === 0) {
         <p class="muted">You have not saved an address yet. The checkout can save one, too.</p>
@@ -95,10 +94,9 @@ import { AddressDialog } from './address-dialog';
 })
 export class AddressesSection {
   private readonly api = inject(AddressesApi);
-  private readonly dialogs = inject(Dialogs);
-  private readonly confirm = inject(ConfirmService);
-  private readonly pageFocus = inject(PageFocus);
-  private readonly toasts = inject(Toasts);
+  private readonly dialogService = inject(DialogService);
+  private readonly pageFocus = inject(PageFocusService);
+  private readonly toasts = inject(ToastService);
 
   protected readonly max = maxAddresses;
   protected readonly addresses = rxResource({ stream: () => this.api.list() });
@@ -107,14 +105,14 @@ export class AddressesSection {
   /** Without an address, for a new one. */
   protected async open(address: SavedAddress | null): Promise<void> {
     const config = { ...formDialog, data: address };
-    if (!(await this.dialogs.open<boolean>(AddressDialog, config))) return;
+    if (!(await this.dialogService.open<boolean>(AddressDialog, config))) return;
     this.toasts.done('Address saved');
     // Another one may have lost its place as the first.
     this.addresses.reload();
   }
 
   protected async delete({ id, line1 }: SavedAddress): Promise<void> {
-    const isSure = await this.confirm.ask({
+    const isSure = await this.dialogService.confirm({
       title: 'Delete this address?',
       text: `${line1} is not offered at checkout any more. Your orders keep their address.`,
       confirm: 'Delete address',

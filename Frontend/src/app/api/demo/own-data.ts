@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { answerData, scenario } from '@services/api/demo/data/scenario';
 import { Download, OwnDataApi } from '../own-data-api';
 import { addresses } from './addresses';
 import { basketLines } from './basket';
 import { orders } from './order-book';
 import { me } from './people';
-import { answerData, scenario } from './scenario';
 
 @Injectable()
 export class DemoOwnDataApi extends OwnDataApi {

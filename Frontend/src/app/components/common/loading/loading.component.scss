@@ -1,0 +1,13 @@
+:host {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1rem;
+  // A fast answer shows no flash of the spinner.
+  animation: appear 0.2s 0.25s both;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

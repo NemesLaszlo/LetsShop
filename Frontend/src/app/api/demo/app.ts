@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
+import { answer, scenario } from '@services/api/demo/data/scenario';
 import { AppError } from '../../core/http/app-error';
 import { AppApi, AppDetails } from '../app-api';
-import { answer, scenario } from './scenario';
 
 /** Where the shop ships to. */
 export const countries = ['US', 'CA'];

@@ -1,7 +1,7 @@
 import { ActivatedRouteSnapshot, Routes } from '@angular/router';
 import done from '@material-symbols/svg-400/outlined/check.svg';
+import { links } from '@constants/links';
 import { PageData } from '../../core/current-page';
-import { links } from '../../core/links';
 import { provideIcons } from '../../shared/icons';
 import { stepNames, steps } from './steps';
 

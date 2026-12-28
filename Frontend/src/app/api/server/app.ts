@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
+import { ApiService } from '@services/api/api.service';
+import { AppInfoDto } from '@services/api/generated';
+import { appGetInfoRequest } from '@services/api/generated/@angular/common.gen';
 import { AppApi, AppDetails } from '../app-api';
-import { AppInfoDto } from '../generated';
-import { appGetInfoRequest } from '../generated/@angular/common.gen';
-import { Server } from './server';
 
 function toDetails(dto: AppInfoDto): AppDetails {
   const { shop, payments } = dto;
@@ -30,7 +30,7 @@ function toDetails(dto: AppInfoDto): AppDetails {
 
 @Injectable()
 export class ServerAppApi extends AppApi {
-  private readonly server = inject(Server);
+  private readonly server = inject(ApiService);
 
   details(): Observable<AppDetails> {
     return this.server.send(appGetInfoRequest()).pipe(map(toDetails));

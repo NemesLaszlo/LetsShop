@@ -1,0 +1,53 @@
+@if (product(); as product) {
+  <article>
+    <div class="pictures">
+      <app-product-picture
+        sizes="(min-width: 1280px) 620px, (min-width: 720px) 50vw, 100vw"
+        first
+        [alt]="product.name"
+        [pictureId]="shownPictureId()"
+      />
+      @if (product.pictureIds.length > 1) {
+        <ul role="list">
+          @for (pictureId of product.pictureIds; track pictureId) {
+            <li>
+              <button
+                type="button"
+                [attr.aria-label]="'Picture ' + ($index + 1)"
+                [attr.aria-pressed]="pictureId === shownPictureId()"
+                (click)="shownPictureId.set(pictureId)"
+              >
+                <app-product-picture sizes="72px" [pictureId]="pictureId" />
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="text">
+      <p class="muted">{{ product.brand }}</p>
+      <h1>{{ product.name }}</h1>
+      <p class="price">{{ product.price | money }}</p>
+      <p class="description">{{ product.description }}</p>
+      <p class="stock small" [class.low]="product.availability === 'LowStock'">{{ stockText() }}</p>
+      @if (product.availability !== 'SoldOut') {
+        <div class="buy">
+          <app-quantity
+            [name]="product.name"
+            [max]="product.stock"
+            [value]="quantity()"
+            (changed)="quantity.set($event)"
+          />
+          <button matButton="filled" type="button" (click)="addToBasket(product)">
+            <mat-icon svgIcon="add-to-basket" />
+            Add to basket
+          </button>
+        </div>
+      }
+    </div>
+  </article>
+} @else {
+  <h1 class="visually-hidden">Product</h1>
+  <app-page-status [of]="productResource" />
+}

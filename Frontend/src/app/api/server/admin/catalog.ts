@@ -1,14 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import {
-  AdminCatalogApi,
-  AdminProduct,
-  AdminProductQuery,
-  CatalogNameKind,
-  NewProduct,
-  ProductChange,
-} from '../../admin/catalog-api';
-import { CatalogName } from '../../catalog-api';
+import { ApiService } from '@services/api/api.service';
+import { toPage } from '@services/api/convert';
 import {
   adminBrandsCreateRequest,
   adminBrandsDeleteRequest,
@@ -26,12 +19,18 @@ import {
   adminProductTypesDeleteRequest,
   adminProductTypesListRequest,
   adminProductTypesRenameRequest,
-} from '../../generated/@angular/common.gen';
-import { formDataBodySerializer } from '../../generated/client';
-import { Page } from '../../page';
-import { productQuery } from '../catalog';
-import { toPage } from '../convert';
-import { Server } from '../server';
+} from '@services/api/generated/@angular/common.gen';
+import { formDataBodySerializer } from '@services/api/generated/client';
+import { Page } from '@services/api/page';
+import { CatalogName, toRequestQuery } from '@services/api/products-api.service';
+import {
+  AdminCatalogApi,
+  AdminProduct,
+  AdminProductQuery,
+  CatalogNameKind,
+  NewProduct,
+  ProductChange,
+} from '../../admin/catalog-api';
 
 /** Brands and types have the same four requests. */
 const nameRequests = {
@@ -51,12 +50,12 @@ const nameRequests = {
 
 @Injectable()
 export class ServerAdminCatalogApi extends AdminCatalogApi {
-  private readonly server = inject(Server);
+  private readonly server = inject(ApiService);
 
   products(query: AdminProductQuery): Observable<Page<AdminProduct>> {
     const { isActive: IsActive, lowStock: LowStock } = query;
     return this.server
-      .send(adminProductsSearchRequest({ query: { ...productQuery(query), IsActive, LowStock } }))
+      .send(adminProductsSearchRequest({ query: { ...toRequestQuery(query), IsActive, LowStock } }))
       .pipe(map((answer) => toPage(answer, query, (product) => product)));
   }
 

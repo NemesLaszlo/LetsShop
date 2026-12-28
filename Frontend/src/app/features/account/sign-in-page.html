@@ -1,5 +1,5 @@
 <section class="panel stack">
-  <app-load-state [of]="options" />
+  <app-page-status [of]="options" />
   @if (!options.hasValue()) {
     <h1 class="visually-hidden">Sign in</h1>
   } @else if (options.value().setupNeeded) {

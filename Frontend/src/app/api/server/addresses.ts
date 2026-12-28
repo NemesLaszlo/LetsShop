@@ -1,14 +1,14 @@
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { AddressesApi, NewAddress, PostalAddress, SavedAddress } from '../addresses-api';
-import { AddressDto, PostalAddressDto } from '../generated';
+import { ApiService } from '@services/api/api.service';
+import { AddressDto, PostalAddressDto } from '@services/api/generated';
 import {
   addressesChangeRequest,
   addressesCreateRequest,
   addressesDeleteRequest,
   addressesListRequest,
-} from '../generated/@angular/common.gen';
-import { Server } from './server';
+} from '@services/api/generated/@angular/common.gen';
+import { AddressesApi, NewAddress, PostalAddress, SavedAddress } from '../addresses-api';
 
 export function toPostalAddress(dto: PostalAddressDto): PostalAddress {
   return { ...dto, line2: dto.line2 ?? null, state: dto.state ?? null };
@@ -20,7 +20,7 @@ function toSavedAddress(dto: AddressDto): SavedAddress {
 
 @Injectable()
 export class ServerAddressesApi extends AddressesApi {
-  private readonly server = inject(Server);
+  private readonly server = inject(ApiService);
 
   list(): Observable<SavedAddress[]> {
     return this.server

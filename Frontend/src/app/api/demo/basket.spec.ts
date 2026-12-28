@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
+import { changeScenario } from '@services/api/demo/data/scenario';
 import { basketLines, DemoBasketApi, setBasketLines } from './basket';
-import { changeScenario } from './scenario';
 
 const fifty = Array.from({ length: 50 }, (_, index) => ({ productId: `x${index}`, quantity: 1 }));
 

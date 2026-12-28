@@ -225,6 +225,24 @@ test('shows the error page when the code of a page cannot be loaded', async ({ p
   await expect(page.getByRole('heading', { level: 1, name: 'Orders' })).toBeVisible();
 });
 
+test('shows the error page when the application is open and the code of the next page is gone', async ({
+  page,
+}) => {
+  await useScenario(page, administrator);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'All products' })).toBeVisible();
+  // The pages of the administration are the ones that are not loaded ahead.
+  let broken = true;
+  await page.route('**/chunk-*.js', (route) => (broken ? route.abort() : route.continue()));
+  await openMenu(page);
+  await page.getByRole(isPhone() ? 'link' : 'menuitem', { name: 'Manage the shop' }).click();
+  await expect(page.getByText('The server does not answer')).toBeVisible();
+  broken = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page).toHaveURL('/admin');
+  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+});
+
 test('a prepared link does not lead to another site', async ({ page }) => {
   await useScenario(page, visitor);
   await page.goto('/server-error?returnUrl=/.//evil.example');

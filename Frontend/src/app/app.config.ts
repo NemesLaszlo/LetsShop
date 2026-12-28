@@ -12,11 +12,11 @@ import {
   withNavigationErrorHandler,
   withPreloading,
 } from '@angular/router';
-import { provideApis } from './api/providers';
+import { PageTitleService } from '@services/app/page-title.service';
+import { apiProviders } from './api/providers';
 import { routes } from './app.routes';
 import { showServerError } from './core/guards';
 import { errorInterceptor } from './core/http/error-interceptor';
-import { PageTitle } from './core/page-title';
 import { PreloadPages } from './core/preload';
 
 export const appConfig: ApplicationConfig = {
@@ -31,7 +31,7 @@ export const appConfig: ApplicationConfig = {
       withPreloading(PreloadPages),
       withNavigationErrorHandler(showServerError),
     ),
-    { provide: TitleStrategy, useExisting: PageTitle },
-    provideApis(),
+    { provide: TitleStrategy, useExisting: PageTitleService },
+    apiProviders,
   ],
 };

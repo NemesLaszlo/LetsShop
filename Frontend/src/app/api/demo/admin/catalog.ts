@@ -1,5 +1,18 @@
 import { Injectable } from '@angular/core';
 import { from, Observable, switchMap } from 'rxjs';
+import {
+  brands,
+  byName,
+  Good,
+  goods,
+  lowStock,
+  nameOf,
+  types,
+} from '@services/api/demo/data/goods';
+import { answerData, pageOf, refusal, scenario } from '@services/api/demo/data/scenario';
+import { findGoods } from '@services/api/demo/demo-products-api.service';
+import { Page } from '@services/api/page';
+import { CatalogName } from '@services/api/products-api.service';
 import { newId } from '../../../core/new-id';
 import {
   AdminCatalogApi,
@@ -9,11 +22,6 @@ import {
   NewProduct,
   ProductChange,
 } from '../../admin/catalog-api';
-import { CatalogName } from '../../catalog-api';
-import { Page } from '../../page';
-import { findGoods } from '../catalog';
-import { brands, byName, Good, goods, lowStock, nameOf, types } from '../goods';
-import { answerData, pageOf, refusal, scenario } from '../scenario';
 
 const listOf = (kind: CatalogNameKind) => (kind === 'brands' ? brands : types);
 

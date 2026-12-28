@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { goods } from '@services/api/demo/data/goods';
+import { answerData, Kept, refusal, scenario } from '@services/api/demo/data/scenario';
 import { BasketApi, BasketContent, BasketItem, maxProducts, maxQuantity } from '../basket-api';
-import { goods } from './goods';
-import { answerData, Kept, refusal, scenario } from './scenario';
 
 export interface Line {
   productId: string;

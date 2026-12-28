@@ -1,5 +1,5 @@
 import { IsActiveMatchOptions } from '@angular/router';
-import { links } from '../core/links';
+import { links } from '@constants/links';
 import { Permission } from '../core/permissions';
 
 export interface NavigationEntry {

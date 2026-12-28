@@ -32,7 +32,10 @@ function server(): Provider[] {
   ];
 }
 
-/** The same as `provideApis` for the pages of the administration, loaded together with them. */
+/**
+ * For the pages of the administration, loaded together with them. `DEMO_DATA` is a constant of the build, so the application
+ * holds only one of the two. They are functions, because a list at the top of the file would stay in the build.
+ */
 export function provideAdminApis(): Provider[] {
   return [{ provide: UsersApi, useClass: DemoUsersApi }, ...(DEMO_DATA ? demo() : server())];
 }

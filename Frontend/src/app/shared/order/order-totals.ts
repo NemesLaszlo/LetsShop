@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { MoneyPipe } from '../money-pipe';
+import { MoneyPipe } from '@pipes/money.pipe';
 
 /** Goods, delivery and total, for the basket, the checkout and an order. The server adds; this only shows. */
 @Component({

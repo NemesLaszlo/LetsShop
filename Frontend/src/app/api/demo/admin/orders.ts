@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { answerData, pageOf, refusal } from '@services/api/demo/data/scenario';
+import { Page } from '@services/api/page';
 import {
   AdminOrder,
   AdminOrderQuery,
@@ -10,9 +12,7 @@ import {
   RefundLine,
 } from '../../admin/orders-api';
 import { RefundStatus } from '../../orders-api';
-import { Page } from '../../page';
 import { cancelOrder, changeOrder, findOrder, newEvent, orders } from '../order-book';
-import { answerData, pageOf, refusal } from '../scenario';
 
 @Injectable()
 export class DemoAdminOrdersApi extends AdminOrdersApi {

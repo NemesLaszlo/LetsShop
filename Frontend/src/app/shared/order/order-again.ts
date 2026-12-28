@@ -1,18 +1,18 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { links } from '@constants/links';
+import { BasketService } from '@services/basket/basket.service';
+import { ToastService } from '@services/toast/toast.service';
 import { Order, OrdersApi } from '../../api/orders-api';
-import { Basket } from '../../core/basket';
-import { links } from '../../core/links';
-import { Toasts } from '../toasts';
 
 /** Puts the items of an order into the basket again and leads there, after a canceled order and "Back" from the payment. */
 @Injectable({ providedIn: 'root' })
 export class OrderAgain {
   private readonly orders = inject(OrdersApi);
-  private readonly basket = inject(Basket);
+  private readonly basket = inject(BasketService);
   private readonly router = inject(Router);
-  private readonly toasts = inject(Toasts);
+  private readonly toasts = inject(ToastService);
 
   async run(order: Order): Promise<void> {
     await firstValueFrom(this.orders.toBasket(order.id), { defaultValue: undefined });

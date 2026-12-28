@@ -14,7 +14,7 @@
 }
 <!-- The form of Stripe keeps what was typed, so it is only hidden while nobody should pay again. -->
 <div [hidden]="unchecked()">
-  <app-load-state [of]="payment" />
+  <app-page-status [of]="payment" />
   @if (payment.hasValue()) {
     <form novalidate (submit)="$event.preventDefault(); pay()">
       @if (isTest) {

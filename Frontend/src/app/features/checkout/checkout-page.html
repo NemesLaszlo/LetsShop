@@ -5,36 +5,36 @@
   <h1>{{ heading() }}</h1>
 </div>
 
-<app-load-state [of]="checkout.data" />
+<app-page-status [of]="checkout.data" />
 @if (checkout.data.hasValue()) {
   @switch (checkout.obstacle()) {
     @case ('noPayments') {
-      <app-state-panel
+      <app-empty-state
         icon="error"
         heading="Payments are not set up yet"
         text="The shop cannot take orders at the moment. Your basket stays as it is."
       >
         <a matButton="outlined" [routerLink]="links.basket">Back to the basket</a>
-      </app-state-panel>
+      </app-empty-state>
     }
     @case ('emptyBasket') {
-      <app-state-panel
+      <app-empty-state
         icon="basket"
         heading="Your basket is empty"
         text='If you have just ordered, you find your order under "Orders". You can also pay it there.'
       >
         <a matButton="outlined" [routerLink]="links.orders">Your orders</a>
         <a matButton="outlined" [routerLink]="links.shop">Go to the shop</a>
-      </app-state-panel>
+      </app-empty-state>
     }
     @case ('basketProblem') {
-      <app-state-panel
+      <app-empty-state
         icon="basket"
         heading="Your basket needs a look"
         text="The shop does not have all of the products any more. The basket shows which ones."
       >
         <a matButton="outlined" [routerLink]="links.basket">Go to the basket</a>
-      </app-state-panel>
+      </app-empty-state>
     }
     @default {
       @if (checkout.content(); as content) {

@@ -1,0 +1,26 @@
+<div class="top">
+  <strong>Filter and sort</strong>
+  <button matIconButton type="button" aria-label="Close" (click)="close()">
+    <mat-icon svgIcon="close" />
+  </button>
+</div>
+<app-filter-links pills label="Sort by" part="sort" [choices]="sorts" [chosen]="query().sort" />
+<app-filter-links
+  pills
+  label="Brand"
+  part="brand"
+  [choices]="choices().brands"
+  [chosen]="query().brand"
+/>
+<app-filter-links
+  pills
+  label="Type"
+  part="type"
+  [choices]="choices().types"
+  [chosen]="query().type"
+/>
+<div class="end">
+  <button matButton="filled" type="button" aria-live="polite" (click)="close()">
+    {{ showLabel() }}
+  </button>
+</div>

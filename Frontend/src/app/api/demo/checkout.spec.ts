@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
+import { goods } from '@services/api/demo/data/goods';
+import { changeScenario } from '@services/api/demo/data/scenario';
 import { NewOrder } from '../checkout-api';
 import { annasAddress } from './addresses';
 import { setBasketLines } from './basket';
 import { DemoCheckoutApi } from './checkout';
-import { goods } from './goods';
 import { findOrder } from './order-book';
 import { payOrder } from './payments';
-import { changeScenario } from './scenario';
 
 const stock = () => goods.value.find(({ id }) => id === 'p1')?.stock ?? 0;
 

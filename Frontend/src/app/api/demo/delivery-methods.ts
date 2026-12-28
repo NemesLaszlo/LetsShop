@@ -1,5 +1,5 @@
+import { Kept } from '@services/api/demo/data/scenario';
 import { AdminDeliveryMethod } from '../admin/delivery-methods-api';
-import { Kept } from './scenario';
 
 /** For the checkout and for the administration. */
 export const deliveryMethods = new Kept<AdminDeliveryMethod[]>('delivery-methods', () =>

@@ -2,9 +2,9 @@ import { Component, computed, inject, input, model, output, signal } from '@angu
 import { MatButton } from '@angular/material/button';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { firstValueFrom } from 'rxjs';
+import { MoneyPipe } from '@pipes/money.pipe';
 import { Order, OrdersApi } from '../../api/orders-api';
 import { toAppError } from '../../core/http/app-error';
-import { MoneyPipe } from '../money-pipe';
 import { Notice } from '../notice';
 import { PaymentAnswers } from './payment-answers';
 
