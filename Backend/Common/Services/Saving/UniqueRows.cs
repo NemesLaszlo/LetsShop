@@ -6,8 +6,6 @@ namespace LetsShop.Common.Services.Saving;
 /// <summary>Saves rows of which there can be only one, such as a brand with a name or the basket of an account.</summary>
 public static class UniqueRows
 {
-    private const int MostTries = 5;
-
     /// <summary>
     /// Saves the changes of the context, unless somebody else has the unique value already. Call it outside a transaction: after a refused
     /// insert, PostgreSQL takes no other statement in the same one.
@@ -30,11 +28,11 @@ public static class UniqueRows
                 await db.SaveChangesAsync(cancelToken);
                 return true;
             }
-            catch (DbUpdateException e) when (e is not DbUpdateConcurrencyException)
+            catch (Exception ex) when (ex is DbUpdateException and not DbUpdateConcurrencyException || ex.IsDeadlock())
             {
                 if (await isTaken())
                     return false;
-                if (tries == MostTries)
+                if (tries == ConcurrentChanges.MostTries)
                     throw;
             }
         }

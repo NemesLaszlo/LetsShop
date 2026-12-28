@@ -189,6 +189,29 @@ public sealed class CatalogTests(DbType type)
         }
     }
 
+    [TestCase("brands", true)]
+    [TestCase("brands", false)]
+    [TestCase("product-types", true)]
+    [TestCase("product-types", false)]
+    public async Task A_name_whose_deletion_and_a_product_wait_for_each_other(string kind, bool isProductSaved)
+    {
+        var product = await _one.AddProductAsync();
+        var (brandId, typeId) = ((await _one.AddBrandAsync()).Id, (await _one.AddTypeAsync()).Id);
+        await using var db = _shop.Database.Open();
+        await using var transaction = await TestEngineDatabase.BeginWinnerAsync(db);
+        await db.Products.Where(p => p.Id == product.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.BrandId, brandId).SetProperty(p => p.ProductTypeId, typeId));
+        var (id, inUse) = kind == "brands" ? (brandId, "409 BrandInUse") : (typeId, "409 ProductTypeInUse");
+        var deletion = Task.Run(() => _two.Admin.TryAsync(HttpMethod.Delete, $"/api/admin/{kind}/{id}"));
+        await Task.Delay(TimeSpan.FromMilliseconds(500));
+        Assert.That(deletion.IsCompleted, Is.False, "it did not wait for the product");
+
+        await db.Brands.Where(b => b.Id == brandId).ExecuteUpdateAsync(s => s.SetProperty(b => b.Name, "New name"));
+        await db.ProductTypes.Where(t => t.Id == typeId).ExecuteUpdateAsync(s => s.SetProperty(t => t.Name, "New name"));
+        await (isProductSaved ? transaction.CommitAsync() : transaction.RollbackAsync());
+        Assert.That(await deletion, isProductSaved ? Is.EqualTo(inUse) : Does.StartWith("20"));
+    }
+
     [Test]
     public async Task Two_uploads_at_once_do_not_make_a_ninth_picture()
     {

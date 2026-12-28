@@ -83,6 +83,9 @@ name of a class or a library that its project uses: inside the namespace, `Strip
 - **Unique rows:** save them with `db.TrySaveAsync(isTaken, ...)`, outside a transaction. False means that somebody else has the row. It looks for that
   row, because each engine reports a refused insert differently, and tries again when there is none: MySQL also ends inserts that only wait for each
   other. A refused insert is not logged as an error (`AppDbFactory`).
+- **Two transactions that wait for each other:** the database ends one of them, and that one can do all of its work again. `ex.IsDeadlock()` and
+  `ex.IsForeignKeyViolation()` recognize it on every engine. A `catch (DbException)` does not: EF Core puts a deadlock into an
+  `InvalidOperationException`. `CatalogNameService.DeleteAsync` shows it for a transaction, `db.SaveDespiteDeadlocksAsync(...)` does it for one save.
 - **Text from people:** `[PlainText]` next to the length refuses characters such as the one with the number 0, which PostgreSQL does not store.
 - **Texts that the database orders or searches:** a column of its own in lower case with `UseCollation(ExactCollation)`, as `Product.SearchName` in
   `AppDb`. With the usual collations, each engine has its own order, and some of them find "cafe" in "Café".

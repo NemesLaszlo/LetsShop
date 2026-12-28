@@ -40,6 +40,13 @@ public sealed class UniqueRowsTests(DbType type)
     }
 
     [Test]
+    public async Task A_save_that_the_database_ends_as_a_deadlock_is_done_again()
+    {
+        await saveInDeadlockAsync(db => db.SaveDespiteDeadlocksAsync(default));
+        await saveInDeadlockAsync(async db => Assert.That(await db.TrySaveAsync(() => Task.FromResult(false), default), Is.True));
+    }
+
+    [Test]
     public async Task Another_error_is_not_taken_for_a_row_of_somebody_else()
     {
         await using var db = _database.Open();
@@ -47,6 +54,31 @@ public sealed class UniqueRowsTests(DbType type)
         wrong.Price = -1;
         db.DeliveryMethods.Add(wrong);
         Assert.That(() => db.TrySaveAsync(() => Task.FromResult(false), default), Throws.TypeOf<DbUpdateException>());
+    }
+
+    /// <summary>Saves two rows while another transaction has the second one and then wants the first one, too.</summary>
+    private async Task saveInDeadlockAsync(Func<AppDb, Task> save)
+    {
+        var (first, second) = ($"a {Guid.NewGuid()}", $"b {Guid.NewGuid()}");
+        await using var other = _database.Open();
+        await using var transaction = await TestEngineDatabase.BeginWinnerAsync(other);
+        await addAsync(other, second);
+        await using var db = _database.Open();
+        db.JobRuns.AddRange(new() { Job = first, LastClaim = TestRows.Now }, new() { Job = second, LastClaim = TestRows.Now });
+        var saving = Task.Run(() => save(db));
+        await Task.Delay(TimeSpan.FromMilliseconds(300));
+        Assert.That(saving.IsCompleted, Is.False, "it did not wait for the second row");
+
+        await addAsync(other, first);
+        await transaction.RollbackAsync();
+        await saving;
+        Assert.That(await db.JobRuns.CountAsync(r => r.Job == first || r.Job == second), Is.EqualTo(2));
+    }
+
+    private static async Task addAsync(AppDb db, string job)
+    {
+        db.JobRuns.Add(new() { Job = job, LastClaim = TestRows.Now });
+        await db.SaveChangesAsync();
     }
 
     private async Task<bool> trySaveAsync(string job)
