@@ -1,0 +1,57 @@
+<a class="skip" href="#main" (click)="skip($event)">Skip to content</a>
+
+<header>
+  <app-demo-line />
+  <div class="top">
+    <div class="bar">
+      <a class="home" [routerLink]="links.shop" [attr.aria-label]="info.name() + ', start page'">
+        <app-brand />
+      </a>
+      @if (screen.isWide()) {
+        <nav aria-label="Main">
+          @for (entry of navigation; track entry.link) {
+            <a
+              [routerLink]="entry.link"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="entry.exact ? samePage : pageOrBelow"
+            >
+              {{ entry.label }}
+            </a>
+          }
+        </nav>
+      }
+      @if (hasSearch() && !screen.isPhone()) {
+        <app-product-search />
+      }
+      <app-connection-status />
+      <a class="basket" [routerLink]="links.basket" [attr.aria-label]="basketName()">
+        <span class="icon">
+          <mat-icon svgIcon="basket" />
+          @if (basket.count(); as count) {
+            <app-badge class="corner" [count]="count" />
+          }
+        </span>
+      </a>
+      @if (screen.isPhone()) {
+        <button matIconButton type="button" aria-label="Open the menu" (click)="openMenu()">
+          <mat-icon svgIcon="menu" />
+        </button>
+      } @else {
+        <app-user-menu />
+      }
+    </div>
+  </div>
+  @if (hasSearch() && screen.isPhone()) {
+    <app-product-search class="row" />
+  }
+</header>
+
+<main id="main" tabindex="-1">
+  @if (!isAdmin()) {
+    <app-breadcrumbs />
+  }
+  <router-outlet />
+</main>
+
+<app-footer />

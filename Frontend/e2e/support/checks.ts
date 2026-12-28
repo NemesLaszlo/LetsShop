@@ -1,0 +1,122 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, Locator, Page } from '@playwright/test';
+
+// What every page has to pass. `checks.spec.ts` proves that each of them notices a page that is broken.
+
+export async function expectNoSidewaysScroll(page: Page): Promise<void> {
+  const tooWide = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(tooWide).toBe(0);
+}
+
+/** A text that does not fit ends with "…". Anything else that is wider than its frame is cut off by mistake. */
+export async function expectNothingCutOff(page: Page): Promise<void> {
+  const cutOff = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('app-root *, .cdk-overlay-container *')]
+      .filter((element) => {
+        const { overflowX, textOverflow } = getComputedStyle(element);
+        return (
+          ['hidden', 'clip'].includes(overflowX) &&
+          textOverflow !== 'ellipsis' &&
+          element.scrollWidth > element.clientWidth + 1 &&
+          !element.closest(
+            '.visually-hidden, .cdk-visually-hidden, .mat-ripple, mat-progress-spinner',
+          )
+        );
+      })
+      .map((element) => `${element.tagName}.${element.className}`),
+  );
+  expect(cutOff).toEqual([]);
+}
+
+export async function expectAccessible(page: Page, skippedRules: string[] = []): Promise<void> {
+  const { violations } = await new AxeBuilder({ page })
+    .disableRules(skippedRules)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+    .analyze();
+  const found = violations.map(
+    ({ id, nodes }) => `${id}: ${nodes.map((one) => one.target).join(' | ')}`,
+  );
+  expect(found).toEqual([]);
+}
+
+/**
+ * Measures everything that can be pressed through its middle: 44 x 44 pixels have to belong to it. That is not its box, but
+ * what a finger really meets there. Links inside a sentence are as high as the line, which WCAG allows.
+ */
+export async function expectTouchTargets(page: Page): Promise<void> {
+  const tooSmall = await page.evaluate(() => {
+    const needed = 44;
+    const pressable = 'a[href], button, input, textarea, [role="combobox"], [role="option"]';
+    const meets = (element: Element, x: number, y: number) => {
+      const hit = document.elementFromPoint(x, y);
+      if (!hit) return false;
+      // Something that lies above the page for a moment, such as a toast
+      const [above, own] = [hit, element].map((one) => one.closest('.cdk-overlay-container'));
+      if (above && !own) return true;
+      const field = element.closest('mat-form-field, mat-checkbox');
+      return element.contains(hit) || (field?.contains(hit) ?? false);
+    };
+    /** How many pixels belong to the element on the line through this point. */
+    const wide = (element: Element, x: number, y: number, stepX: number, stepY: number) => {
+      const reach = (sign: number) => {
+        let steps = 0;
+        while (
+          steps < needed &&
+          meets(element, x + sign * steps * stepX, y + sign * steps * stepY)
+        ) {
+          steps++;
+        }
+        return steps;
+      };
+      // The middle counts twice, which makes up for the half pixels at the edges.
+      return reach(1) + reach(-1);
+    };
+    return [...document.querySelectorAll<HTMLElement>(pressable)]
+      .filter((element) => {
+        if (!element.checkVisibility() || element.closest('p, .visually-hidden, .skip'))
+          return false;
+        const box = element.getBoundingClientRect();
+        const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+        // Outside of the window, or behind a dialog
+        if (box.top < 0 || box.bottom > innerHeight || !meets(element, x, y)) return false;
+        return wide(element, x, y, 1, 0) < needed || wide(element, x, y, 0, 1) < needed;
+      })
+      .map((element) => {
+        const { width, height } = element.getBoundingClientRect();
+        const name = element.getAttribute('aria-label') ?? element.textContent?.trim();
+        return `${element.tagName} "${name}" ${Math.round(width)}x${Math.round(height)}`;
+      });
+  });
+  expect(tooSmall).toEqual([]);
+}
+
+/**
+ * Opens an on-screen keyboard, as far as a test can: with the focus in the field, the window gets the height that a keyboard
+ * leaves. The field and the button of its form can then be scrolled into view, and nothing lies over them.
+ */
+export async function expectReachableWithKeyboard(
+  page: Page,
+  field: Locator,
+  button: Locator,
+): Promise<void> {
+  const before = page.viewportSize();
+  await field.focus();
+  await page.setViewportSize({ width: before?.width ?? 360, height: 380 });
+  for (const target of [field, button]) {
+    await target.scrollIntoViewIfNeeded();
+    const problem = await target.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > innerHeight) return 'It does not fit into what is left.';
+      const isFree = [box.top + 3, box.top + box.height / 2, box.bottom - 3].every((y) => {
+        const hit = document.elementFromPoint(box.x + box.width / 2, y);
+        const field = element.closest('mat-form-field');
+        return !!hit && (element.contains(hit) || !!field?.contains(hit));
+      });
+      return isFree ? '' : 'Something lies over it.';
+    });
+    expect(problem, target.toString()).toBe('');
+  }
+  if (before) await page.setViewportSize(before);
+}

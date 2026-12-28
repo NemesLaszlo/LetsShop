@@ -1,0 +1,50 @@
+<div class="page-head"><h1>Basket</h1></div>
+
+<app-load-state [of]="loaded" [hasOld]="!!basket.content()" />
+@if (basket.content(); as content) {
+  @if (content.items.length === 0) {
+    <app-state-panel icon="basket" heading="Your basket is empty">
+      <a matButton="outlined" [routerLink]="links.shop">Go to the shop</a>
+    </app-state-panel>
+  } @else {
+    <div class="columns">
+      <ul role="list">
+        @for (item of content.items; track item.productId) {
+          <li>
+            <app-product-picture sizes="96px" [pictureId]="item.pictureId" />
+            <div class="name">
+              <a [routerLink]="links.product(item.productId)">{{ item.name }}</a>
+              <p class="muted small">{{ item.unitPrice | money }} each</p>
+              @if (item.problem === 'LessInStock') {
+                <p class="problem small">Only {{ item.available }} in stock</p>
+              } @else if (item.problem === 'Unavailable') {
+                <p class="problem small">Not sold any more</p>
+              }
+            </div>
+            <p class="sum">{{ item.lineTotal | money }}</p>
+            <div class="change">
+              <app-quantity
+                [name]="item.name"
+                [max]="item.available"
+                [value]="item.quantity"
+                (changed)="setQuantity(item.productId, $event)"
+              />
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="'Remove ' + item.name"
+                (click)="remove(item.productId)"
+              >
+                <mat-icon svgIcon="remove" />
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+      <section class="panel" aria-label="Summary">
+        <app-order-totals [subtotal]="content.subtotal" [delivery]="null" />
+        <a matButton="filled" [routerLink]="links.checkout">Checkout</a>
+      </section>
+    </div>
+  }
+}

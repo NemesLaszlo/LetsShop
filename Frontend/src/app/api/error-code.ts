@@ -1,0 +1,55 @@
+/**
+ * The errors that the server tells apart, by their names in `Backend/Common/ErrorCode.cs`. The build fails when one of them
+ * has no text in `core/http/error-texts.ts`.
+ */
+export type ErrorCode =
+  | 'Unexpected'
+  | 'InvalidInput'
+  | 'LoginRequired'
+  | 'Forbidden'
+  | 'NotFound'
+  | 'TooManyRequests'
+  | 'FileStoreUnavailable'
+  // Catalog
+  | 'ProductNotFound'
+  | 'BrandNotFound'
+  | 'ProductTypeNotFound'
+  | 'NameTaken'
+  | 'BrandInUse'
+  | 'ProductTypeInUse'
+  | 'StockWouldBeNegative'
+  | 'PictureNotFound'
+  | 'PictureTooLarge'
+  | 'PictureNotAPicture'
+  | 'PictureTooManyPixels'
+  | 'PictureLimitReached'
+  | 'PictureBusy'
+  // Basket and checkout
+  | 'NotEnoughStock'
+  | 'BasketFull'
+  | 'BasketEmpty'
+  | 'ProductUnavailable'
+  | 'AddressNotFound'
+  | 'AddressLimitReached'
+  | 'CountryNotServed'
+  | 'DeliveryMethodNotFound'
+  | 'TotalChanged'
+  | 'CheckoutUsed'
+  | 'CheckoutBusy'
+  // Orders and payments
+  | 'OrderNotFound'
+  | 'OrderWrongStatus'
+  | 'OrderOfOtherMode'
+  | 'PaymentsNotConfigured'
+  | 'PaymentInProgress'
+  | 'PaymentUnavailable'
+  | 'AmountTooSmall'
+  | 'RefundTooHigh'
+  | 'RefundDisputed'
+  // Accounts
+  | 'WrongPassword'
+  | 'InvalidToken'
+  | 'EmailNotConfirmed'
+  | 'UserNameTaken'
+  | 'EmailTaken'
+  | 'DeletionBusy';
