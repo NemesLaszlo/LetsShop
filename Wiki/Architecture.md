@@ -216,5 +216,5 @@ SQLite, PostgreSQL, SQL Server and MySQL behave differently in small things. The
 - A transaction that changes an existing order starts with the row of that order. A second one waits there, and the two cannot wait for each other
   without end.
 - Rules such as "stock is never below zero" and "never more refunded than paid" are also in the database. MySQL checks them from version 8.0.16 on.
-- Search ignores upper and lower case, but not accents. Where accented letters stand in a sorted list can differ between databases.
+- Search ignores upper and lower case, but not accents. In a sorted list, accented letters come after "z", on every database.
 - SQLite lets one write happen at a time. That is enough for one server.
